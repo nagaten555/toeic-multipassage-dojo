@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.8';
+const APP_VERSION = '2.13.9';
 const CHANGELOG = [
+  ['2.13.9','2026-12-03','単語を途中から再開したとき、右上の番号を今日の続きから表示。キーの反応を「音・振動・なし」から選べるように。'],
   ['2.13.8','2026-12-03','単語のキーボードを画面の下端に固定。'],
   ['2.13.7','2026-12-03','キーの音を1音に統一し、不正解の「ブッ」を軽く短い音に。'],
   ['2.13.6','2026-12-03','キーボードの音を、馬が走る「パカパカ」のような軽い木の音に変更。'],
@@ -616,6 +617,10 @@ const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
 const today = () => bizKey();
 const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
 const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
+/* キーを押したときの反応：sound（音）／vib（振動・Androidのみ）／off。古い設定（音を出さない）は off として扱う */
+const kfb = () => V.set.kfb || (V.set.kclick === false ? 'off' : 'sound');
+/* 今日の学習の通し番号：途中で終了しても、日付が変わるまで（午前3時）続きの番号から数える */
+const dayBase = () => { const lg = V.log[today()]; const n = V.prog ? (V.prog.day === today() ? V.prog.n : 0) : (lg ? (lg.nw||0) + (lg.rv||0) : 0); return n < V.set.count ? n : 0; };
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
 const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || (Array.isArray(w[5]) ? w[5] : null) || [[w[1], w[2]]];
 /* 効果音（Web Audio で合成）：ok＝ピンポン、ng＝ブッ */
@@ -641,7 +646,7 @@ function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
 function plan(s){
-  const want = V.set.count;
+  const want = V.set.count - dayBase();
   let rv = Math.min(s.due, Math.round(want * V.set.ratio / 100)), nw = Math.min(s.unseen, want - rv);
   if (rv + nw < want) rv = Math.min(s.due, want - nw);
   if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
@@ -721,7 +726,8 @@ function vstart(extra){
   // 復習と新語を交互に混ぜる
   const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
   while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
-  cur = {vocab: true, q, i: 0, res: {first:0, later:0}, wrong: []};
+  const base = dayBase(); V.prog = {day: today(), n: base}; saveV();
+  cur = {vocab: true, q, i: 0, base, res: {first:0, later:0}, wrong: []};
   window.scrollTo(0,0); vcard();
 }
 /* ---- 入力の判定：スペルミスの箇所表示・似ている語・同じ意味の語 ---- */
@@ -800,7 +806,7 @@ function vcard(){
   const c = cur; if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
-  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${c.i+1} / ${c.q.length}</span></div><div class="tbar"><i style="width:${c.i/c.q.length*100}%"></i></div></div>`;
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${(c.base||0)+c.i+1} / ${(c.base||0)+c.q.length}</span></div><div class="tbar"><i style="width:${((c.base||0)+c.i)/((c.base||0)+c.q.length)*100}%"></i></div></div>`;
   const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
@@ -835,7 +841,9 @@ function vcard(){
     { const w = document.querySelector('.vwrap'); w.classList.add('haskb'); const fit = () => w.style.setProperty('--kbh', kb.offsetHeight + 'px'); fit(); try { new ResizeObserver(fit).observe(kb); } catch(e){} }
     let ac;
     const click = () => {
-      if (V.set.kclick === false) return;
+      const fb = kfb();
+      if (fb === 'vib'){ try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} return; }
+      if (fb === 'off') return;
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)();
         if (ac.state === 'suspended') ac.resume();
@@ -940,7 +948,7 @@ function vresult(it){
   if (V.set.audio){ const say = w[3].replace(/[{}]/g, ''); setTimeout(() => { if (document.getElementById('next2')) speak(say); }, V.set.kclick === false ? 0 : 750); }
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
-  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
+  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; V.prog = {day: today(), n: (c.base||0) + c.i}; saveV(); vcard(); };
 }
 function vend(){
   const c = cur, s = vstats();
@@ -1779,7 +1787,8 @@ function settingsPage(from){
       <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
       <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
-    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> キーボードと答え合わせの音を出す（パカパカ・ピンポン・ブッ）</label></div>
+    <div class="field"><span>キーを押したときの反応</span><div class="tabs" style="margin:0">${[['sound','音（パカ）'],['vib','振動'],['off','なし']].map(([k,t]) => `<button class="tab" data-kfb="${k}" aria-pressed="${kfb()===k}">${t}</button>`).join('')}</div><span class="hint">スマートフォン本体のキーボード音は、ブラウザのアプリからは鳴らせないため、アプリで作った音を使っています。振動はAndroidだけで使えます（iPhoneでは振動しません）。</span></div>
+    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> 答え合わせの音を出す（ピンポン・ブッ）</label></div>
     <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
       <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
   const gSec = `<section><h2>毎日の目標</h2>
@@ -1811,7 +1820,8 @@ function settingsPage(from){
   $('#vcsel').onchange = e => { if (e.target.value === 'c'){ $('#vcbox').hidden = false; $('#vcnum').focus(); } else { $('#vcbox').hidden = true; setCount(e.target.value); $('#vcnum').value = V.set.count; } };
   $('#vcnum').onchange = e => { setCount(e.target.value); e.target.value = V.set.count; toast(`1回の出題数を${V.set.count}語にしました`); };
   $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
-  $('#vkclick').onchange = e => { V.set.kclick = e.target.checked; saveV(); };
+  $('#vkclick').onchange = e => { if (!V.set.kfb) V.set.kfb = kfb(); V.set.kclick = e.target.checked; saveV(); };
+  document.querySelectorAll('[data-kfb]').forEach(b => b.onclick = () => { V.set.kfb = b.dataset.kfb; saveV(); document.querySelectorAll('[data-kfb]').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.dataset.kfb === 'vib'){ try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} } });
   $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
     const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
     const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
