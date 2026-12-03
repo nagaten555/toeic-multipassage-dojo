@@ -166,7 +166,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .blank{font-family:ui-monospace,monospace;letter-spacing:.12em;border-bottom:2px solid var(--red);padding:0 4px;white-space:nowrap}
 .vin{width:100%;font:20px "Source Serif 4",Georgia,serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:8px}
 .vin:focus{outline:none;border-color:var(--band)}
-.vin.ro{caret-color:transparent;cursor:default}.vin.sel{background:color-mix(in srgb,var(--band) 16%,var(--bg))}
+.vin.ro{cursor:default;min-height:54px;white-space:pre;overflow:hidden;line-height:1.4}.vin.ro:empty::before{content:attr(data-ph);color:var(--mute);font:15px system-ui,sans-serif}.vin.ro::after{content:'';display:inline-block;width:2px;height:1.1em;margin-left:1px;vertical-align:-3px;background:var(--band);animation:vcar 1s steps(1) infinite}@keyframes vcar{50%{opacity:0}}.vin.sel{background:color-mix(in srgb,var(--band) 16%,var(--bg))}
 .vkb{margin:12px -6px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
 .vkb .k{flex:1 1 0;max-width:46px;height:46px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:600 19px system-ui,sans-serif;padding:0;box-shadow:0 1px 0 var(--line)}
@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.12.1';
 const CHANGELOG = [
+  ['2.12.1','2026-12-03','単語の入力はスマホ・パソコンとも常にアプリのキーボードだけに（端末のキーボードは開きません。パソコンでは手元のキーボードも使えます）。アプリの更新がすぐ反映されるように改善。'],
   ['2.12.0','2026-12-03','スマホでは単語の入力にアプリのキーボードを使うように変更（端末のキーボードの予測変換・自動修正が出ません）。設定で端末のキーボードに戻せます。'],
   ['2.11.1','2026-12-03','スペルミスの表示で正解の文字を見せず、入力した文字の違う所だけを赤くするように変更。全角文字や見えない文字が入っても正しく判定するよう修正。'],
   ['2.11.0','2026-12-03','単語の答え合わせを改善：3文字以内のスペルミスは違う箇所を赤で表示、似ている別の単語は違いを表示、まったく違う場合は「違います」と表示。同じ意味の別の単語を入れたときは正解扱いにして、1文字目のヒントを出します。入力欄の予測変換・自動修正もオフにしました。背景に明るい色・淡い色と、花畑・桜並木・海・川・山の風景を追加。単語の学習数は、答えを見ずに自分で正しく入力できたときだけ数えるように変更。'],
@@ -764,14 +765,15 @@ function vcard(){
     <p class="vsent">${sent}</p>
     <p class="vja">${esc(w[4])}</p>
     <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.length}文字）<span id="hintTxt"></span></p>
-    <form id="vf" autocomplete="off" novalidate><input id="vin" class="vin" type="email" inputmode="email" name="vin-${Date.now()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" aria-label="答えを入力" placeholder="スペルを入力"><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
+    <form id="vf" autocomplete="off" novalidate><div id="vin" class="vin ro" role="textbox" aria-readonly="true" tabindex="-1" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
     <div id="fb"></div>
   </div></main>`;
   const inp = $('#vin'), msg = $('#msg');
   /* スマホではアプリのキーボードを使う（端末のキーボードの予測変換・自動修正を出さないため） */
-  const useKb = V.set.kb !== 'sys' && matchMedia('(pointer:coarse)').matches;
-  if (useKb){
-    inp.readOnly = true; inp.setAttribute('inputmode', 'none'); inp.classList.add('ro');
+  /* 入力欄は入力要素ではない表示用の枠。端末のキーボードは開かず、アプリのキーボード（とパソコンのキーボード）だけで入力する */
+  Object.defineProperty(inp, 'value', {get(){ return this.textContent; }, set(x){ this.textContent = x; }});
+  inp.readOnly = true; inp.select = () => {};
+  {
     const rows = ['qwertyuiop', 'asdfghjkl', "zxcvbnm'-"];
     const kb = document.createElement('div'); kb.className = 'vkb'; kb.setAttribute('aria-label', 'キーボード');
     kb.innerHTML = rows.map(r => `<div class="kr">${[...r].map(ch => `<button type="button" class="k" data-k="${ch}">${ch}</button>`).join('')}</div>`).join('')
@@ -788,9 +790,10 @@ function vcard(){
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[a-zA-Z' -]$/.test(e.key)){ e.preventDefault(); press(e.key.toLowerCase()); }
       else if (e.key === 'Backspace'){ e.preventDefault(); press('del'); }
+      else if (e.key === 'Enter'){ e.preventDefault(); $('#vf').requestSubmit ? $('#vf').requestSubmit() : $('#vf').dispatchEvent(new Event('submit', {cancelable: true})); }
     };
     document.addEventListener('keydown', onKey);
-  } else setTimeout(() => inp.focus(), 50);
+  }
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
   $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
   let composing = false;
@@ -1693,7 +1696,6 @@ function settingsPage(from){
       <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
       <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
-    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkbset" ${V.set.kb !== 'sys' ? 'checked' : ''}> スマホではアプリのキーボードで入力する（予測変換・自動修正が出ません）</label><span class="hint">オフにすると端末のキーボードを使います。その場合、キーボードの予測変換は端末の設定でオフにしてください。</span></div>
     <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
       <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
   const gSec = `<section><h2>毎日の目標</h2>
@@ -1725,7 +1727,6 @@ function settingsPage(from){
   $('#vcsel').onchange = e => { if (e.target.value === 'c'){ $('#vcbox').hidden = false; $('#vcnum').focus(); } else { $('#vcbox').hidden = true; setCount(e.target.value); $('#vcnum').value = V.set.count; } };
   $('#vcnum').onchange = e => { setCount(e.target.value); e.target.value = V.set.count; toast(`1回の出題数を${V.set.count}語にしました`); };
   $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
-  $('#vkbset').onchange = e => { V.set.kb = e.target.checked ? 'app' : 'sys'; saveV(); };
   $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
     const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
     const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
@@ -1751,6 +1752,6 @@ home(); setTimeout(onboard, 300);
 }
 </script>
 
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) { const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(()=>{}); let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !rl) { rl = true; location.reload(); } }); }</script>
 </body>
 </html>
