@@ -256,8 +256,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const CHANGELOG = [
+  ['2.11.1','2026-12-03','スペルミスの表示で正解の文字を見せず、入力した文字の違う所だけを赤くするように変更。全角文字や見えない文字が入っても正しく判定するよう修正。'],
   ['2.11.0','2026-12-03','単語の答え合わせを改善：3文字以内のスペルミスは違う箇所を赤で表示、似ている別の単語は違いを表示、まったく違う場合は「違います」と表示。同じ意味の別の単語を入れたときは正解扱いにして、1文字目のヒントを出します。入力欄の予測変換・自動修正もオフにしました。背景に明るい色・淡い色と、花畑・桜並木・海・川・山の風景を追加。単語の学習数は、答えを見ずに自分で正しく入力できたときだけ数えるように変更。'],
   ['2.10.0','2026-12-03','犬をちびキャラ風に描き直し（大きな丸い頭、口を開けた笑顔、ピンクのほっぺ、ふさふさの尾、首輪）。'],
   ['2.9.0','2026-12-03','犬と竜をもう一度描き直し。犬は太い線のゆるかわな立ち姿（点の目とω口）、竜はゆるい手描き風で、S字に横へうねる胴・ふさふさのたてがみと尾・金の角に。'],
@@ -689,7 +690,13 @@ function editOps(a, b){
   return {dist: D[n][m], ops};
 }
 function diffHtml(ops){
-  return '<span class="vdiff">' + ops.map(([t, ch]) => t === 'ok' ? esc(ch) : t === 'sub' ? `<b class="dsub">${esc(ch)}</b>` : t === 'extra' ? `<s class="dext">${esc(ch)}</s>` : '<b class="dmis">_</b>').join('') + '</span>';
+  /* 正解は見せず、入力した文字のうち「違う・余分・この前後に抜けがある」文字だけを赤くする */
+  const chars = [], bad = [];
+  ops.forEach(([t, ch]) => {
+    if (t === 'miss'){ if (chars.length) bad[chars.length - 1] = true; else bad[0] = true; return; }
+    chars.push(ch); bad[chars.length - 1] = bad[chars.length - 1] || t !== 'ok';
+  });
+  return '<span class="vdiff">' + chars.map((ch, i) => bad[i] ? `<b class="dsub">${esc(ch)}</b>` : esc(ch)).join('') + '</span>';
 }
 /* 活用形をはずして見出し語の候補にする */
 function lemmas(g){
@@ -756,7 +763,13 @@ function vcard(){
   const inp = $('#vin'), msg = $('#msg'); setTimeout(() => inp.focus(), 50);
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
   $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
-  $('#vf').onsubmit = e => { e.preventDefault(); const g = inp.value.trim().replace(/\s+/g, ' ').replace(/[’‘]/g, "'"); if (!g) { inp.focus(); return; }
+  let composing = false;
+  inp.addEventListener('compositionstart', () => composing = true);
+  inp.addEventListener('compositionend', () => { composing = false; });
+  $('#vf').onsubmit = e => { e.preventDefault();
+    /* 変換中（IME）に押されたときは、確定してから判定する */
+    if (composing){ inp.blur(); setTimeout(() => { composing = false; $('#vf').requestSubmit ? $('#vf').requestSubmit() : $('#vf').onsubmit(new Event('submit')); }, 60); return; }
+    const g = inp.value.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g, '').trim().replace(/\s+/g, ' ').replace(/[’‘`´]/g, "'").replace(/[‐‑–—]/g, '-'); if (!g) { inp.focus(); return; }
     const r = judge(g, ans, w);
     if (r.kind === 'ok') return vresult(it);
     const tail = it.revealed ? `答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `もう一度入力するか、「答えを見る」を押してください。`;
@@ -769,9 +782,9 @@ function vcard(){
       inp.value = ''; inp.focus(); return;
     }
     it.miss++; msg.className = 'vmsg x';
-    if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${r.dist}文字）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤</b>＝違う文字　<s class="dext">取り消し線</s>＝余分な文字　<b class="dmis">_</b>＝足りない文字</span><br>${tail}`;
-    else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤</b>＝違う文字　<s class="dext">取り消し線</s>＝余分な文字　<b class="dmis">_</b>＝足りない文字</span><br>${tail}`;
-    else msg.innerHTML = `× 違います${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
+    if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${it.miss}回目）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
+    else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
+    else msg.innerHTML = `× 違います（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
     inp.select(); };
   $('#quit').onclick = () => { if (!confirmQuit()) return; vhome(); };
 }
