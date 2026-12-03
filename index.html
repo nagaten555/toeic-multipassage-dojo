@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.14.1';
 const CHANGELOG = [
+  ['2.14.1','2026-12-03','単語：例文の読み上げ中は「次へ」を押せないように（読み終わると押せます）。'],
   ['2.14.0','2026-12-03','最初の設定でReadingの現在の点数・目標点（と総合の目標）を入力。設定画面でも変更できるように。'],
   ['2.13.11','2026-12-03','出題中の右上の番号を「今日の学習」の単語数とそろえた。'],
   ['2.13.10','2026-12-03','単語の学習数は、間違えずに正解した単語だけを数えるように（右上の番号・今日の学習数・目標とも）。'],
@@ -650,7 +651,7 @@ function sfx(kind){
     }
   } catch (e) {}
 }
-function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
+function speak(t, done){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; if (done){ u.onend = u.onerror = () => done(); } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) { if (done) done(); } }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
 function plan(s){
@@ -957,10 +958,17 @@ function vresult(it){
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   /* 正解の「ピンポン」が鳴り終わってから例文全体を読み上げる */
-  if (V.set.audio){ const say = w[3].replace(/[{}]/g, ''); setTimeout(() => { if (document.getElementById('next2')) speak(say); }, V.set.kclick === false ? 0 : 750); }
+  /* 例文を読み上げている間は「次へ」を押せないようにする（読み終わったら押せる） */
+  const say = w[3].replace(/[{}]/g, '');
+  let tok = 0;
+  const lock = () => { const b = document.getElementById('next2'); if (!b) return () => {}; const my = ++tok; b.disabled = true; b.textContent = '読み上げ中…';
+    const un = () => { if (my !== tok) return; tok++; clearTimeout(tm); if (document.getElementById('next2') === b){ b.disabled = false; b.textContent = '次へ（Enter）'; b.focus(); } };
+    const tm = setTimeout(un, Math.min(20000, 4000 + say.length * 120)); return un; };
+  const sayLocked = () => { const un = lock(); try { speechSynthesis.cancel(); } catch(e) {} setTimeout(() => speak(say, un), 30); };
+  if (V.set.audio){ const un = lock(); setTimeout(() => { if (document.getElementById('next2')) speak(say, un); }, V.set.kclick === false ? 0 : 750); }
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
-  $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
-  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
+  $('#say2').onclick = sayLocked;
+  const nx = $('#next2'); if (!nx.disabled) nx.focus(); nx.onclick = () => { if (nx.disabled) return; speechSynthesis.cancel && speechSynthesis.cancel(); c.i++; vcard(); };
 }
 function vend(){
   const c = cur, s = vstats();
