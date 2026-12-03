@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.2';
+const APP_VERSION = '2.13.3';
 const CHANGELOG = [
+  ['2.13.3','2026-12-03','「答えを見る」を押すと、その単語だけを発音します（そのあと例文は読み上げません）。キーの音を少し重いカタカタ音に。'],
   ['2.13.2','2026-12-03','キーボードの音を、カタカタと軽いタイプ音に変更（毎回少しずつ音が変わります）。'],
   ['2.13.1','2026-12-03','1日の区切りをスマホの時刻で午前3時に変更（3時前の学習は前日に数えます）。今日の学習数は途中で終了しても日付が変わるまで残ります。'],
   ['2.13.0','2026-12-03','アプリのキーボードの配置を変更（⌫を右、カーソル移動を左下、スペースなし）。答え欄の文字をタップしてカーソルを移動できるように。キーをタップすると音が出ます（設定でオフにできます）。'],
@@ -806,13 +807,13 @@ function vcard(){
         /* カタカタ：短いノイズを帯域フィルターに通した軽い打鍵音。毎回ピッチと強さを少し揺らす */
         if (!ac.nb){ const n = Math.floor(ac.sampleRate * .05); ac.nb = ac.createBuffer(1, n, ac.sampleRate); const d = ac.nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
         const t = ac.currentTime, r = Math.random();
-        const src = ac.createBufferSource(); src.buffer = ac.nb; src.playbackRate.value = .9 + r * .35;
-        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 + r * 1600; bp.Q.value = 1.4;
-        const g = ac.createGain(); g.gain.setValueAtTime(1 + Math.random() * .3, t); g.gain.exponentialRampToValueAtTime(.001, t + .028);
+        const src = ac.createBufferSource(); src.buffer = ac.nb; src.playbackRate.value = .75 + r * .25;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300 + r * 700; bp.Q.value = 1.1;
+        const g = ac.createGain(); g.gain.setValueAtTime(1 + Math.random() * .3, t); g.gain.exponentialRampToValueAtTime(.001, t + .045);
         src.connect(bp).connect(g).connect(ac.destination); src.start(t); src.stop(t + .05);
-        const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(170 + r * 50, t);
-        g2.gain.setValueAtTime(.05, t); g2.gain.exponentialRampToValueAtTime(.001, t + .018);
-        o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + .02);
+        const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(120 + r * 35, t); o.frequency.exponentialRampToValueAtTime(70, t + .04);
+        g2.gain.setValueAtTime(.35, t); g2.gain.exponentialRampToValueAtTime(.001, t + .045);
+        o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + .05);
       } catch (e) {}
     };
     const press = k => {
@@ -838,7 +839,7 @@ function vcard(){
     document.addEventListener('keydown', onKey);
   }
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
-  $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
+  $('#reveal').onclick = () => { it.revealed = true; speak(ans); msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
   let composing = false;
   inp.addEventListener('compositionstart', () => composing = true);
   inp.addEventListener('compositionend', () => { composing = false; });
@@ -897,7 +898,7 @@ function vresult(it){
     <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${it.revealed ? '<br>答えを見てから入力したので、今日の学習数には数えません。' : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
-  if (V.set.audio) speak(w[3].replace(/[{}]/g, ''));
+  if (V.set.audio && !it.revealed) speak(w[3].replace(/[{}]/g, ''));
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
   const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
