@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.4';
+const APP_VERSION = '2.13.5';
 const CHANGELOG = [
+  ['2.13.5','2026-12-03','正解の「ピンポン」のあとに例文全体を読み上げるように戻しました（答えを見たあとに正しく入力した場合も読み上げます）。途中で「終了」しても記録を保存するように。単語は、それまでに正解した単語の学習数・復習予定に加え、答える前に間違えた・答えを見た単語も復習に回します。長文問題は途中までの回答を保存し、同じセットを開くと続きから解けます。'],
   ['2.13.4','2026-12-03','「答える」を押したとき、正解なら「ピンポン」、間違いなら「ブッ」と鳴るように。'],
   ['2.13.3','2026-12-03','「答えを見る」を押すと、その単語だけを発音します（そのあと例文は読み上げません）。キーの音を少し重いカタカタ音に。'],
   ['2.13.2','2026-12-03','キーボードの音を、カタカタと軽いタイプ音に変更（毎回少しずつ音が変わります）。'],
@@ -488,6 +489,8 @@ function start(id, inSession){
   const set = setById(id); if (!set) return;
   if (!inSession) sess = null;
   cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false};
+  const dr = drafts()[id];
+  if (dr && Array.isArray(dr.ans) && dr.ans.length === set.questions.length){ cur.ans = dr.ans; cur.t0 = Date.now() - (dr.sec || 0) * 1000; setTimeout(() => toast('前回の続きから再開します'), 300); }
   window.scrollTo(0,0); renderPractice();
   clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer();
 }
@@ -513,7 +516,9 @@ function renderPractice(){
     <div class="qcol" ${!wide && cur.view!=='q' ? 'hidden' : ''}><p class="muted" style="margin:0 0 4px">${set.kind==='triple'?'トリプル':'ダブル'}パッセージ・${set.questions.length}問　目標 ${mmss(set.targetSec)}（1問あたり約1分強）</p>${qs}</div>
   </div>
   <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
-  $('#quit').onclick = () => { if (answered && !confirmQuit()) return; sess = null; home(); };
+  $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
+    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
+    clearInterval(tick); sess = null; home(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
     cur.sc = cur.sc || {}; cur.sc[cur.view] = window.scrollY; cur.view = v==='q' ? 'q' : +v; renderPractice(); window.scrollTo(0, cur.sc[cur.view] || 0);
@@ -523,9 +528,13 @@ function renderPractice(){
   updTimer();
 }
 let quitArmed = 0;
-function confirmQuit(){ if (Date.now() - quitArmed < 3000) return true; quitArmed = Date.now(); toast('もう一度押すと中断します（記録されません）'); return false; }
+function confirmQuit(msg){ if (Date.now() - quitArmed < 3000) return true; quitArmed = Date.now(); toast(msg || 'もう一度押すと、ここまでの記録を保存して終了します'); return false; }
+/* 長文問題：途中で終了したときの回答を保存し、同じセットを開くと続きから解ける */
+const KEY_DRAFT = 'mpdojo.draft.v1';
+const drafts = () => load(KEY_DRAFT, {}) || {};
 function grade(){
   const sec = Math.round((Date.now()-cur.t0)/1000); cur.done = true; clearInterval(tick);
+  { const d = drafts(); if (d[cur.set.id]){ delete d[cur.set.id]; save(KEY_DRAFT, d); } }
   const {set, ans} = cur; const ok = set.questions.map((q,i) => ans[i] === q.answer);
   const r = {id: set.id, at: new Date().toISOString(), ans, ok, sec, target: set.targetSec};
   records.push(r); const saved = save(KEY_REC, records);
@@ -884,7 +893,14 @@ function vcard(){
     else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
     else msg.innerHTML = `× 違います（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
     if (inp.readOnly){ inp.dataset.rep = '1'; inp.classList.add('sel'); } else inp.select(); };
-  $('#quit').onclick = () => { if (!confirmQuit()) return; vhome(); };
+  $('#quit').onclick = () => { if (!confirmQuit()) return;
+    /* 答える前の単語で間違えた／答えを見た場合も、その結果を記録してから終了（学習数には数えない） */
+    if (it.miss || it.revealed){
+      const k = w[0].toLowerCase(), card = V.cards[k] || {s:0, due:Date.now(), n:0, miss:0, lapses:0, first:today()};
+      card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0); if (V.cards[k]) card.lapses = (card.lapses || 0) + 1;
+      card.s = 0; card.due = Date.now() + LADDER[0]; card.n++; card.last = today(); V.cards[k] = card; tlog().ng++; saveV();
+    }
+    toast('ここまでの記録を保存しました'); vhome(); setTimeout(checkGoal, 400); };
 }
 function vresult(it){
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
@@ -919,7 +935,8 @@ function vresult(it){
     <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${it.revealed ? '<br>答えを見てから入力したので、今日の学習数には数えません。' : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
-  if (V.set.audio && !it.revealed) speak(w[3].replace(/[{}]/g, ''));
+  /* 正解の「ピンポン」が鳴り終わってから例文全体を読み上げる */
+  if (V.set.audio){ const say = w[3].replace(/[{}]/g, ''); setTimeout(() => { if (document.getElementById('next2')) speak(say); }, V.set.kclick === false ? 0 : 750); }
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
   const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
