@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マルチ道場">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Part 7 マルチ道場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, used daily on a phone
+   IDEA a TOEIC test booklet graded with a red pen and a yellow highlighter
+   PICTURE a 5-week study calendar whose cells fill with that day's accuracy
+   COLOUR white ground, deep indigo band, red-pen accent, highlighter yellow
+   TYPE Zen Kaku Gothic New for UI, Source Serif 4 for English passages
+   LAYOUT laptop: band with title+stats beside calendar, then advice+sets; phone: title, calendar, today button, advice, sets */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12131c);--ink:light-dark(#14152a,#eceef8);--mute:light-dark(#5b5e76,#a3a7c0);
+--band:light-dark(#1f2a6b,#1a2152);--bandink:#ffffff;--red:light-dark(#d8381f,#ff6f57);--hl:light-dark(#fff06a,#5c5310);
+--ok:light-dark(#1d8a52,#4cd08b);--line:light-dark(#dfe1ec,#2c2f44);--card:light-dark(#f5f6fb,#1b1d2b);--paper:light-dark(#ffffff,#171926)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{background:var(--band);color:var(--bandink);padding-block:28px 32px}
+.hero{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end}}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:900}
+.sub{opacity:.85;margin:0 0 18px}
+.goal{background:rgba(255,255,255,.09);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.gh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.gt{height:10px;background:rgba(255,255,255,.18);border-radius:5px;margin-top:8px;overflow:hidden}
+.gt i{display:block;height:100%;background:var(--hl)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.09);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;opacity:.85}
+.cal{background:rgba(255,255,255,.06);border-radius:12px;padding:14px}
+.calhead{display:flex;justify-content:space-between;font-size:13px;opacity:.9;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{font-size:13px;text-align:center;opacity:.7}
+.cell{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.75)}
+.cell.today{outline:2px solid var(--hl);outline-offset:1px}
+.legend{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;opacity:.9;flex-wrap:wrap}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.go{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;min-height:46px}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid currentColor}
+.btn.plain{background:var(--card);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+main section{padding-block:26px}
+h2{font-size:22px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.advice{border-left:4px solid var(--red);background:var(--card);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:10px}
+.advice b{display:block;margin-bottom:2px}
+.bars .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bars .track{height:12px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{height:100%;background:var(--band)}
+.bars .fill.low{background:var(--red)}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:15px;min-height:40px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sets{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.sets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px}
+.set:hover{border-color:var(--ink)}
+.tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag.d{background:color-mix(in srgb,var(--band) 14%,transparent);color:var(--ink)}
+.tag.t{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--ink)}
+.set .t1{font-weight:700;display:block}
+.set .t2{font-size:13px;color:var(--mute)}
+.score{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap}
+.score small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.hist{font-size:15px}
+.hist div{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.muted{color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);color:var(--ink)}
+/* practice */
+.bar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.bar .ttl{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.timer.over{color:#ffb3a6}
+.tbar{height:4px;background:rgba(255,255,255,.2)}
+.tbar i{display:block;height:100%;background:var(--hl);width:0}
+.tbar.over i{background:#ff7a66}
+.back{background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 10px;color:#fff}
+.ptabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.practice{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);padding-block:16px 120px}
+@media(min-width:1000px){.practice{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.practice .qcol{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}.ptabs.wide-hide .q-only{display:none}}
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+.doc .lab{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.doc .dt{font:600 18px/1.35 "Source Serif 4",Georgia,serif;margin:0 0 10px;white-space:pre-line}
+.doc p,.doc td,.doc th,.doc .hd{font:17px/1.6 "Source Serif 4",Georgia,serif}
+.doc p{margin:0 0 10px;white-space:pre-line}
+.doc .hd{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;font-size:15px}
+.doc .hd b{font-weight:600}
+.doc .hd span{overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin-bottom:10px}
+.doc table{border-collapse:collapse;width:100%}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:15px;vertical-align:top}
+.doc th{background:var(--card)}
+.doc.flash{outline:3px solid var(--hl)}
+.q{border-top:1px solid var(--line);padding-block:14px}
+.q:first-child{border-top:0}
+.qn{font-weight:900;margin-right:6px}
+.qt{font:600 17px/1.5 "Source Serif 4",Georgia,serif}
+.ch{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:start;gap:6px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;margin-top:8px;font:16px/1.45 "Source Serif 4",Georgia,serif;min-height:44px}
+.ch b{font-family:"Zen Kaku Gothic New",sans-serif}
+.ch[aria-pressed=true]{border-color:var(--band);background:color-mix(in srgb,var(--band) 10%,var(--paper))}
+.ch.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+.ch.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--paper))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock .wrap{display:flex;gap:12px;align-items:center;padding-block:10px}
+.dock .wrap span{flex:1;font-size:14px;color:var(--mute)}
+/* result */
+.big{font-size:clamp(56px,10vw,84px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.res-top{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:end}
+@media(min-width:760px){.res-top{grid-template-columns:auto minmax(0,1fr)}}
+.ex{background:var(--card);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.ex p{margin:4px 0}
+.step{display:inline-block;font-size:13px;font-weight:900;background:var(--ink);color:var(--bg);border-radius:4px;padding:0 6px;margin-right:6px}
+.pt{margin-top:8px;background:var(--hl);color:var(--ink);border-radius:6px;padding:6px 10px}
+.mark{font-weight:900;font-size:20px;margin-right:6px}
+.mark.o{color:var(--ok)}.mark.x{color:var(--red)}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 10px;font-size:13px;margin-left:4px}
+.chip.cr{background:color-mix(in srgb,var(--red) 14%,var(--paper));border-color:transparent;font-weight:700}
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:6px 18px;font-size:15px}
+.vocab div{border-bottom:1px dashed var(--line);padding:4px 0}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.mnav{background:var(--band);padding-top:env(safe-area-inset-top,0px)}
+.mnav .wrap{display:flex;gap:6px;padding-block:10px 0}
+.mnav button{background:transparent;border:0;color:rgba(255,255,255,.7);font-weight:700;padding:8px 14px;border-radius:10px 10px 0 0;min-height:44px}
+.mnav button[aria-current=true]{background:rgba(255,255,255,.12);color:#fff}
+.bars.light .track{background:rgba(255,255,255,.12);border-color:transparent}
+.bars.light .fill{background:var(--hl)}
+.bars.light .row{font-size:14px}
+.setrow{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:16px}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.search{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--paper);color:var(--ink);min-width:8em;flex:1;max-width:16em}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0 24px}
+.wrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.say{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:13px}
+.st{font-size:13px;white-space:nowrap;color:var(--mute)}
+.st.l{color:var(--ink);font-weight:700}.st.m{color:var(--ok);font-weight:700}
+.vwrap{padding-block:20px 60px}
+.vcard{max-width:720px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,32px)}
+.vnew{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:13px;border-radius:6px;padding:2px 8px}
+.vword{font:600 clamp(36px,8vw,56px)/1.1 "Source Serif 4",Georgia,serif;margin:10px 0 6px;overflow-wrap:anywhere}
+.vmean{font-size:18px;font-weight:700;margin-bottom:12px}
+.vsent{font:19px/1.6 "Source Serif 4",Georgia,serif;margin:12px 0 4px}
+.vsent mark{background:var(--hl);color:var(--ink);padding:0 3px;border-radius:3px}
+.vja{color:var(--mute);margin:0 0 10px}
+.vja.big2{font-size:17px;color:var(--ink);font-weight:500}
+.blank{font-family:ui-monospace,monospace;letter-spacing:.12em;border-bottom:2px solid var(--red);padding:0 4px;white-space:nowrap}
+.vin{width:100%;font:20px "Source Serif 4",Georgia,serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:8px}
+.vin:focus{outline:none;border-color:var(--band)}
+.vfb{font-size:18px;padding:10px 0 0}
+.vfb.o b{color:var(--ok)}.vfb.x b{color:var(--red)}
+.ver{border-top:1px solid var(--line);padding-block:14px 40px;font-size:14px;color:var(--mute)}
+.ver summary{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.cell{transition:background .3s}}
+</style>
+</head>
+<body>
+
+
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="sets.js"></script>
+<script src="words.js"></script>
+<script>
+{
+const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
+const APP_VERSION = '1.2.0';
+const CHANGELOG = [
+  ['1.2.0','2026-12-03','単語トレーニングを追加（例文の空欄に入力・忘却曲線に沿った自動復習・164語）。バージョン表示を追加。'],
+  ['1.1.0','2026-12-03','目標750点（Reading 240→350点）と目標正答率75%を表示。'],
+  ['1.0.0','2026-12-03','マルチプルパッセージ練習（ダブル5・トリプル5セット）、記録・正答率・アドバイス。']
+];
+let mode = 'mp';
+function navHtml(){ return `<nav class="mnav"><div class="wrap"><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button></div></nav>`; }
+function bindNav(){ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; save('mpdojo.mode', mode); window.scrollTo(0,0); mode === 'vocab' ? vhome() : home(); }); }
+function verHtml(){ return `<details class="ver"><summary>バージョン ${APP_VERSION}（更新履歴）</summary>${CHANGELOG.map(([v,d,t]) => `<p><b>${v}</b>（${d}）${esc(t)}</p>`).join('')}<p>更新しても学習記録はそのまま引き継がれます。</p></details>`; }
+const GOAL = {total:750, rNow:240, rGoal:350, acc:75}; // 目標スコアと、このアプリでの目標正答率
+const QT = {purpose:'目的・主題', detail:'詳細', inference:'推測', not:'NOT問題', vocab:'同義語'};
+const L = ['A','B','C','D'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } };
+const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const dayKey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+
+let records = load(KEY_REC, []);
+let custom = load(KEY_CUSTOM, []);
+const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))); };
+const setById = id => allSets().find(s => s.id === id);
+let filter = 'all';
+let cur = null; // practice state
+
+/* ---------- stats & advice ---------- */
+function stats(){
+  const s = {n:0, ok:0, cross:[0,0], single:[0,0], kind:{double:[0,0], triple:[0,0]}, qt:{}, time:[], days:{}, attempts:records.length};
+  for (const r of records){
+    const set = setById(r.id); if (!set) continue;
+    const k = dayKey(r.at); s.days[k] = s.days[k] || [0,0];
+    r.ok.forEach((ok, i) => {
+      const q = set.questions[i]; if (!q) return;
+      s.n++; s.ok += ok ? 1 : 0;
+      const c = q.cross ? s.cross : s.single; c[0] += ok?1:0; c[1]++;
+      const kd = s.kind[set.kind] || (s.kind[set.kind] = [0,0]); kd[0] += ok?1:0; kd[1]++;
+      const t = s.qt[q.qtype] || (s.qt[q.qtype] = [0,0]); t[0] += ok?1:0; t[1]++;
+      s.days[k][0] += ok?1:0; s.days[k][1]++;
+    });
+    s.time.push(r.sec / (r.target || set.targetSec));
+  }
+  s.acc = pct(s.ok, s.n);
+  s.crossAcc = pct(...s.cross); s.singleAcc = pct(...s.single);
+  const recent = s.time.slice(-5); s.timeRatio = recent.length ? recent.reduce((a,b)=>a+b,0)/recent.length : null;
+  let streak = 0; const d = new Date(); if (!s.days[dayKey(d)]) d.setDate(d.getDate()-1);
+  while (s.days[dayKey(d)]) { streak++; d.setDate(d.getDate()-1); }
+  s.streak = streak; s.today = (s.days[dayKey(new Date())] || [0,0])[1];
+  return s;
+}
+function advice(s){
+  const out = [];
+  if (s.n < 10){
+    out.push([`目標：総合${GOAL.total}点（Reading ${GOAL.rNow}→${GOAL.rGoal}点）`, `まずは Reading を伸ばします。このアプリでは、マルチプルパッセージの正答率${GOAL.acc}%・目標時間内の解答を目指しましょう。本番のマルチプルパッセージは25問で、25〜28分で解き切れると Part 7 全体を最後まで解けます。`]);
+    out.push(['まずは毎日1セット', 'データが集まるまでは、ダブル→トリプルの順に1日1セットずつ解きましょう。10問以上解くと、あなたの弱点に合わせたアドバイスが表示されます。']);
+    out.push(['解く前に設問を先読み', '設問を2問ほど先に読み、「どの文書の何を探すか」を決めてから本文に入ると、時間切れを防げます。']);
+    return out;
+  }
+  out.push([`目標まであと ${Math.max(0, GOAL.acc - s.acc)}ポイント（目標正答率 ${GOAL.acc}%）`, s.acc >= GOAL.acc ? `マルチプルパッセージで正答率${GOAL.acc}%以上を維持できれば、Reading ${GOAL.rGoal}点（総合${GOAL.total}点）に必要な水準です。次は目標時間内に解き切ることを優先しましょう。` : `総合${GOAL.total}点には Reading を${GOAL.rNow}点→${GOAL.rGoal}点前後に伸ばすのが近道です。Part 7 後半のマルチプルパッセージ（25問）で7〜8割取れると大きな得点源になります。`]);
+  if (s.acc < 50) out.push([`正答率 ${s.acc}%：基礎固めの段階`, '1つの文書だけで解ける「詳細」「目的」問題を確実に取ることが先決です。解説の「根拠」の英文を声に出して読み、言い換え表現をノートに集めましょう。間違えたセットは翌日にもう一度解き直すのがおすすめです。']);
+  else if (s.acc < 70) out.push([`正答率 ${s.acc}%：あと一歩`, '設問の根拠となる文を見つける力はついてきています。間違えた問題の「ポイント」を読み、同じパターン（日付の計算・条件と数字の照合など）を意識して解き直しましょう。']);
+  else if (s.acc < 85) out.push([`正答率 ${s.acc}%：安定してきました`, '本番に近い時間配分で解く段階です。目標時間内に解き終えることを意識し、トリプルパッセージの比率を増やしましょう。']);
+  else out.push([`正答率 ${s.acc}%：素晴らしい！`, 'この形式はかなり得意になっています。目標時間より1分短く解くことに挑戦し、Part 7 全体の時間に余裕を作りましょう。']);
+  if (s.crossAcc != null && s.singleAcc != null && s.cross[1] >= 4 && s.singleAcc - s.crossAcc >= 10)
+    out.push([`複数文書をつなぐ問題が弱点（${s.crossAcc}% / 単独 ${s.singleAcc}%）`, '文書ごとに「人名・日付・金額・場所・条件」を余白にメモする習慣をつけましょう。設問に人名や "most likely" があれば、もう一方の文書で同じ人・物が別の呼び方（new shop → Northgate など）で出ていないか探すのがコツです。']);
+  if (s.timeRatio != null && s.timeRatio > 1.15)
+    out.push([`解答時間が目標の ${Math.round(s.timeRatio*100)}%`, '時間がかかりすぎています。本文を最初から全部読むのではなく、設問1〜2問を読んで根拠を探しながら読み進め、解けたら次の設問へ進む「設問先読み型」を徹底しましょう。迷った問題は印をつけて先に進むのも大切です。']);
+  else if (s.timeRatio != null && s.timeRatio < 0.75 && s.acc < 70)
+    out.push(['解くスピードは十分。精度を上げましょう', '時間には余裕があります。選択肢を選ぶ前に、根拠の文を本文で必ず指さし確認してから答えるようにしましょう。']);
+  const weak = Object.entries(s.qt).filter(([,v]) => v[1] >= 3).map(([k,v]) => [k, pct(...v)]).sort((a,b) => a[1]-b[1])[0];
+  const tips = {purpose:'目的問題は第1段落の冒頭1〜2文が根拠です。I am writing to / I would like to を探しましょう。', detail:'詳細問題は設問のキーワード（日付・人名・数字）を本文で探し、その前後だけを丁寧に読みます。', inference:'推測問題は「本文に書いてあることの言い換え」が正解です。書かれていない飛躍した内容を選ばないように。', not:'NOT問題は選択肢4つを1つずつ本文と照合し、確認できたものに ✓ をつけて消去します。', vocab:'同義語問題は、選択肢を本文の文に当てはめて意味が通るかで判断します。'};
+  if (weak && weak[1] < 70) out.push([`苦手な設問タイプ：${QT[weak[0]] || weak[0]}（${weak[1]}%）`, tips[weak[0]] || '']);
+  const tr = s.kind.triple, db = s.kind.double;
+  if (tr[1] >= 5 && db[1] >= 5 && pct(...db) - pct(...tr) >= 15) out.push(['トリプルで正答率が下がっています', '3つ目の文書は「最後に確認する追加情報（変更・確認書・返信）」であることが多いです。スケジュール変更や金額の確定など、文書3の情報が文書1の内容を更新していないか確認しましょう。']);
+  if (s.streak >= 3) out.push([`${s.streak}日連続で学習中`, 'この調子で続けましょう。毎日1セットでも、文書をつなぐ感覚は確実に身につきます。']);
+  return out.slice(0, 5);
+}
+function recommend(){
+  const sets = allSets(); const last = {};
+  records.forEach(r => last[r.id] = r);
+  const fresh = sets.filter(s => !last[s.id]);
+  if (fresh.length) return fresh[0];
+  const scored = sets.map(s => { const r = last[s.id]; return [s, r.ok.filter(Boolean).length / r.ok.length, new Date(r.at).getTime()]; });
+  scored.sort((a,b) => a[1]-b[1] || a[2]-b[2]);
+  return scored[0][0];
+}
+
+/* ---------- home ---------- */
+function calColor(a){ if (a == null) return ''; if (a >= 80) return '#ffe45c'; if (a >= 60) return '#9fb6ff'; return '#ff8a75'; }
+function home(){
+  if (mode === 'vocab') return vhome();
+  cur = null; clearInterval(tick);
+  const s = stats(); const rec = recommend(); const sets = allSets();
+  const last = {}, best = {}, cnt = {};
+  records.forEach(r => { const sc = r.ok.filter(Boolean).length; last[r.id] = r; best[r.id] = Math.max(best[r.id] ?? 0, sc); cnt[r.id] = (cnt[r.id]||0)+1; });
+  // calendar: 5 weeks ending this week
+  const end = new Date(); end.setHours(0,0,0,0);
+  const c0 = new Date(end); c0.setDate(end.getDate() - end.getDay() - 28);
+  let cells = '';
+  for (let i = 0; i < 35; i++){
+    const d = new Date(c0); d.setDate(c0.getDate()+i);
+    const k = dayKey(d), v = s.days[k], a = v ? pct(...v) : null, fut = d > end;
+    cells += `<div class="cell${k===dayKey(end)?' today':''}" style="${a!=null?`background:${calColor(a)};color:#14152a;font-weight:700`:''}${fut?';opacity:.3':''}" title="${k}${a!=null?` 正答率${a}%`:''}">${a!=null?a:d.getDate()}</div>`;
+  }
+  const list = sets.filter(x => filter==='all' || x.kind===filter || (filter==='review' && last[x.id] && last[x.id].ok.some(o=>!o)));
+  const qtRows = Object.keys(QT).map(k => { const v = s.qt[k]; const a = v ? pct(...v) : null; return `<div class="row"><span>${QT[k]}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
+  const crossRows = [['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ['ダブル', s.kind.double], ['トリプル', s.kind.triple]].map(([n,v]) => { const a = v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
+  const hist = records.slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(dayKey(r.at).slice(5).replace('-','/'))}</span><span>${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
+  $('#app').innerHTML = `${navHtml()}
+  <header class="band"><div class="wrap hero">
+    <div>
+      <h1>Part 7<br>マルチ道場</h1>
+      <p class="sub">ダブル・トリプルパッセージを毎日1セット。文書をつなぐ力を鍛える。</p>
+      <div class="goal"><div class="gh"><span>目標 ${GOAL.total}点 ・ Reading ${GOAL.rNow}→${GOAL.rGoal}点</span><span>正答率 ${s.acc ?? 0}% / 目標 ${GOAL.acc}%</span></div><div class="gt"><i style="width:${Math.min(100, (s.acc ?? 0) / GOAL.acc * 100)}%"></i></div></div>
+      <div class="stats">
+        <div class="stat"><b>${s.acc ?? '—'}${s.acc!=null?'%':''}</b><span>総合正答率（${s.n}問）</span></div>
+        <div class="stat"><b>${s.crossAcc ?? '—'}${s.crossAcc!=null?'%':''}</b><span>複数文書をつなぐ問題</span></div>
+        <div class="stat"><b>${s.streak}日</b><span>連続学習 ・ 今日 ${s.today}問</span></div>
+        <div class="stat"><b>${s.timeRatio!=null?Math.round(s.timeRatio*100)+'%':'—'}</b><span>解答時間 / 目標（直近5回）</span></div>
+      </div>
+      <div class="go">
+        <button class="btn red" id="goRec">今日の1セット：${esc(rec.id)} ${esc(rec.title)}</button>
+      </div>
+    </div>
+    <div class="cal" aria-label="学習カレンダー">
+      <div class="calhead"><span>学習カレンダー（直近5週間）</span><span>数字＝その日の正答率</span></div>
+      <div class="grid">${['日','月','火','水','木','金','土'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+      <div class="legend"><i style="background:#ffe45c"></i>80%以上 <i style="background:#9fb6ff"></i>60〜79% <i style="background:#ff8a75"></i>60%未満 <i style="background:rgba(255,255,255,.1)"></i>未学習</div>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <section class="two">
+      <div><h2>あなたへのアドバイス</h2>${advice(s).map(([h,b]) => `<div class="advice"><b>${esc(h)}</b>${esc(b)}</div>`).join('')}</div>
+      <div><h2>正答率の内訳</h2><div class="bars">${crossRows}</div><h2 style="margin-top:18px;font-size:18px">設問タイプ別</h2><div class="bars">${qtRows}</div></div>
+    </section>
+    <section>
+      <h2>問題セット（${sets.length}セット・${sets.reduce((a,x)=>a+x.questions.length,0)}問）</h2>
+      <div class="tabs">${[['all','すべて'],['double','ダブル'],['triple','トリプル'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
+      <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':'d'}">${x.kind==='triple'?'トリプル':'ダブル'}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
+    </section>
+    <section class="two">
+      <div><h2>最近の記録</h2><div class="hist">${hist}</div></div>
+      <div><h2>データの管理</h2>
+        <p class="muted">記録はこの端末のブラウザに保存されます。機種変更やブラウザのデータ削除に備えて、ときどきバックアップしてください。</p>
+        <div class="go" style="margin-top:8px"><button class="btn plain" id="exp">記録をバックアップ</button><button class="btn plain" id="imp">バックアップから復元</button><button class="btn plain" id="addq">問題セットを追加</button></div>
+        <div id="dataBox" hidden style="margin-top:12px"><p class="muted" id="dataMsg"></p><textarea id="dataTxt" aria-label="データ"></textarea><div class="go" style="margin-top:8px"><button class="btn red" id="dataOk">実行</button><input type="file" id="dataFile" accept=".json,application/json"></div></div>
+      </div>
+    </section>
+    <p class="muted">収録問題はすべてこのアプリ用のオリジナル問題です。</p>${verHtml()}
+  </main>`;
+  bindNav();
+  $('#goRec').onclick = () => start(rec.id);
+  document.querySelectorAll('.set').forEach(b => b.onclick = () => start(b.dataset.id));
+  document.querySelectorAll('.tab[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; home(); });
+  let dmode = null; const box = $('#dataBox'), txt = $('#dataTxt'), msg = $('#dataMsg');
+  $('#exp').onclick = () => { dmode='exp'; box.hidden=false; txt.value = JSON.stringify({app: APP_VERSION, records, customSets: custom, vocab: V, customWords}); msg.textContent = '下の文字列をコピーして、メモアプリなどに保存してください。「実行」でクリップボードにコピーします。'; };
+  $('#imp').onclick = () => { dmode='imp'; box.hidden=false; txt.value=''; msg.textContent = 'バックアップした文字列を貼り付けるか、ファイルを選んで「実行」を押してください。今の記録と統合されます。'; };
+  $('#addq').onclick = () => { dmode='add'; box.hidden=false; txt.value=''; msg.textContent = '問題セットのJSON（1セットまたは配列）を貼り付けるか、ファイルを選んで「実行」を押してください。形式は README.md を参照。'; };
+  $('#dataFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => txt.value = t); };
+  $('#dataOk').onclick = () => {
+    if (dmode==='exp'){ (navigator.clipboard?.writeText(txt.value) || Promise.reject()).then(() => toast('コピーしました'), () => { txt.select(); toast('選択しました。手動でコピーしてください'); }); return; }
+    let data; try { data = JSON.parse(txt.value); } catch(e){ toast('JSONの形式が正しくありません'); return; }
+    if (dmode==='imp'){
+      const recs = Array.isArray(data) ? data : data.records || [];
+      const seen = new Set(records.map(r => r.id+r.at)); recs.forEach(r => { if (r && r.id && r.at && Array.isArray(r.ok) && !seen.has(r.id+r.at)) records.push(r); });
+      records.sort((a,b) => new Date(a.at)-new Date(b.at)); save(KEY_REC, records);
+      if (data.customSets) data.customSets.forEach(addSet);
+      if (data.vocab && data.vocab.cards){ Object.entries(data.vocab.cards).forEach(([k,c]) => { const m = V.cards[k]; if (!m || (c.n||0) > (m.n||0)) V.cards[k] = c; }); Object.assign(V.log, data.vocab.log || {}); saveV(); }
+      if (Array.isArray(data.customWords)){ const have = new Set(customWords.map(w => w[0])); customWords = customWords.concat(data.customWords.filter(w => Array.isArray(w) && !have.has(w[0]))); save(KEY_CW, customWords); }
+      toast('復元しました'); home();
+    } else {
+      const arr = Array.isArray(data) ? data : [data]; let n = 0;
+      arr.forEach(x => { if (addSet(x)) n++; }); toast(n ? `${n}セット追加しました` : '追加できるセットがありませんでした'); home();
+    }
+  };
+}
+function addSet(x){
+  if (!x || !x.id || !Array.isArray(x.passages) || !Array.isArray(x.questions) || !x.questions.every(q => Array.isArray(q.choices) && q.choices.length===4 && Number.isInteger(q.answer))) return false;
+  x.kind = x.kind === 'triple' ? 'triple' : 'double'; x.targetSec = +x.targetSec || (x.kind==='triple'?360:300);
+  custom = custom.filter(c => c.id !== x.id).concat([x]); save(KEY_CUSTOM, custom); return true;
+}
+
+/* ---------- practice ---------- */
+let tick = null;
+function docHtml(p, i){
+  const head = p.head ? `<div class="hd">${p.head.map(([k,v]) => `<b>${esc(k)}:</b><span>${esc(v)}</span>`).join('')}</div>` : '';
+  const table = p.table ? `<div class="scroll"><table><thead><tr>${p.table.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  return `<article class="doc" id="doc${i}"><div class="lab">文書${i+1}　${esc(p.label||'')}</div>${p.title?`<h3 class="dt">${esc(p.title)}</h3>`:''}${head}${table}${(p.paras||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</article>`;
+}
+function start(id){
+  const set = setById(id); if (!set) return;
+  cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false};
+  window.scrollTo(0,0); renderPractice();
+  clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer();
+}
+function updTimer(){
+  if (!cur || cur.done) return;
+  const sec = (Date.now()-cur.t0)/1000, tgt = cur.set.targetSec, over = sec > tgt;
+  const t = $('#timer'), b = $('#tbar'); if (!t) return;
+  t.textContent = `${mmss(sec)} / ${mmss(tgt)}`; t.classList.toggle('over', over);
+  b.classList.toggle('over', over); b.firstElementChild.style.width = Math.min(100, sec/tgt*100) + '%';
+}
+function renderPractice(){
+  const {set, ans} = cur; const P = set.passages;
+  const answered = ans.filter(a => a!=null).length;
+  const wide = matchMedia('(min-width:1000px)').matches;
+  const tabsHtml = P.map((p,i) => `<button class="tab" data-v="${i}" aria-pressed="${cur.view==i}">文書${i+1}</button>`).join('') + `<button class="tab q-only" data-v="q" aria-pressed="${cur.view==='q'}">設問 ${answered}/${ans.length}</button>`;
+  const qs = set.questions.map((q,i) => `<div class="q"><div><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>${q.choices.map((c,j) => `<button class="ch" data-q="${i}" data-c="${j}" aria-pressed="${ans[i]===j}"><b>(${L[j]})</b><span>${esc(c)}</span></button>`).join('')}</div>`).join('');
+  const docs = P.map(docHtml).join('');
+  $('#app').innerHTML = `
+  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
+  <div class="ptabs ${wide?'wide-hide':''}"><div class="wrap"><div class="tabs" style="margin:0">${tabsHtml}</div></div></div>
+  <div class="wrap practice">
+    <div class="dcol">${wide ? docs : (cur.view==='q' ? '' : docHtml(P[cur.view], +cur.view))}</div>
+    <div class="qcol" ${!wide && cur.view!=='q' ? 'hidden' : ''}><p class="muted" style="margin:0 0 4px">${set.kind==='triple'?'トリプル':'ダブル'}パッセージ・${set.questions.length}問　目標 ${mmss(set.targetSec)}（1問あたり約1分強）</p>${qs}</div>
+  </div>
+  <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
+  $('#quit').onclick = () => { if (answered && !confirmQuit()) return; home(); };
+  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
+    const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
+    cur.sc = cur.sc || {}; cur.sc[cur.view] = window.scrollY; cur.view = v==='q' ? 'q' : +v; renderPractice(); window.scrollTo(0, cur.sc[cur.view] || 0);
+  });
+  document.querySelectorAll('.ch').forEach(b => b.onclick = () => { cur.ans[+b.dataset.q] = +b.dataset.c; const y = window.scrollY; const qy = $('.qcol') ? $('.qcol').scrollTop : 0; renderPractice(); window.scrollTo(0,y); if ($('.qcol')) $('.qcol').scrollTop = qy; });
+  $('#grade').onclick = () => { if (answered < ans.length && !$('#grade').dataset.sure){ $('#grade').dataset.sure = 1; $('#grade').textContent = `未回答 ${ans.length-answered}問。このまま採点`; return; } grade(); };
+  updTimer();
+}
+let quitArmed = 0;
+function confirmQuit(){ if (Date.now() - quitArmed < 3000) return true; quitArmed = Date.now(); toast('もう一度押すと中断します（記録されません）'); return false; }
+function grade(){
+  const sec = Math.round((Date.now()-cur.t0)/1000); cur.done = true; clearInterval(tick);
+  const {set, ans} = cur; const ok = set.questions.map((q,i) => ans[i] === q.answer);
+  const r = {id: set.id, at: new Date().toISOString(), ans, ok, sec, target: set.targetSec};
+  records.push(r); const saved = save(KEY_REC, records);
+  result(r, saved);
+}
+
+/* ---------- result ---------- */
+function result(r, saved){
+  const set = setById(r.id); const sc = r.ok.filter(Boolean).length, n = r.ok.length;
+  const over = r.sec > r.target; const crossQ = set.questions.map((q,i)=>[q,i]).filter(([q])=>q.cross);
+  const crossOk = crossQ.filter(([,i]) => r.ok[i]).length;
+  const msg = sc===n ? '全問正解！この調子です。' : sc >= n*0.8 ? 'よくできました。間違えた問題の解説を確認しましょう。' : sc >= n*0.6 ? 'あと一歩。根拠の文と言い換えを確認しましょう。' : '解説で「どの文書のどこが根拠か」を確認して、明日もう一度解き直しましょう。';
+  const items = set.questions.map((q,i) => `
+    <div class="q">
+      <div><span class="mark ${r.ok[i]?'o':'x'}">${r.ok[i]?'○':'×'}</span><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>
+      <div style="margin:4px 0"><span class="chip">${esc(QT[q.qtype]||q.qtype||'')}</span>${q.cross?'<span class="chip cr">複数文書</span>':''}${(q.evidence||[]).map(e=>`<button class="chip ev" data-d="${e}">根拠：文書${e+1}</button>`).join('')}</div>
+      ${q.choices.map((c,j) => `<div class="ch ${j===q.answer?'right':(j===r.ans[i]?'wrong':'')}"><b>(${L[j]})</b><span>${esc(c)}${j===q.answer?'　← 正解':''}${j===r.ans[i]&&j!==q.answer?'　← あなたの回答':''}</span></div>`).join('')}
+      <div class="ex">
+        ${q.s1?`<p><span class="step">STEP1</span>${esc(q.s1)}</p>`:''}${q.s2?`<p><span class="step">STEP2</span>${esc(q.s2)}</p>`:''}${q.s3?`<p><span class="step">STEP3</span>${esc(q.s3)}</p>`:''}
+        ${q.point?`<div class="pt"><b>ポイント</b>　${esc(q.point)}</div>`:''}
+      </div>
+    </div>`).join('');
+  $('#app').innerHTML = `
+  <header class="band"><div class="wrap">
+    <p class="sub" style="margin:0 0 8px">${esc(set.id)}　${esc(set.title)}</p>
+    <div class="res-top">
+      <div class="big">${sc}<span style="font-size:.45em">/${n}</span></div>
+      <div class="stats">
+        <div class="stat"><b style="${over?'color:#ffb3a6':''}">${mmss(r.sec)}</b><span>解答時間（目標 ${mmss(r.target)}）${over?' 超過':' 以内'}</span></div>
+        <div class="stat"><b>${crossQ.length?`${crossOk}/${crossQ.length}`:'—'}</b><span>複数文書をつなぐ問題</span></div>
+      </div>
+    </div>
+    <p style="margin:14px 0 0">${esc(msg)}${over?' 時間を超えました。設問を先に読み、根拠を探しながら読む練習をしましょう。':''}${saved?'':'（この端末では記録を保存できませんでした）'}</p>
+    <div class="go"><button class="btn red" id="next">次のおすすめへ</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
+  </div></header>
+  <main class="wrap">
+    <section class="two">
+      <div><h2>解答と解説</h2>${items}</div>
+      <div><h2>本文</h2>${set.passages.map(docHtml).join('')}
+        ${set.vocab?`<h2>重要語句</h2><div class="vocab">${set.vocab.map(([e,j])=>`<div><b>${esc(e)}</b>　${esc(j)}</div>`).join('')}</div>`:''}
+      </div>
+    </section>
+  </main>`;
+  window.scrollTo(0,0);
+  $('#next').onclick = () => start(recommend().id);
+  $('#again').onclick = () => start(set.id);
+  $('#toHome').onclick = home;
+  document.querySelectorAll('.ev').forEach(b => b.onclick = () => { const d = $('#doc'+b.dataset.d); d.scrollIntoView({behavior:'smooth',block:'start'}); d.classList.add('flash'); setTimeout(()=>d.classList.remove('flash'),1600); });
+}
+
+/* ---------- 単語トレーニング（例文の空欄にタイプ入力＋忘却曲線に沿った自動復習） ---------- */
+const KEY_V = 'mpdojo.vocab.v1', KEY_CW = 'mpdojo.customWords.v1';
+const IV = [0, 1, 3, 7, 14, 30, 60, 120]; // 段階ごとの次回復習までの日数
+const STAGE = ['', '覚えたて', '1日後', '3日後', '1週間後', '2週間後', '1か月後', '定着'];
+let V = load(KEY_V, null) || {cards:{}, log:{}, set:{daily:10, audio:true}};
+V.cards = V.cards || {}; V.log = V.log || {}; V.set = Object.assign({daily:10, audio:true}, V.set || {});
+let customWords = load(KEY_CW, []);
+const saveV = () => save(KEY_V, V);
+const words = () => { const m = new Map(); (window.WORDS || []).concat(customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; };
+const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
+const today = () => dayKey(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
+const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
+function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
+function lev(a, b){ const d = Array.from({length:a.length+1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function vstats(){
+  const t = today(), cs = Object.entries(V.cards), wm = wordMap();
+  const due = cs.filter(([k,c]) => wm.has(k) && c.due <= t).length;
+  const lg = V.log[t] || {nw:0, rv:0, ok:0, ng:0};
+  const newLeft = Math.max(0, V.set.daily - lg.nw), unseen = words().filter(w => !V.cards[w[0].toLowerCase()]).length;
+  let streak = 0; const d = new Date(); if (!V.log[dayKey(d)]) d.setDate(d.getDate()-1);
+  while (V.log[dayKey(d)]) { streak++; d.setDate(d.getDate()-1); }
+  const stages = Array(8).fill(0); cs.forEach(([,c]) => stages[c.b]++);
+  const weak = cs.filter(([,c]) => c.w >= 2).length;
+  return {due, lg, newLeft: Math.min(newLeft, unseen), unseen, learned: cs.length, mastered: cs.filter(([,c]) => c.b >= 6).length, streak, stages, weak, total: words().length};
+}
+let vfilter = 'all', vq = '';
+function vhome(){
+  cur = null; clearInterval(tick);
+  const s = vstats(), tot = s.due + s.newLeft, doneToday = s.lg.nw + s.lg.rv;
+  const goalPct = Math.round(doneToday / Math.max(1, doneToday + tot) * 100);
+  const maxSt = Math.max(1, ...s.stages.slice(1));
+  const stRows = [1,2,3,4,5,6,7].map(i => `<div class="row"><span>${i}. ${STAGE[i]}</span><div class="track"><div class="fill" style="width:${s.stages[i]/maxSt*100}%;${i>=6?'background:var(--ok)':''}"></div></div><span class="val">${s.stages[i]}語</span></div>`).join('');
+  const wm = words(); const q = vq.toLowerCase();
+  const list = wm.filter(w => { const c = V.cards[w[0].toLowerCase()];
+    if (vfilter==='learning' && !(c && c.b < 6)) return false; if (vfilter==='mastered' && !(c && c.b >= 6)) return false;
+    if (vfilter==='new' && c) return false; if (vfilter==='weak' && !(c && c.w >= 2)) return false;
+    return !q || w[0].toLowerCase().includes(q) || w[2].includes(vq); });
+  $('#app').innerHTML = `${navHtml()}
+  <header class="band"><div class="wrap hero">
+    <div>
+      <h1>単語<br>トレーニング</h1>
+      <p class="sub">例文の空欄に単語を入力。忘れかけた頃に自動で復習が回ってきます。</p>
+      <div class="goal"><div class="gh"><span>今日の学習 ${doneToday}語</span><span>残り 復習${s.due}・新出${s.newLeft}</span></div><div class="gt"><i style="width:${tot ? goalPct : 100}%"></i></div></div>
+      <div class="stats">
+        <div class="stat"><b>${s.learned}</b><span>学習した単語 / ${s.total}語</span></div>
+        <div class="stat"><b>${s.mastered}</b><span>定着した単語</span></div>
+        <div class="stat"><b>${s.due}</b><span>今日の復習</span></div>
+        <div class="stat"><b>${s.streak}日</b><span>連続学習</span></div>
+      </div>
+      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `今日の学習を始める（${tot}語）` : '今日の学習は完了！'}</button>${!tot && s.unseen ? '<button class="btn ghost" id="vmore">新しい単語をあと5語</button>' : ''}</div>
+    </div>
+    <div class="cal"><div class="calhead"><span>記憶の段階（忘却曲線）</span><span>正解するたびに次の段階へ</span></div><div class="bars light">${stRows}</div>
+      <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語はその場で覚えるまで繰り返し、翌日もう一度出題されます。</p></div>
+  </div></header>
+  <main class="wrap">
+    <section class="two">
+      <div><h2>設定</h2>
+        <label class="setrow">1日の新しい単語 <select id="vdaily">${[5,10,15,20,30].map(n => `<option ${n==V.set.daily?'selected':''}>${n}</option>`).join('')}</select> 語</label>
+        <label class="setrow"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label>
+        <p class="muted">復習は毎日すべて出題されます。1日1時間学習する日は新しい単語を20〜30語にすると効果的です。</p>
+      </div>
+      <div><h2>単語の追加</h2><p class="muted">words.js に追加するか、下のボタンからJSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</p>
+        <div class="go" style="margin-top:6px"><button class="btn plain" id="vadd">単語を追加</button></div>
+        <div id="vaddBox" hidden style="margin-top:10px"><textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div class="go" style="margin-top:8px"><button class="btn red" id="vaddOk">追加する</button></div></div>
+      </div>
+    </section>
+    <section>
+      <h2>単語一覧</h2>
+      <div class="tabs">${[['all','すべて'],['learning','学習中'],['mastered','定着'],['weak','苦手'],['new','未学習']].map(([k,n]) => `<button class="tab" data-vf="${k}" aria-pressed="${vfilter===k}">${n}</button>`).join('')}<input id="vsearch" class="search" placeholder="検索" value="${esc(vq)}" aria-label="単語を検索"></div>
+      <div class="wlist">${list.slice(0, 300).map(w => { const c = V.cards[w[0].toLowerCase()]; return `<div class="wrow"><button class="say" data-say="${esc(w[0])}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span class="st ${c ? (c.b>=6?'m':'l') : ''}">${c ? STAGE[c.b] : '未学習'}${c && c.w>=2 ? '・苦手' : ''}</span></div>`; }).join('') || '<p class="muted">該当する単語はありません。</p>'}</div>
+    </section>
+    <p class="muted" style="padding-bottom:40px">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>
+  </main>`;
+  bindNav();
+  if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
+  if ($('#vmore')) $('#vmore').onclick = () => vstart(5);
+  $('#vdaily').onchange = e => { V.set.daily = +e.target.value; saveV(); vhome(); };
+  $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
+  document.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vfilter = b.dataset.vf; vhome(); });
+  $('#vsearch').oninput = e => { vq = e.target.value; clearTimeout(vhome.t); vhome.t = setTimeout(() => { vhome(); const i = $('#vsearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+  $('#vadd').onclick = () => $('#vaddBox').hidden = false;
+  $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
+    const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
+    const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
+    customWords = customWords.concat(add); save(KEY_CW, customWords); toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); vhome(); };
+}
+function vstart(extra){
+  const t = today(), wm = wordMap(), s = vstats();
+  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && c.due <= t).sort((a,b) => a[1].due < b[1].due ? -1 : 1).map(([k]) => wm.get(k));
+  const fresh = words().filter(w => !V.cards[w[0].toLowerCase()]).slice(0, extra || s.newLeft);
+  const queue = [];
+  due.forEach(w => queue.push({w, t:'quiz'}));
+  fresh.forEach((w, i) => { queue.push({w, t:'intro', isNew:true}); });
+  // 新出語は紹介カードの3枚後にクイズを入れる
+  const q2 = []; const pending = [];
+  queue.forEach(it => { q2.push(it); if (it.t === 'intro') pending.push({at: q2.length + 2, item: {w: it.w, t:'quiz', isNew:true}}); while (pending.length && pending[0].at <= q2.length) q2.push(pending.shift().item); });
+  pending.forEach(p => q2.push(p.item));
+  cur = {vocab: true, q: q2, i: 0, first: {}, res: {ok:0, ng:0, hint:0}, wrong: []};
+  window.scrollTo(0,0); vcard();
+}
+function vcard(){
+  const c = cur; if (c.i >= c.q.length) return vend();
+  const it = c.q[c.i], w = it.w, ans = ansOf(w);
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング</span><span class="timer">${c.i+1} / ${c.q.length}</span></div><div class="tbar"><i style="width:${c.i/c.q.length*100}%"></i></div></div>`;
+  const sentHl = w[3].replace(/\{([^}]+)\}/, (m, a) => `\u0001${a}\u0002`);
+  const hl = esc(sentHl).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
+  if (it.t === 'intro'){
+    $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
+      <span class="vnew">NEW</span>
+      <div class="vword">${esc(w[0])}</div>
+      <div class="vmean"><span class="chip">${esc(w[1])}</span> ${esc(w[2])}</div>
+      <p class="vsent">${hl}</p><p class="vja">${esc(w[4])}</p>
+      <div class="go"><button class="btn plain" id="say">▶ 発音を聞く</button><button class="btn red" id="next">覚えた → 次へ</button></div>
+    </div></main>`;
+    if (V.set.audio) speak(w[0]);
+    $('#say').onclick = () => speak(w[0] + '. ' + w[3].replace(/[{}]/g, ''));
+    $('#next').onclick = () => { c.i++; vcard(); };
+  } else {
+    const blank = ans.split('').map((ch, i) => i === 0 ? ch : (/[a-z]/i.test(ch) ? '_' : ch)).join('');
+    const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blank" id="blank">${esc(blank)}</span>`);
+    $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
+      <p class="vja big2">${esc(w[4])}</p>
+      <p class="vsent">${sent}</p>
+      <p class="muted">${esc(w[1])}：${esc(w[2])}　（${ans.length}文字）</p>
+      <form id="vf" autocomplete="off"><input id="vin" class="vin" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答えを入力" placeholder="空欄に入る単語を入力"><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="giveup">わからない</button><button class="btn red">答える</button></div></form>
+      <div id="fb"></div>
+    </div></main>`;
+    let hints = 1; const inp = $('#vin'); setTimeout(() => inp.focus(), 50);
+    $('#hint').onclick = () => { hints = Math.min(ans.length, hints + 1); it.hinted = true; $('#blank').textContent = ans.slice(0, hints) + blank.slice(hints); inp.focus(); };
+    const judge = (given) => {
+      const g = given.trim().toLowerCase(), a = ans.toLowerCase();
+      let r = g === a ? 'ok' : (g && a.length >= 5 && lev(g, a) === 1 ? 'close' : 'ng');
+      if (given === null) r = 'ng';
+      if (r !== 'ng' && it.hinted) r = 'hint';
+      vresult(it, r, given || '');
+    };
+    $('#vf').onsubmit = e => { e.preventDefault(); if (!inp.value.trim()) { inp.focus(); return; } judge(inp.value); };
+    $('#giveup').onclick = () => judge(null);
+  }
+  $('#quit').onclick = () => { if (!confirmQuit()) return; mode = 'vocab'; vhome(); };
+}
+function vresult(it, r, given){
+  const c = cur, w = it.w, k = w[0].toLowerCase(), ans = ansOf(w), lg = tlog();
+  // 最初の回答だけで記憶の段階を決める
+  if (!c.first[k]){
+    c.first[k] = r;
+    const card = V.cards[k] || {b:0, due:today(), n:0, w:0, first:today()};
+    if (it.isNew && !V.cards[k]) lg.nw++; else lg.rv++;
+    if (r === 'ok' || r === 'close'){ card.b = it.isNew ? 1 : Math.min(7, card.b + 1); lg.ok++; c.res.ok++; }
+    else if (r === 'hint'){ card.b = Math.max(1, card.b); c.res.hint++; lg.ok++; }
+    else { card.b = 1; card.w++; lg.ng++; c.res.ng++; c.wrong.push(w); }
+    card.due = addDays(IV[card.b]); card.n++; card.last = today();
+    V.cards[k] = card; saveV();
+  }
+  // 間違えた単語は覚えるまでその場で繰り返す
+  if (r === 'ng' || r === 'hint') c.q.splice(Math.min(c.q.length, c.i + 4), 0, {w, t:'quiz', retry:true});
+  const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
+  const head = {ok:['○ 正解！', 'o'], close:[`△ 惜しい！ 正しいつづりは ${ans}`, 'o'], hint:['○ ヒントありで正解（もう一度出題します）', 'o'], ng:[`× 正解は ${ans}`, 'x']}[r];
+  $('#vf').hidden = true;
+  $('#fb').innerHTML = `<div class="vfb ${head[1]}"><b>${esc(head[0])}</b>${r==='ng' && given ? `<span class="muted">　あなたの答え：${esc(given)}</span>` : ''}</div>
+    <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
+    <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}${V.cards[k] ? `　<span class="muted">次の復習：${V.cards[k].due === addDays(1) ? '明日' : V.cards[k].due.slice(5).replace('-','/')}</span>` : ''}</p>
+    <div class="go"><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
+  if (V.set.audio) speak(w[3].replace(/[{}]/g, ''));
+  $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
+  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
+}
+function vend(){
+  const c = cur, s = vstats();
+  $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">単語トレーニング</p>
+    <div class="res-top"><div class="big">${c.res.ok + c.res.hint}<span style="font-size:.45em">/${c.res.ok + c.res.hint + c.res.ng}</span></div>
+    <div class="stats"><div class="stat"><b>${s.lg.nw}</b><span>今日覚えた新しい単語</span></div><div class="stat"><b>${s.lg.rv}</b><span>今日復習した単語</span></div></div></div>
+    <p style="margin:14px 0 0">${c.res.ng ? '間違えた単語は明日もう一度出題されます。' : 'すべて正解しました！'}${s.due + s.newLeft ? '' : ' 今日の学習は完了です。'}</p>
+    <div class="go"><button class="btn red" id="vback">単語ホームへ</button></div></div></header>
+  <main class="wrap"><section>${c.wrong.length ? `<h2>間違えた単語</h2><div class="wlist">${c.wrong.map(w => `<div class="wrow"><button class="say" data-say="${esc(w[0])}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span></span></div>`).join('')}</div>` : ''}</section></main>`;
+  $('#vback').onclick = vhome;
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+  window.scrollTo(0,0);
+}
+
+let lastW = innerWidth;
+addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if (cur && !cur.vocab && !cur.done){ const y = window.scrollY; renderPractice(); window.scrollTo(0,y); } });
+mode = load('mpdojo.mode', 'mp');
+{ const pv = load('mpdojo.version', null); if (pv && pv !== APP_VERSION) setTimeout(() => toast(`バージョン ${APP_VERSION} に更新しました。記録はそのままです`), 600); save('mpdojo.version', APP_VERSION); }
+home();
+}
+</script>
+
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
