@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.9';
+const APP_VERSION = '2.13.10';
 const CHANGELOG = [
+  ['2.13.10','2026-12-03','単語の学習数は、間違えずに正解した単語だけを数えるように（右上の番号・今日の学習数・目標とも）。'],
   ['2.13.9','2026-12-03','単語を途中から再開したとき、右上の番号を今日の続きから表示。キーの反応を「音・振動・なし」から選べるように。'],
   ['2.13.8','2026-12-03','単語のキーボードを画面の下端に固定。'],
   ['2.13.7','2026-12-03','キーの音を1音に統一し、不正解の「ブッ」を軽く短い音に。'],
@@ -806,7 +807,9 @@ function vcard(){
   const c = cur; if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
-  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${(c.base||0)+c.i+1} / ${(c.base||0)+c.q.length}</span></div><div class="tbar"><i style="width:${((c.base||0)+c.i)/((c.base||0)+c.q.length)*100}%"></i></div></div>`;
+  /* 右上の番号：今日正解した数＋1 / 今日の目標数（間違えた単語は数えない） */
+  const pn = (c.base || 0) + (c.done || 0), pd = Math.max(pn + 1, V.set.count);
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${pn+1} / ${pd}</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
   const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
@@ -914,16 +917,19 @@ function vcard(){
 function vresult(it){
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
+  /* 今日の学習数に数えるのは、間違えず・答えを見ずに正解した単語だけ */
+  const counted = !it.miss && !it.revealed;
+  if (counted){ c.done = (c.done || 0) + 1; V.prog = {day: today(), n: (c.base || 0) + c.done}; }
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
   const isNewCard = !V.cards[k];
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
   let note;
   if (isNewCard){
-    if (!it.revealed) lg.nw++;
+    if (counted) lg.nw++;
     if (firstTry){ card.s = MONTH_STAGE; card.known = true; note = '初めてで正解！ 次は1か月後に確認します。'; }
     else { card.s = 0; note = '覚えたての単語です。5分後にもう一度出題します。'; }
   } else {
-    if (!it.revealed) lg.rv++;
+    if (counted) lg.rv++;
     if (firstTry){
       if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
       else { card.s++; note = `正解。次は${LNAME[card.s]}に復習します。`; }
@@ -941,14 +947,14 @@ function vresult(it){
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
-    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${it.revealed ? '<br>答えを見てから入力したので、今日の学習数には数えません。' : ''}</p>
+    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   /* 正解の「ピンポン」が鳴り終わってから例文全体を読み上げる */
   if (V.set.audio){ const say = w[3].replace(/[{}]/g, ''); setTimeout(() => { if (document.getElementById('next2')) speak(say); }, V.set.kclick === false ? 0 : 750); }
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
-  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; V.prog = {day: today(), n: (c.base||0) + c.i}; saveV(); vcard(); };
+  const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
 }
 function vend(){
   const c = cur, s = vstats();
