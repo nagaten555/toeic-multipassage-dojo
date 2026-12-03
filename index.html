@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.1';
+const APP_VERSION = '2.13.2';
 const CHANGELOG = [
+  ['2.13.2','2026-12-03','キーボードの音を、カタカタと軽いタイプ音に変更（毎回少しずつ音が変わります）。'],
   ['2.13.1','2026-12-03','1日の区切りをスマホの時刻で午前3時に変更（3時前の学習は前日に数えます）。今日の学習数は途中で終了しても日付が変わるまで残ります。'],
   ['2.13.0','2026-12-03','アプリのキーボードの配置を変更（⌫を右、カーソル移動を左下、スペースなし）。答え欄の文字をタップしてカーソルを移動できるように。キーをタップすると音が出ます（設定でオフにできます）。'],
   ['2.12.1','2026-12-03','単語の入力はスマホ・パソコンとも常にアプリのキーボードだけに（端末のキーボードは開きません。パソコンでは手元のキーボードも使えます）。アプリの更新がすぐ反映されるように改善。'],
@@ -802,10 +803,16 @@ function vcard(){
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)();
         if (ac.state === 'suspended') ac.resume();
-        const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + .035);
-        g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .06);
-        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .07);
+        /* カタカタ：短いノイズを帯域フィルターに通した軽い打鍵音。毎回ピッチと強さを少し揺らす */
+        if (!ac.nb){ const n = Math.floor(ac.sampleRate * .05); ac.nb = ac.createBuffer(1, n, ac.sampleRate); const d = ac.nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+        const t = ac.currentTime, r = Math.random();
+        const src = ac.createBufferSource(); src.buffer = ac.nb; src.playbackRate.value = .9 + r * .35;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 + r * 1600; bp.Q.value = 1.4;
+        const g = ac.createGain(); g.gain.setValueAtTime(1 + Math.random() * .3, t); g.gain.exponentialRampToValueAtTime(.001, t + .028);
+        src.connect(bp).connect(g).connect(ac.destination); src.start(t); src.stop(t + .05);
+        const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'square'; o.frequency.setValueAtTime(170 + r * 50, t);
+        g2.gain.setValueAtTime(.05, t); g2.gain.exponentialRampToValueAtTime(.001, t + .018);
+        o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + .02);
       } catch (e) {}
     };
     const press = k => {
