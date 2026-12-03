@@ -185,8 +185,9 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const CHANGELOG = [
+  ['1.3.0','2026-12-03','長文問題を10セット追加（ダブル D006〜D010・トリプル T006〜T010）。全20セット100問に。問題一覧をダブル→トリプルの順に並べ替え。'],
   ['1.2.0','2026-12-03','単語トレーニングを追加（例文の空欄に入力・忘却曲線に沿った自動復習・164語）。バージョン表示を追加。'],
   ['1.1.0','2026-12-03','目標750点（Reading 240→350点）と目標正答率75%を表示。'],
   ['1.0.0','2026-12-03','マルチプルパッセージ練習（ダブル5・トリプル5セット）、記録・正答率・アドバイス。']
@@ -209,7 +210,7 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false
 
 let records = load(KEY_REC, []);
 let custom = load(KEY_CUSTOM, []);
-const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))); };
+const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))).slice().sort((a,b) => (a.kind===b.kind ? 0 : a.kind==='double' ? -1 : 1) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); };
 const setById = id => allSets().find(s => s.id === id);
 let filter = 'all';
 let cur = null; // practice state
