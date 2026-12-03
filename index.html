@@ -77,6 +77,7 @@ h2{font-size:22px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
 .set:hover{border-color:var(--ink)}
 .tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .tag.d{background:color-mix(in srgb,var(--band) 14%,transparent);color:var(--ink)}
+.tag.p{background:color-mix(in srgb,#3fae6a 18%,transparent);color:var(--ink)}
 .tag.t{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--ink)}
 .set .t1{font-weight:700;display:block}
 .set .t2{font-size:13px;color:var(--mute)}
@@ -170,6 +171,11 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .doc .ja{font-family:"Zen Kaku Gothic New",sans-serif;font-size:14.5px;line-height:1.8;color:var(--mute);border-left:3px solid color-mix(in srgb,var(--band) 35%,transparent);padding-left:10px;margin:-4px 0 14px}
 .doc .scroll.ja{margin-top:8px;font-size:14px;opacity:.9;font-family:"Zen Kaku Gothic New",sans-serif}
 .noja .ja{display:none}
+.blurja .ja{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .2s}
+.blurja .ja.show{filter:none}
+.stepbar{display:flex;gap:6px;margin:4px 0 10px}.stepbar i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}.stepbar i.on{background:var(--red)}
+.stephint{background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+.review{border:2px solid var(--red);border-radius:12px;padding:12px 16px;margin:0 0 18px;background:var(--card)}.review ol{margin:6px 0 0;padding-left:1.3em}.review li{margin:4px 0}
 .vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
@@ -268,8 +274,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.18.0';
 const CHANGELOG = [
+  ['2.18.0','2026-12-03','練習モードを追加（練習・ダブル・トリプルの3クラス）。練習は文書1→文書2→2つをつなぐ問題の順に、文書ごとに区切って解く。練習問題30セット（P001〜P030・90問）。解答後に復習のしかた（精読の手順）を表示。本文と日本語訳を1段落ずつ交互に表示し、「精読モード」では訳をぼかしてタップで1段落ずつ確認できる。'],
   ['2.17.0','2026-12-03','長文問題を40セット追加（ダブル D011〜D030・トリプル T011〜T030）。全60セット300問に。新しいセットも解説・重要語句・本文の日本語訳つき。'],
   ['2.16.1','2026-12-03','単語：スペルミスのあと打ち直して正解したら正解扱い（今日の学習数に数える）。4回間違えたら不正解扱い。'],
   ['2.16.0','2026-12-03','長文：解答後の本文に日本語訳を表示（段落ごと・表も。ボタンで隠せます）。'],
@@ -344,7 +351,9 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false
 
 let records = load(KEY_REC, []);
 let custom = load(KEY_CUSTOM, []);
-const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))).slice().sort((a,b) => (a.kind===b.kind ? 0 : a.kind==='double' ? -1 : 1) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); };
+const KORD = {practice:0, double:1, triple:2};
+const KNAME = k => k==='practice' ? '練習' : k==='triple' ? 'トリプル' : 'ダブル';
+const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))).slice().sort((a,b) => (KORD[a.kind]??1) - (KORD[b.kind]??1) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); };
 const setById = id => allSets().find(s => s.id === id);
 let filter = 'all';
 let cur = null; // practice state
@@ -401,8 +410,8 @@ function advice(s){
   if (s.streak >= 3) out.push([`${s.streak}日連続で学習中`, 'この調子で続けましょう。毎日1セットでも、文書をつなぐ感覚は確実に身につきます。']);
   return out.slice(0, 5);
 }
-function recommend(){
-  const sets = allSets(); const last = {};
+function recommend(kind){
+  const sets = allSets().filter(s => kind==='practice' ? s.kind==='practice' : s.kind!=='practice'); const last = {};
   records.forEach(r => last[r.id] = r);
   const fresh = sets.filter(s => !last[s.id]);
   if (fresh.length) return fresh[0];
@@ -445,6 +454,7 @@ function home(){
       </div>
       <div class="go">
         <button class="btn red" id="goRec" ${P.nd + P.nt ? '' : 'disabled'}>${sessionLabel()}</button>
+        <button class="btn ghost" id="goPrac">練習（文書ごと）</button>
         <button class="btn ghost" id="setsBtn">問題セット</button>
         <button class="btn ghost" id="mpSet">⚙ 設定</button>
       </div>
@@ -472,6 +482,7 @@ function home(){
   </main>`;
   bindNav();
   $('#goRec').onclick = startSession;
+  $('#goPrac').onclick = () => { sess = null; start(recommend('practice').id); };
   $('#setsBtn').onclick = () => { window.scrollTo(0,0); setsPage(); };
   $('#mpSet').onclick = () => settingsPage('mp');
   bindPet();
@@ -518,9 +529,9 @@ function docHtml(p, i, ja){
 function start(id, inSession){
   const set = setById(id); if (!set) return;
   if (!inSession) sess = null;
-  cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false};
+  cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false, step: 0};
   const dr = drafts()[id];
-  if (dr && Array.isArray(dr.ans) && dr.ans.length === set.questions.length){ cur.ans = dr.ans; cur.t0 = Date.now() - (dr.sec || 0) * 1000; setTimeout(() => toast('前回の続きから再開します'), 300); }
+  if (dr && Array.isArray(dr.ans) && dr.ans.length === set.questions.length){ cur.ans = dr.ans; cur.step = dr.step || 0; cur.t0 = Date.now() - (dr.sec || 0) * 1000; setTimeout(() => toast('前回の続きから再開します'), 300); }
   window.scrollTo(0,0); renderPractice();
   clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer();
 }
@@ -532,6 +543,7 @@ function updTimer(){
   b.classList.toggle('over', over); b.firstElementChild.style.width = Math.min(100, sec/tgt*100) + '%';
 }
 function renderPractice(){
+  if (cur.set.kind === 'practice') return renderStep();
   const {set, ans} = cur; const P = set.passages;
   const answered = ans.filter(a => a!=null).length;
   const wide = matchMedia('(min-width:1000px)').matches;
@@ -543,11 +555,11 @@ function renderPractice(){
   <div class="ptabs ${wide?'wide-hide':''}"><div class="wrap"><div class="tabs" style="margin:0">${tabsHtml}</div></div></div>
   <div class="wrap practice">
     <div class="dcol">${wide ? docs : (cur.view==='q' ? '' : docHtml(P[cur.view], +cur.view))}</div>
-    <div class="qcol" ${!wide && cur.view!=='q' ? 'hidden' : ''}><p class="muted" style="margin:0 0 4px">${set.kind==='triple'?'トリプル':'ダブル'}パッセージ・${set.questions.length}問　目標 ${mmss(set.targetSec)}（1問あたり約1分強）</p>${qs}</div>
+    <div class="qcol" ${!wide && cur.view!=='q' ? 'hidden' : ''}><p class="muted" style="margin:0 0 4px">${KNAME(set.kind)}パッセージ・${set.questions.length}問　目標 ${mmss(set.targetSec)}（1問あたり約1分強）</p>${qs}</div>
   </div>
   <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
   $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
-    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
+    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
     clearInterval(tick); sess = null; home(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
@@ -555,6 +567,34 @@ function renderPractice(){
   });
   document.querySelectorAll('.ch').forEach(b => b.onclick = () => { cur.ans[+b.dataset.q] = +b.dataset.c; const y = window.scrollY; const qy = $('.qcol') ? $('.qcol').scrollTop : 0; renderPractice(); window.scrollTo(0,y); if ($('.qcol')) $('.qcol').scrollTop = qy; });
   $('#grade').onclick = () => { if (answered < ans.length && !$('#grade').dataset.sure){ $('#grade').dataset.sure = 1; $('#grade').textContent = `未回答 ${ans.length-answered}問。このまま採点`; return; } grade(); };
+  updTimer();
+}
+/* 練習モード：文書1 → 文書2 → 2つをつなぐ問題 の順に、文書ごとに区切って解く */
+const stepOf = (q, n) => q.step ?? (q.cross ? n : (q.evidence||[0])[0]);
+function renderStep(){
+  const {set, ans} = cur; const P = set.passages, n = P.length, last = n; const st = Math.min(cur.step, last);
+  const wide = matchMedia('(min-width:1000px)').matches;
+  const idx = set.questions.map((q,i) => [q,i]).filter(([q]) => stepOf(q, n) === st);
+  const answered = ans.filter(a => a!=null).length, stepAns = idx.filter(([,i]) => ans[i]!=null).length;
+  const hint = st < last ? `ステップ${st+1}/${last+1}：文書${st+1}だけを読んで答えましょう` : `ステップ${last+1}/${last+1}：${n}つの文書をつないで答えましょう`;
+  const tip = st < last ? 'まず設問を読み、何を探すか決めてから文書を読むと速く解けます。' : '片方の文書の条件を、もう片方の情報に当てはめます。日付・人数・金額・曜日に注目。';
+  const qs = idx.map(([q,i]) => `<div class="q"><div><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>${q.choices.map((c,j) => `<button class="ch" data-q="${i}" data-c="${j}" aria-pressed="${ans[i]===j}"><b>(${L[j]})</b><span>${esc(c)}</span></button>`).join('')}</div>`).join('');
+  const docs = (st < last ? [st] : P.map((_,i)=>i)).map(i => docHtml(P[i], i)).join('');
+  $('#app').innerHTML = `
+  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
+  <div class="wrap" style="padding-top:12px"><div class="stepbar">${Array.from({length:last+1},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><div class="stephint">${esc(hint)}<br><span class="muted" style="font-weight:400">${esc(tip)}</span></div></div>
+  <div class="wrap practice">
+    <div class="dcol">${docs}</div>
+    <div class="qcol"><p class="muted" style="margin:0 0 4px">練習・${set.questions.length}問　目標 ${mmss(set.targetSec)}</p>${qs}</div>
+  </div>
+  <div class="dock"><div class="wrap">${st>0?'<button class="btn plain" id="prevStep">← 前へ</button>':''}<span>${answered}/${ans.length} 問 回答済み</span>${st < last ? `<button class="btn red" id="nextStep">次の文書へ →</button>` : '<button class="btn red" id="grade">採点する</button>'}</div></div>`;
+  $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
+    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
+    clearInterval(tick); sess = null; home(); };
+  document.querySelectorAll('.ch').forEach(b => b.onclick = () => { cur.ans[+b.dataset.q] = +b.dataset.c; const y = window.scrollY; renderStep(); window.scrollTo(0,y); });
+  if ($('#prevStep')) $('#prevStep').onclick = () => { cur.step = st - 1; renderStep(); window.scrollTo(0,0); };
+  if ($('#nextStep')) $('#nextStep').onclick = () => { if (stepAns < idx.length && !$('#nextStep').dataset.sure){ $('#nextStep').dataset.sure = 1; $('#nextStep').textContent = '未回答があります。このまま次へ'; return; } cur.step = st + 1; renderStep(); window.scrollTo(0,0); };
+  if ($('#grade')) $('#grade').onclick = () => { if (answered < ans.length && !$('#grade').dataset.sure){ $('#grade').dataset.sure = 1; $('#grade').textContent = `未回答 ${ans.length-answered}問。このまま採点`; return; } grade(); };
   updTimer();
 }
 let quitArmed = 0;
@@ -571,7 +611,20 @@ function grade(){
   result(r, saved);
 }
 
+/* 解答後の復習のしかた（精読） */
+function reviewHtml(set, r){
+  const wrong = set.questions.map((q,i)=>[q,i]).filter(([,i]) => !r.ok[i]);
+  const ev = [...new Set(wrong.flatMap(([q]) => q.evidence||[]))].sort().map(e => `文書${e+1}`).join('・');
+  const s1 = wrong.length ? `間違えた問題（${wrong.map(([,i])=>'Q'+(i+1)).join('・')}）は、「根拠」ボタンで${ev}を開き、正解の根拠になる文に指を当てて確認します。自分の選んだ選択肢が本文のどこと食い違うかも言えるようにしましょう。` : '全問正解でも、各問の根拠の文を本文で指さして確認します。「なんとなく」で選んだ問題がないかチェックしましょう。';
+  const steps = [s1,
+    '「精読モード」をオンにして、訳を隠したまま本文を1段落ずつ読みます。主語と動詞に印をつけるつもりで、頭の中で日本語にしてみましょう。',
+    '1段落読むごとに、ぼかした訳をタップして答え合わせ。意味を取り違えた文は、どの単語・構文でつまずいたかを確かめます。',
+    '設問と本文の言い換え（例：解説の「〜の言い換え」）を重要語句と一緒にメモします。Part 7 は言い換えに気づけるかが勝負です。',
+    '最後に本文を音読し、翌日もう一度、目標時間内で解き直します。'];
+  return `<div class="review"><b>復習のしかた（精読で力をつける）</b><ol>${steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`;
+}
 /* ---------- result ---------- */
+function jaBlur(){ try { return localStorage.getItem('mpdojo.blur.v1') === '1'; } catch(_) { return false; } }
 function result(r, saved){
   const set = setById(r.id); const sc = r.ok.filter(Boolean).length, n = r.ok.length;
   const over = r.sec > r.target; const crossQ = set.questions.map((q,i)=>[q,i]).filter(([q])=>q.cross);
@@ -598,21 +651,23 @@ function result(r, saved){
       </div>
     </div>
     <p style="margin:14px 0 0">${esc(msg)}${over?' 時間を超えました。設問を先に読み、根拠を探しながら読む練習をしましょう。':''}${saved?'':'（この端末では記録を保存できませんでした）'}</p>
-    <div class="go"><button class="btn red" id="next">${sess && sess.i < sess.q.length ? `次の問題へ（あと${sess.q.length - sess.i}セット）` : '次のおすすめへ'}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
+    <div class="go"><button class="btn red" id="next">${sess && sess.i < sess.q.length ? `次の問題へ（あと${sess.q.length - sess.i}セット）` : (set.kind==='practice' ? '次の練習へ' : '次のおすすめへ')}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
   </div></header>
   <main class="wrap">
     <section class="two">
-      <div><h2>解答と解説</h2>${items}</div>
-      <div><h2>本文</h2>${(window.SETS_JA||{})[set.id] ? `<div class="go" style="margin:0 0 10px"><button class="btn plain" id="jaTog" aria-pressed="true">日本語訳を隠す</button></div>` : ''}<div id="docsR">${set.passages.map((p, i) => docHtml(p, i, ((window.SETS_JA||{})[set.id]||[])[i])).join('')}</div>
+      <div><h2>解答と解説</h2>${reviewHtml(set, r)}${items}</div>
+      <div><h2>本文</h2>${(window.SETS_JA||{})[set.id] ? `<div class="go" style="margin:0 0 10px"><button class="btn plain" id="jaTog" aria-pressed="true">日本語訳を隠す</button><button class="btn plain" id="blurTog" aria-pressed="${jaBlur()}">精読モード${jaBlur()?'：オン':'：オフ'}</button></div><p class="muted" style="margin:-4px 0 10px">本文と日本語訳を1段落ずつ交互に表示しています。精読モードでは訳がぼけて、タップした段落だけ表示されます。</p>` : ''}<div id="docsR" class="${jaBlur()?'blurja':''}">${set.passages.map((p, i) => docHtml(p, i, ((window.SETS_JA||{})[set.id]||[])[i])).join('')}</div>
         ${set.vocab?`<h2>重要語句</h2><div class="vocab">${set.vocab.map(([e,j])=>`<div><b>${esc(e)}</b>　${esc(j)}</div>`).join('')}</div>`:''}
       </div>
     </section>
   </main>`;
   window.scrollTo(0,0);
-  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; start(recommend().id); };
+  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; start(recommend(set.kind==='practice' ? 'practice' : undefined).id); };
   $('#again').onclick = () => { sess = null; start(set.id); };
   $('#toHome').onclick = () => { sess = null; home(); };
   if ($('#jaTog')) $('#jaTog').onclick = e => { const on = $('#docsR').classList.toggle('noja'); e.target.textContent = on ? '日本語訳を表示' : '日本語訳を隠す'; e.target.setAttribute('aria-pressed', !on); };
+  if ($('#blurTog')) $('#blurTog').onclick = e => { const on = !jaBlur(); try { localStorage.setItem('mpdojo.blur.v1', on ? '1' : ''); } catch(_) {} $('#docsR').classList.toggle('blurja', on); document.querySelectorAll('#docsR .ja.show').forEach(x => x.classList.remove('show')); e.target.textContent = '精読モード' + (on ? '：オン' : '：オフ'); e.target.setAttribute('aria-pressed', on); };
+  $('#docsR').addEventListener('click', e => { const j = e.target.closest('.ja'); if (j && $('#docsR').classList.contains('blurja')) j.classList.toggle('show'); });
   if (sess && sess.i >= sess.q.length) sess = null;
   setTimeout(checkGoal, 400);
   document.querySelectorAll('.ev').forEach(b => b.onclick = () => { const d = $('#doc'+b.dataset.d); d.scrollIntoView({behavior:'smooth',block:'start'}); d.classList.add('flash'); setTimeout(()=>d.classList.remove('flash'),1600); });
@@ -1730,7 +1785,7 @@ function checkIdleReset(){
 const petNow = () => ({sp: G.sp, v: G.v});
 function goalStatus(){
   const k = today(); let d = 0, t = 0;
-  records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'triple' ? t++ : d++; });
+  records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st || st.kind === 'practice') return; st.kind === 'triple' ? t++ : d++; });
   const lg = V.log[k] || {nw:0, rv:0}; const vn = (lg.nw||0) + (lg.rv||0);
   const mpDone = d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
   const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : (mpDone && vcDone);
@@ -1897,9 +1952,9 @@ function setsPage(){
   const list = sets.filter(x => filter==='all' || x.kind===filter || (filter==='review' && last[x.id] && last[x.id].ok.some(o=>!o)) || (filter==='new' && !last[x.id]));
   $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="sback">← 戻る</button><span class="ttl">問題セット（${sets.length}セット・${sets.reduce((a,x)=>a+x.questions.length,0)}問）</span></div></div>
   <main class="wrap" style="padding-block:16px 60px">
-    <div class="tabs">${[['all','すべて'],['double','ダブル'],['triple','トリプル'],['new','未挑戦'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
-    <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':'d'}">${x.kind==='triple'?'トリプル':'ダブル'}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
-    <p class="muted" style="margin-top:14px">ここから選んだセットは1セットだけ解きます。今日の練習（設定した数のダブル・トリプル）はホームの赤いボタンから始めてください。</p>
+    <div class="tabs">${[['all','すべて'],['practice','練習'],['double','ダブル'],['triple','トリプル'],['new','未挑戦'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
+    <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':x.kind==='practice'?'p':'d'}">${KNAME(x.kind)}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
+    <p class="muted" style="margin-top:14px">ここから選んだセットは1セットだけ解きます。今日の練習（設定した数のダブル・トリプル）はホームの赤いボタンから始めてください。「練習」は文書ごとに区切って解くセットです（今日の目標の数には入りません）。</p>
   </main>`;
   $('#sback').onclick = () => { window.scrollTo(0,0); home(); };
   document.querySelectorAll('.set').forEach(b => b.onclick = () => start(b.dataset.id));

@@ -11218,5 +11218,3563 @@ window.QUESTION_SETS = [
     "（予定を）後ろにずらす"
    ]
   ]
+ },
+ {
+  "id": "P001",
+  "kind": "practice",
+  "title": "会議室の予約",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Notice",
+    "title": "Meeting Room Booking Rules",
+    "paras": [
+     "All meeting rooms on the third floor must be booked through the online calendar. Bookings are limited to two hours per team per day.",
+     "Room 3A has a video conference system. Room 3B seats up to six people. Room 3C is the largest and seats up to 20 people."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Office Administration"
+     ],
+     [
+      "From",
+      "Kyle Brennan"
+     ],
+     [
+      "Date",
+      "May 6"
+     ],
+     [
+      "Subject",
+      "Room for Thursday"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "My team of 12 needs a room on Thursday from 1:00 to 3:00 P.M. for a planning session. We won't need any video equipment. Could you check whether a suitable room is available?",
+     "Kyle Brennan"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "How should employees book a meeting room?",
+    "choices": [
+     "By calling the front desk",
+     "By using an online calendar",
+     "By sending an e-mail to their manager",
+     "By filling out a paper form"
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "会議室の予約方法を問う問題。",
+    "s2": "must be booked through the online calendar とある。",
+    "s3": "(B) が正解。",
+    "point": "文書1だけで答えられる問題。must のある文は規則の中心。"
+   },
+   {
+    "q": "What does Mr. Brennan say about his meeting?",
+    "choices": [
+     "It will last all day.",
+     "It requires video equipment.",
+     "It will be attended by 12 people.",
+     "It will be held on Friday."
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "Brennan さんの会議について述べられていることを問う問題。",
+    "s2": "My team of 12 とある。ビデオ機器は不要、曜日は木曜。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで答えられる問題。数字と曜日をていねいに確認。"
+   },
+   {
+    "q": "Which room is most suitable for Mr. Brennan's team?",
+    "choices": [
+     "Room 3A",
+     "Room 3B",
+     "Room 3C",
+     "None of the rooms"
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "Brennan さんのチームに合う部屋を問うクロス問題。",
+    "s2": "12人が入れる部屋が必要。3B は6人まで、3C は20人まで。3A は人数の記載がなく、ビデオ設備は不要。",
+    "s3": "(C) が正解。",
+    "point": "文書2の条件（12人）を文書1の部屋情報に当てはめる。これがクロス問題の基本形。"
+   }
+  ],
+  "vocab": [
+   [
+    "book",
+    "予約する"
+   ],
+   [
+    "seat",
+    "（人数を）収容する"
+   ],
+   [
+    "suitable",
+    "適した"
+   ]
+  ]
+ },
+ {
+  "id": "P002",
+  "kind": "practice",
+  "title": "カフェのポイントカード",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Flyer",
+    "title": "Bean Corner Café — Loyalty Card",
+    "paras": [
+     "Get one stamp for every drink you buy. Collect ten stamps and receive a free drink of any size!",
+     "Stamps cannot be given for food items. Cards expire one year after the first stamp."
+    ]
+   },
+   {
+    "label": "Text message",
+    "title": "Text message from Joy to Mark (2:10 P.M.)",
+    "paras": [
+     "I'm at Bean Corner now. I bought a sandwich and a large latte, and they gave me my tenth stamp! So my next drink is free. Do you want me to get you anything?"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What do customers receive after collecting ten stamps?",
+    "choices": [
+     "A free sandwich",
+     "A discount on food",
+     "A free drink",
+     "A new card"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "スタンプ10個でもらえるものを問う問題。",
+    "s2": "receive a free drink of any size とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける詳細問題。"
+   },
+   {
+    "q": "Why is Joy writing to Mark?",
+    "choices": [
+     "To ask for directions",
+     "To offer to buy something for him",
+     "To cancel a meeting",
+     "To complain about a café"
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "purpose",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "メッセージの目的を問う問題。",
+    "s2": "Do you want me to get you anything? とある。",
+    "s3": "何か買ってこようかと申し出ているので (B) が正解。",
+    "point": "文書2の最後の質問が目的。"
+   },
+   {
+    "q": "Why did Joy receive only one stamp?",
+    "choices": [
+     "The café was busy.",
+     "Stamps are not given for food.",
+     "She paid with cash.",
+     "Her card had expired."
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "Joy さんがスタンプを1つしかもらえなかった理由を問うクロス問題。",
+    "s2": "サンドイッチとラテを買ったが、食べ物にはスタンプがつかない（文書1）。",
+    "s3": "(B) が正解。",
+    "point": "「2つ買ったのに1つ」という差を、文書1の規則で説明する。"
+   }
+  ],
+  "vocab": [
+   [
+    "loyalty card",
+    "ポイントカード"
+   ],
+   [
+    "expire",
+    "期限が切れる"
+   ],
+   [
+    "collect",
+    "集める"
+   ]
+  ]
+ },
+ {
+  "id": "P003",
+  "kind": "practice",
+  "title": "ジムの休館日",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Notice",
+    "title": "Northside Gym — Holiday Hours",
+    "paras": [
+     "The gym will be closed on Monday, May 26, for the national holiday.",
+     "On Sunday, May 25, the gym will open at 8:00 A.M. and close at 2:00 P.M. Regular hours (6:00 A.M.–10:00 P.M.) will resume on Tuesday, May 27."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Northside Gym"
+     ],
+     [
+      "From",
+      "Paula Diaz"
+     ],
+     [
+      "Date",
+      "May 20"
+     ],
+     [
+      "Subject",
+      "Personal training session"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I have a personal training session booked with Sam on Sunday, May 25, at 4:00 P.M. Will Sam still be able to meet me at that time? If not, I'd like to move it to Tuesday evening.",
+     "Paula Diaz"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why will the gym be closed on May 26?",
+    "choices": [
+     "For repairs",
+     "For a holiday",
+     "For a staff meeting",
+     "For cleaning"
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "5月26日に休館する理由を問う問題。",
+    "s2": "for the national holiday とある。",
+    "s3": "(B) が正解。",
+    "point": "for 〜 で理由を表している。"
+   },
+   {
+    "q": "What does Ms. Diaz want to know?",
+    "choices": [
+     "The price of a session",
+     "Whether her session can take place as planned",
+     "The name of her trainer",
+     "How to cancel her membership"
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "Diaz さんが知りたいことを問う問題。",
+    "s2": "Will Sam still be able to meet me at that time? とある。",
+    "s3": "予定どおりできるかなので (B) が正解。",
+    "point": "still（それでも、引き続き）は予定に変更がないかを尋ねる語。"
+   },
+   {
+    "q": "What will most likely happen to Ms. Diaz's session?",
+    "choices": [
+     "It will take place on Sunday at 4:00 P.M.",
+     "It will be moved because the gym closes early.",
+     "It will be held on Monday.",
+     "It will be canceled with no new date."
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "Diaz さんのセッションがどうなるかを推測するクロス問題。",
+    "s2": "日曜は午後2時閉館（文書1）だが、セッションは午後4時（文書2）。",
+    "s3": "その時間はできないので移動する。(B) が正解。",
+    "point": "時間が営業時間内かを確認する、典型的なクロス問題。"
+   }
+  ],
+  "vocab": [
+   [
+    "resume",
+    "再開する"
+   ],
+   [
+    "regular hours",
+    "通常の営業時間"
+   ],
+   [
+    "move",
+    "（予定を）移す"
+   ]
+  ]
+ },
+ {
+  "id": "P004",
+  "kind": "practice",
+  "title": "新製品の発売日",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Advertisement",
+    "title": "Introducing the BrewMaster 500 Coffee Maker",
+    "paras": [
+     "Make café-quality coffee at home! The BrewMaster 500 can brew up to 12 cups at once and keeps coffee hot for four hours.",
+     "Available in stores on June 1. Order online before then and receive a free bag of coffee beans."
+    ]
+   },
+   {
+    "label": "Order confirmation",
+    "title": "Order Confirmation",
+    "paras": [
+     "Customer: Leo Park\nItem: BrewMaster 500 (black)\nOrder date: May 24 (online)\nPrice: $89.00\nShipping: Free"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is mentioned about the BrewMaster 500?",
+    "choices": [
+     "It can make 12 cups at a time.",
+     "It is sold only online.",
+     "It comes in one color.",
+     "It keeps coffee hot all day."
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "BrewMaster 500 について述べられていることを問う問題。",
+    "s2": "can brew up to 12 cups at once とある。",
+    "s3": "(A) が正解。保温は4時間。",
+    "point": "at once → at a time の言い換え。"
+   },
+   {
+    "q": "How did Mr. Park place his order?",
+    "choices": [
+     "In a store",
+     "By phone",
+     "Online",
+     "By mail"
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "Park さんの注文方法を問う問題。",
+    "s2": "Order date: May 24 (online) とある。",
+    "s3": "(C) が正解。",
+    "point": "表形式の書類は ( ) の中も読む。"
+   },
+   {
+    "q": "What will Mr. Park most likely receive with his order?",
+    "choices": [
+     "A discount coupon",
+     "Free coffee beans",
+     "A second coffee maker",
+     "A cleaning kit"
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "Park さんが一緒に受け取るものを推測するクロス問題。",
+    "s2": "6月1日より前にオンラインで注文するとコーヒー豆が無料（文書1）。Park さんは5月24日にオンラインで注文（文書2）。",
+    "s3": "(B) が正解。",
+    "point": "特典の条件（日付・方法）を2つとも満たしているか確かめる。"
+   }
+  ],
+  "vocab": [
+   [
+    "brew",
+    "（コーヒーを）いれる"
+   ],
+   [
+    "at once",
+    "一度に"
+   ],
+   [
+    "available",
+    "入手できる"
+   ]
+  ]
+ },
+ {
+  "id": "P005",
+  "kind": "practice",
+  "title": "駐車場の工事",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Memo",
+    "head": [
+     [
+      "To",
+      "All staff"
+     ],
+     [
+      "From",
+      "Building Services"
+     ],
+     [
+      "Date",
+      "March 3"
+     ],
+     [
+      "Subject",
+      "Parking lot repairs"
+     ]
+    ],
+    "paras": [
+     "The east parking lot will be closed from March 10 to March 14 for repaving. During this time, staff may park in the west lot or in the public garage on Hill Street.",
+     "The company will pay for parking at the Hill Street garage. Please keep your receipt and give it to the front desk."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Building Services"
+     ],
+     [
+      "From",
+      "Grace Lee"
+     ],
+     [
+      "Date",
+      "March 11"
+     ],
+     [
+      "Subject",
+      "Parking"
+     ]
+    ],
+    "paras": [
+     "Hi,",
+     "The west lot was full when I arrived this morning, so I parked at the Hill Street garage. It cost $12. I have the receipt. Where should I bring it?",
+     "Grace"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why will the east parking lot be closed?",
+    "choices": [
+     "For a company event",
+     "For road repairs",
+     "For new paving",
+     "For security reasons"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "東駐車場が閉鎖される理由を問う問題。",
+    "s2": "for repaving（舗装し直し）とある。",
+    "s3": "(C) が正解。",
+    "point": "repaving → new paving。"
+   },
+   {
+    "q": "Why did Ms. Lee park at the Hill Street garage?",
+    "choices": [
+     "It is closer to her office.",
+     "The west lot had no spaces.",
+     "It is free for everyone.",
+     "Her manager told her to."
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "Lee さんがヒル通りの駐車場に停めた理由を問う問題。",
+    "s2": "The west lot was full とある。",
+    "s3": "(B) が正解。",
+    "point": "full → had no spaces の言い換え。"
+   },
+   {
+    "q": "Where should Ms. Lee take her receipt?",
+    "choices": [
+     "To the front desk",
+     "To Building Services' office",
+     "To the Hill Street garage",
+     "To her manager"
+    ],
+    "answer": 0,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "領収書の持って行き先を問うクロス問題。",
+    "s2": "Lee さんの質問（文書2）の答えは文書1にある：give it to the front desk。",
+    "s3": "(A) が正解。",
+    "point": "文書2の質問への答えを文書1で探すパターン。"
+   }
+  ],
+  "vocab": [
+   [
+    "repave",
+    "舗装し直す"
+   ],
+   [
+    "garage",
+    "（立体）駐車場"
+   ],
+   [
+    "receipt",
+    "領収書"
+   ]
+  ]
+ },
+ {
+  "id": "P006",
+  "kind": "practice",
+  "title": "料理教室の持ち物",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Web page",
+    "title": "Bread Basics Class — Saturday, April 12",
+    "paras": [
+     "Learn to bake three kinds of bread in this four-hour class. All ingredients and tools are provided.",
+     "Please bring an apron and a container to take your bread home. The class fee is $50. Students who sign up with a friend receive $10 off each."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Sun Bakery School"
+     ],
+     [
+      "From",
+      "Tom Fischer"
+     ],
+     [
+      "Date",
+      "April 2"
+     ],
+     [
+      "Subject",
+      "Bread Basics"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "My sister and I would like to take the Bread Basics class together. I have an apron, but my sister doesn't. Could she borrow one at the school?",
+     "Tom Fischer"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What are students asked to bring?",
+    "choices": [
+     "Ingredients",
+     "Baking tools",
+     "A container",
+     "Their own recipes"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "持ち物を問う問題。",
+    "s2": "bring an apron and a container とある。材料と道具は用意される。",
+    "s3": "(C) が正解。",
+    "point": "provided（用意される）と bring（持参）を区別。"
+   },
+   {
+    "q": "What does Mr. Fischer ask about?",
+    "choices": [
+     "The class schedule",
+     "Borrowing an apron",
+     "The price of ingredients",
+     "Parking"
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "Fischer さんの質問を問う問題。",
+    "s2": "Could she borrow one at the school? とある。one＝apron。",
+    "s3": "(B) が正解。",
+    "point": "one が何を指すかを前の文で確認する。"
+   },
+   {
+    "q": "How much will Mr. Fischer most likely pay for himself?",
+    "choices": [
+     "$30",
+     "$40",
+     "$50",
+     "$60"
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "Fischer さん本人の料金を推測するクロス問題。",
+    "s2": "料金 $50、友人と申し込むと各 $10 引き（文書1）。姉（妹）と一緒に申し込む（文書2）。",
+    "s3": "$40 で (B) が正解。",
+    "point": "with a friend の条件に「姉妹」が当てはまると考える。"
+   }
+  ],
+  "vocab": [
+   [
+    "ingredient",
+    "材料"
+   ],
+   [
+    "provide",
+    "用意する"
+   ],
+   [
+    "container",
+    "容器"
+   ]
+  ]
+ },
+ {
+  "id": "P007",
+  "kind": "practice",
+  "title": "社員食堂のメニュー変更",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Notice",
+    "title": "Cafeteria Update",
+    "paras": [
+     "Starting June 1, the employee cafeteria will offer a vegetarian lunch set every day. The price will be $7, the same as the regular lunch set.",
+     "The cafeteria will also close at 2:00 P.M. instead of 2:30 P.M. on weekdays."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Cafeteria Staff"
+     ],
+     [
+      "From",
+      "Nadia Ferreira"
+     ],
+     [
+      "Date",
+      "June 3"
+     ],
+     [
+      "Subject",
+      "Lunch hours"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I usually finish my morning meetings at 2:15 P.M. and come to the cafeteria afterward. Is there any way I can still get lunch?",
+     "Nadia Ferreira"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is mentioned about the vegetarian lunch set?",
+    "choices": [
+     "It is available only on Fridays.",
+     "It costs more than the regular set.",
+     "It will be offered starting in July.",
+     "It costs the same as the regular set."
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "ベジタリアンセットについて述べられていることを問う問題。",
+    "s2": "the same as the regular lunch set とある。開始は6月1日、毎日提供。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。the same as は言い換え（costs the same）に注意。"
+   },
+   {
+    "q": "Why did Ms. Ferreira write the e-mail?",
+    "choices": [
+     "To complain about the price",
+     "To order a vegetarian meal",
+     "To ask about getting lunch",
+     "To reschedule a meeting"
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "purpose",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "メールの目的を問う問題。",
+    "s2": "Is there any way I can still get lunch? と昼食をとる方法を尋ねている。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで解ける。目的は疑問文や依頼文に表れやすい。"
+   },
+   {
+    "q": "Why is Ms. Ferreira likely concerned?",
+    "choices": [
+     "She does not eat meat.",
+     "She will arrive after the cafeteria closes.",
+     "The lunch set is too expensive.",
+     "Her meetings were canceled."
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "フェレイラさんが困っている理由を問うクロス問題。",
+    "s2": "文書2で到着は2時15分以降、文書1で閉店が2時に早まる。",
+    "s3": "(B) が正解。",
+    "point": "時刻を2つの文書で突き合わせる。変更前後の時間を取り違えないこと。"
+   }
+  ],
+  "vocab": [
+   [
+    "vegetarian",
+    "菜食の"
+   ],
+   [
+    "instead of",
+    "〜の代わりに"
+   ],
+   [
+    "afterward",
+    "その後"
+   ]
+  ]
+ },
+ {
+  "id": "P008",
+  "kind": "practice",
+  "title": "図書館の返却期限",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Web page",
+    "title": "Riverside Public Library: Borrowing Rules",
+    "paras": [
+     "Books may be borrowed for three weeks. DVDs may be borrowed for one week.",
+     "Items can be renewed once online unless another patron has reserved them. A late fee of 25 cents per day is charged for each overdue item."
+    ]
+   },
+   {
+    "label": "Text message",
+    "paras": [
+     "Hi Sam, it's Grace. I borrowed the DVD you recommended from Riverside Library last Monday. I haven't finished it yet, and someone else has already reserved it. I guess I'll watch it tonight!"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "How long can DVDs be borrowed?",
+    "choices": [
+     "For three days",
+     "For two weeks",
+     "For three weeks",
+     "For one week"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "DVDの貸出期間を問う問題。",
+    "s2": "DVDs may be borrowed for one week とある。3週間は本の期間。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。本とDVDの数字を混同させるひっかけ。"
+   },
+   {
+    "q": "What does Grace say about the DVD?",
+    "choices": [
+     "She has already returned it.",
+     "She did not like it.",
+     "Another person has reserved it.",
+     "She bought it at a store."
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "グレースがDVDについて述べていることを問う問題。",
+    "s2": "someone else has already reserved it とある。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで解ける。someone else → another person の言い換え。"
+   },
+   {
+    "q": "Why will Grace most likely watch the DVD tonight?",
+    "choices": [
+     "She has to pay a fee tonight.",
+     "She cannot renew it.",
+     "Sam wants to borrow it tomorrow.",
+     "The library is closing early."
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "今夜見る理由を推測するクロス問題。",
+    "s2": "文書1で予約がある資料は延長できない。文書2で予約済みで、借りてから1週間がたつ。",
+    "s3": "(B) が正解。",
+    "point": "文書1の unless 条件を文書2の状況に当てはめる。"
+   }
+  ],
+  "vocab": [
+   [
+    "renew",
+    "（貸出を）延長する"
+   ],
+   [
+    "patron",
+    "利用者"
+   ],
+   [
+    "overdue",
+    "期限切れの"
+   ]
+  ]
+ },
+ {
+  "id": "P009",
+  "kind": "practice",
+  "title": "ホテルの朝食",
+  "level": 1,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Information card",
+    "title": "Welcome to the Harbor Point Hotel",
+    "paras": [
+     "Breakfast is served in the Ocean Room from 6:30 to 10:00 A.M. It is included for guests staying in suites.",
+     "Other guests may enjoy breakfast for $18 per person. Room service breakfast is available for an additional $5 delivery charge."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Front Desk"
+     ],
+     [
+      "From",
+      "Leon Watts"
+     ],
+     [
+      "Date",
+      "August 12"
+     ],
+     [
+      "Subject",
+      "Breakfast"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I'm staying in Room 512, a standard room, until Friday. I have an early flight on Thursday, so I'd like breakfast delivered to my room at 6:00 A.M. that day. Please let me know if that is possible.",
+     "Leon Watts"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Who receives breakfast at no extra charge?",
+    "choices": [
+     "Guests in suites",
+     "All hotel guests",
+     "Guests staying more than three nights",
+     "Guests who order room service"
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "無料で朝食をとれるのは誰かを問う問題。",
+    "s2": "It is included for guests staying in suites とある。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。included は「料金込み」の意味。"
+   },
+   {
+    "q": "Why does Mr. Watts want breakfast early on Thursday?",
+    "choices": [
+     "He has an early flight.",
+     "He has a business meeting.",
+     "The restaurant is closed.",
+     "He is checking out on Wednesday."
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "木曜に朝食を早くとりたい理由を問う問題。",
+    "s2": "I have an early flight on Thursday とある。チェックアウトは金曜。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。理由は so の前に書かれている。"
+   },
+   {
+    "q": "How much will Mr. Watts most likely pay for his breakfast on Thursday?",
+    "choices": [
+     "$5",
+     "$23",
+     "$18",
+     "Nothing"
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "木曜の朝食代を計算するクロス問題。",
+    "s2": "文書2で彼はスタンダードルームで、部屋に届けてほしい。文書1で朝食18ドル＋配達料5ドル。",
+    "s3": "(B) が正解。",
+    "point": "部屋のタイプ（文書2）と料金表（文書1）を組み合わせる計算問題。"
+   }
+  ],
+  "vocab": [
+   [
+    "suite",
+    "スイートルーム"
+   ],
+   [
+    "include",
+    "含む"
+   ],
+   [
+    "delivery charge",
+    "配達料"
+   ]
+  ]
+ },
+ {
+  "id": "P010",
+  "kind": "practice",
+  "title": "セミナーの申し込み",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Advertisement",
+    "title": "Small Business Marketing Seminar",
+    "paras": [
+     "Learn how to promote your business on social media! The seminar will be held on March 14 at the Dalton Business Center.",
+     "Registration is $60. Those who register by March 1 will receive a 20 percent discount. Space is limited to 40 participants."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Dalton Business Center"
+     ],
+     [
+      "From",
+      "Rosa Lindqvist"
+     ],
+     [
+      "Date",
+      "February 25"
+     ],
+     [
+      "Subject",
+      "Seminar registration"
+     ]
+    ],
+    "paras": [
+     "Dear Sir or Madam,",
+     "I'd like to register for the marketing seminar on March 14. I own a small bakery and want to attract more young customers. I have attached my payment information.",
+     "Rosa Lindqvist"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is the seminar about?",
+    "choices": [
+     "Hiring new employees",
+     "Using social media for promotion",
+     "Opening a bakery",
+     "Managing finances"
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "topic",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "セミナーのテーマを問う問題。",
+    "s2": "how to promote your business on social media とある。",
+    "s3": "(B) が正解。",
+    "point": "文書1だけで解ける。冒頭の1文がテーマ。"
+   },
+   {
+    "q": "What is indicated about Ms. Lindqvist?",
+    "choices": [
+     "She works at the Dalton Business Center.",
+     "She has attended the seminar before.",
+     "She wants to hire young workers.",
+     "She runs a small business."
+    ],
+    "answer": 3,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "リンドクヴィストさんについてわかることを問う問題。",
+    "s2": "I own a small bakery とある。",
+    "s3": "(D) が正解。",
+    "point": "文書2だけで解ける。own → run の言い換え。young customers を young workers とすり替えたひっかけに注意。"
+   },
+   {
+    "q": "How much will Ms. Lindqvist most likely pay?",
+    "choices": [
+     "$40",
+     "$60",
+     "$72",
+     "$48"
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "支払額を計算するクロス問題。",
+    "s2": "文書2の日付は2月25日で、文書1の締め切り3月1日より前。60ドルの20%引きで48ドル。",
+    "s3": "(D) が正解。",
+    "point": "日付（文書2）と割引条件（文書1）を突き合わせる。メールの Date 欄は重要な手がかり。"
+   }
+  ],
+  "vocab": [
+   [
+    "promote",
+    "宣伝する"
+   ],
+   [
+    "registration",
+    "登録"
+   ],
+   [
+    "participant",
+    "参加者"
+   ]
+  ]
+ },
+ {
+  "id": "P011",
+  "kind": "practice",
+  "title": "配送の遅れ",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Martin Cole"
+     ],
+     [
+      "From",
+      "Brightline Office Supply"
+     ],
+     [
+      "Date",
+      "October 8"
+     ],
+     [
+      "Subject",
+      "Your order #4471"
+     ]
+    ],
+    "paras": [
+     "Dear Mr. Cole,",
+     "Thank you for your order of 10 desk chairs. Unfortunately, the chairs are currently out of stock. We expect to ship them on October 20.",
+     "If you would prefer a different model, our Model K-2 chair is available now and can be shipped tomorrow at the same price.",
+     "Customer Service"
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Brightline Office Supply"
+     ],
+     [
+      "From",
+      "Martin Cole"
+     ],
+     [
+      "Date",
+      "October 8"
+     ],
+     [
+      "Subject",
+      "RE: Your order #4471"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "Our new staff members start working on October 15, so we can't wait that long. Please send the alternative model instead.",
+     "Martin Cole"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What problem does Brightline Office Supply mention?",
+    "choices": [
+     "An order was sent to the wrong address.",
+     "A price has increased.",
+     "An item is not currently available.",
+     "A payment was not received."
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "会社が伝えている問題を問う問題。",
+    "s2": "the chairs are currently out of stock とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける。out of stock → not available の言い換え。"
+   },
+   {
+    "q": "Why can't Mr. Cole wait?",
+    "choices": [
+     "His office is moving.",
+     "His old chairs were sold.",
+     "New employees will start soon.",
+     "He is leaving on a trip."
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "コールさんが待てない理由を問う問題。",
+    "s2": "Our new staff members start working on October 15 とある。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで解ける。staff members → employees の言い換え。"
+   },
+   {
+    "q": "What will Mr. Cole most likely receive?",
+    "choices": [
+     "The original chairs on October 20",
+     "A full refund",
+     "Model K-2 chairs shipped on October 9",
+     "Model K-2 chairs at a higher price"
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "コールさんが受け取るものを推測するクロス問題。",
+    "s2": "文書2で代わりのモデルを依頼。文書1で代わりは K-2、明日（10月9日）発送、同じ価格。",
+    "s3": "(C) が正解。",
+    "point": "文書2の the alternative model が文書1の何を指すかを確認する。指示語・言い換えを追うのがクロス問題のコツ。"
+   }
+  ],
+  "vocab": [
+   [
+    "out of stock",
+    "在庫切れの"
+   ],
+   [
+    "ship",
+    "発送する"
+   ],
+   [
+    "alternative",
+    "代わりの"
+   ]
+  ]
+ },
+ {
+  "id": "P012",
+  "kind": "practice",
+  "title": "ボランティア募集",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Notice",
+    "title": "Volunteers Needed: Greenway Park Cleanup",
+    "paras": [
+     "Join us on Saturday, April 22, to clean up Greenway Park. Work begins at 9:00 A.M. at the north entrance.",
+     "Gloves and bags will be provided. Volunteers under 16 must come with an adult. Lunch will be served to all volunteers at noon."
+    ]
+   },
+   {
+    "label": "Online chat",
+    "paras": [
+     "Ji-woo Park (10:14 A.M.): Are you going to the park cleanup on Saturday?",
+     "Ellen Moss (10:16 A.M.): Yes, and I'm bringing my 14-year-old son. Should we bring our own gloves?",
+     "Ji-woo Park (10:17 A.M.): You don't need to. See you there!"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Where will the volunteers meet?",
+    "choices": [
+     "At the north entrance of the park",
+     "At the city hall",
+     "At the south gate",
+     "At a nearby school"
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "集合場所を問う問題。",
+    "s2": "at the north entrance とある。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。場所を表す at の後ろに注目。"
+   },
+   {
+    "q": "What does Ms. Moss ask about?",
+    "choices": [
+     "Whether to bring gloves",
+     "When lunch will be served",
+     "How to get to the park",
+     "Who is organizing the event"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "モスさんが尋ねていることを問う問題。",
+    "s2": "Should we bring our own gloves? とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。質問文そのものが答え。"
+   },
+   {
+    "q": "Why is Ji-woo Park's answer correct?",
+    "choices": [
+     "The cleanup was canceled.",
+     "Volunteers under 16 cannot participate.",
+     "Ms. Moss already owns gloves.",
+     "Gloves will be supplied by the organizers."
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "パクさんの返答の根拠を問うクロス問題。",
+    "s2": "文書2で「持参不要」と答えている。文書1に Gloves and bags will be provided とある。",
+    "s3": "(D) が正解。",
+    "point": "チャットの短い返事の根拠を、もう一方の文書で確かめる。provided → supplied の言い換え。"
+   }
+  ],
+  "vocab": [
+   [
+    "provide",
+    "提供する"
+   ],
+   [
+    "entrance",
+    "入口"
+   ],
+   [
+    "volunteer",
+    "ボランティア"
+   ]
+  ]
+ },
+ {
+  "id": "P013",
+  "kind": "practice",
+  "title": "社内研修の時間割",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Schedule",
+    "title": "New Employee Training: Day 1",
+    "paras": [
+     "9:00 – Welcome talk (Room 201)",
+     "10:30 – Computer system setup (IT Office)",
+     "1:00 – Safety training (Room 105)",
+     "3:00 – Meeting with department managers (Room 201)"
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "New Employees"
+     ],
+     [
+      "From",
+      "Haruto Mori, HR"
+     ],
+     [
+      "Date",
+      "May 30"
+     ],
+     [
+      "Subject",
+      "Change to Day 1"
+     ]
+    ],
+    "paras": [
+     "Hello everyone,",
+     "Because of a scheduling conflict, the safety training on Day 1 will be moved to 2:00 P.M. The meeting with managers will start one hour later than planned. All rooms remain the same.",
+     "Haruto Mori"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Where will the computer system setup take place?",
+    "choices": [
+     "In Room 105",
+     "In Room 201",
+     "In the IT Office",
+     "In the lobby"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "コンピューター設定の場所を問う問題。",
+    "s2": "10:30 – Computer system setup (IT Office) とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける。表形式は行をまたがないように読む。"
+   },
+   {
+    "q": "Why was the e-mail sent?",
+    "choices": [
+     "To announce a schedule change",
+     "To introduce a new manager",
+     "To cancel the training",
+     "To ask for feedback"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "purpose",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "メールの目的を問う問題。",
+    "s2": "the safety training ... will be moved とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。件名 Change to Day 1 もヒント。"
+   },
+   {
+    "q": "When will the meeting with managers start?",
+    "choices": [
+     "At 2:00 P.M.",
+     "At 4:00 P.M.",
+     "At 3:00 P.M.",
+     "At 1:00 P.M."
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "面談の開始時刻を問うクロス問題。",
+    "s2": "文書1で元は3時。文書2で one hour later なので4時。",
+    "s3": "(B) が正解。",
+    "point": "変更連絡（文書2）は元の予定（文書1）と組み合わせて初めて答えが出る。"
+   }
+  ],
+  "vocab": [
+   [
+    "scheduling conflict",
+    "予定の重なり"
+   ],
+   [
+    "remain",
+    "〜のままである"
+   ],
+   [
+    "department",
+    "部署"
+   ]
+  ]
+ },
+ {
+  "id": "P014",
+  "kind": "practice",
+  "title": "アパートの修理依頼",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Notice",
+    "title": "To All Tenants of Maple Court Apartments",
+    "paras": [
+     "Repair requests should be submitted through the tenant portal on our Web site. Urgent problems, such as water leaks, should be reported by phone at 555-0148.",
+     "Our maintenance staff work Monday to Friday, 8:00 A.M. to 5:00 P.M."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Maple Court Management"
+     ],
+     [
+      "From",
+      "Owen Price"
+     ],
+     [
+      "Date",
+      "Saturday, July 9"
+     ],
+     [
+      "Subject",
+      "Kitchen sink"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "Water has been leaking from under my kitchen sink since this morning. I placed a bucket under it, but it fills up quickly. Can someone come today?",
+     "Owen Price, Apartment 4C"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "How should tenants submit regular repair requests?",
+    "choices": [
+     "By visiting the office",
+     "By mailing a letter",
+     "Through a Web site",
+     "By talking to a neighbor"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "通常の修理依頼の方法を問う問題。",
+    "s2": "submitted through the tenant portal on our Web site とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける。通常と緊急で方法が違う点を押さえる。"
+   },
+   {
+    "q": "What problem does Mr. Price report?",
+    "choices": [
+     "The power is off.",
+     "Water is leaking.",
+     "A window is broken.",
+     "The heater does not work."
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "プライスさんが報告している問題を問う問題。",
+    "s2": "Water has been leaking とある。",
+    "s3": "(B) が正解。",
+    "point": "文書2だけで解ける。"
+   },
+   {
+    "q": "What should Mr. Price have done instead of sending an e-mail?",
+    "choices": [
+     "Called the management by phone",
+     "Waited until Monday",
+     "Used the tenant portal",
+     "Fixed the sink himself"
+    ],
+    "answer": 0,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "メールの代わりにすべきだったことを問うクロス問題。",
+    "s2": "文書2の問題は水漏れ（緊急）。文書1では緊急時は電話で知らせるとある。",
+    "s3": "(A) が正解。",
+    "point": "文書2の状況を文書1のルールに当てはめる。such as の例示がカギ。"
+   }
+  ],
+  "vocab": [
+   [
+    "tenant",
+    "入居者"
+   ],
+   [
+    "urgent",
+    "緊急の"
+   ],
+   [
+    "leak",
+    "漏れる"
+   ]
+  ]
+ },
+ {
+  "id": "P015",
+  "kind": "practice",
+  "title": "レストランの予約",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Web page",
+    "title": "Bella Tavola: Reservations",
+    "paras": [
+     "We accept reservations for groups of up to eight people online. For larger groups, please call the restaurant directly.",
+     "Private dining room: available for groups of 10 to 20. A $100 deposit is required."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Bella Tavola"
+     ],
+     [
+      "From",
+      "Chloe Ramirez"
+     ],
+     [
+      "Date",
+      "November 2"
+     ],
+     [
+      "Subject",
+      "Dinner on November 18"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I'm organizing a farewell dinner for a coworker on November 18. There will be 14 of us, and we would like some privacy. Could you tell me how to reserve?",
+     "Chloe Ramirez"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is true about online reservations?",
+    "choices": [
+     "They require a deposit.",
+     "They are for groups of eight or fewer.",
+     "They are only for the private room.",
+     "They must be made a month ahead."
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "オンライン予約について正しいものを問う問題。",
+    "s2": "groups of up to eight people online とある。",
+    "s3": "(B) が正解。",
+    "point": "文書1だけで解ける。up to eight → eight or fewer の言い換え。"
+   },
+   {
+    "q": "What is the purpose of the dinner?",
+    "choices": [
+     "To celebrate a birthday",
+     "To say goodbye to a coworker",
+     "To welcome a client",
+     "To mark a company anniversary"
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "夕食会の目的を問う問題。",
+    "s2": "a farewell dinner for a coworker とある。",
+    "s3": "(B) が正解。",
+    "point": "文書2だけで解ける。farewell は「送別」。"
+   },
+   {
+    "q": "What will Ms. Ramirez most likely need to do?",
+    "choices": [
+     "Make a reservation online",
+     "Reduce the number of guests",
+     "Choose a different date",
+     "Pay a deposit of $100"
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "ラミレスさんがすべきことを推測するクロス問題。",
+    "s2": "14人で個室希望（文書2）。個室は10〜20人で予約金100ドルが必要（文書1）。8人を超えるのでオンライン予約は不可。",
+    "s3": "(D) が正解。",
+    "point": "人数を文書1の2つの条件に当てはめる。不正解の選択肢が文書1の別条件とどう矛盾するかも確認。"
+   }
+  ],
+  "vocab": [
+   [
+    "deposit",
+    "予約金、手付金"
+   ],
+   [
+    "farewell",
+    "送別の"
+   ],
+   [
+    "privacy",
+    "人目を気にしない状態"
+   ]
+  ]
+ },
+ {
+  "id": "P016",
+  "kind": "practice",
+  "title": "出張の経費精算",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Memo",
+    "head": [
+     [
+      "To",
+      "All Sales Staff"
+     ],
+     [
+      "From",
+      "Accounting Department"
+     ],
+     [
+      "Date",
+      "January 10"
+     ],
+     [
+      "Subject",
+      "Travel expense reports"
+     ]
+    ],
+    "paras": [
+     "Travel expense reports must be submitted within 14 days after a trip ends. Receipts are required for all expenses over $25.",
+     "Reports submitted late will be processed in the following month."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Accounting Department"
+     ],
+     [
+      "From",
+      "Diego Alvarez"
+     ],
+     [
+      "Date",
+      "January 30"
+     ],
+     [
+      "Subject",
+      "Expense report"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "Attached is my expense report for my trip to Denver, which ended on January 12. I'm sorry it's late. I lost the receipt for a $40 taxi ride, but I have the hotel and meal receipts.",
+     "Diego Alvarez"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "When must travel expense reports be submitted?",
+    "choices": [
+     "Within 14 days after a trip",
+     "Before a trip begins",
+     "At the end of each year",
+     "Within 25 days after a trip"
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "報告書の提出期限を問う問題。",
+    "s2": "within 14 days after a trip ends とある。25 は金額の数字。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。数字のひっかけに注意。"
+   },
+   {
+    "q": "What does Mr. Alvarez say he lost?",
+    "choices": [
+     "His hotel key",
+     "A receipt for transportation",
+     "A meal receipt",
+     "His travel schedule"
+    ],
+    "answer": 1,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "アルバレスさんがなくしたものを問う問題。",
+    "s2": "I lost the receipt for a $40 taxi ride とある。",
+    "s3": "(B) が正解。",
+    "point": "文書2だけで解ける。taxi ride → transportation の言い換え。"
+   },
+   {
+    "q": "What will most likely happen to Mr. Alvarez's report?",
+    "choices": [
+     "It will be returned without review.",
+     "It will be processed in January.",
+     "It will be processed in February.",
+     "It will be sent to his manager first."
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "報告書がどう扱われるかを推測するクロス問題。",
+    "s2": "出張終了1月12日、提出1月30日で14日を超えている（文書2）。遅れた報告は翌月処理（文書1）。",
+    "s3": "(C) が正解。",
+    "point": "日付の計算と規則の適用。メモの最後の文のような「例外の扱い」は設問になりやすい。"
+   }
+  ],
+  "vocab": [
+   [
+    "submit",
+    "提出する"
+   ],
+   [
+    "receipt",
+    "領収書"
+   ],
+   [
+    "process",
+    "処理する"
+   ]
+  ]
+ },
+ {
+  "id": "P017",
+  "kind": "practice",
+  "title": "オンライン講座の受講",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Advertisement",
+    "title": "Learn Spreadsheets with OfficePro Online",
+    "paras": [
+     "Our six-week course teaches spreadsheet skills, from basic formulas to charts. Lessons are released every Monday.",
+     "Beginner Plan: $49, lessons only. Plus Plan: $79, lessons and weekly feedback from an instructor."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "OfficePro Online"
+     ],
+     [
+      "From",
+      "Aisha Bello"
+     ],
+     [
+      "Date",
+      "September 4"
+     ],
+     [
+      "Subject",
+      "Question about the course"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I'm interested in your spreadsheet course. I've used spreadsheets before, but I often make mistakes and would like someone to check my work each week. Which plan would be right for me?",
+     "Aisha Bello"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "How often are new lessons released?",
+    "choices": [
+     "Every day",
+     "Twice a week",
+     "Once a month",
+     "Once a week"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "レッスンの公開頻度を問う問題。",
+    "s2": "Lessons are released every Monday とある。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。every Monday → once a week の言い換え。"
+   },
+   {
+    "q": "What does Ms. Bello want?",
+    "choices": [
+     "Someone to review her work",
+     "A refund for a course",
+     "A course for beginners only",
+     "A shorter course"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "ベロさんが望んでいることを問う問題。",
+    "s2": "would like someone to check my work each week とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。check → review の言い換え。"
+   },
+   {
+    "q": "Which plan will most likely be recommended to Ms. Bello?",
+    "choices": [
+     "The plan that costs $49",
+     "A free trial plan",
+     "A plan for teams",
+     "The plan that costs $79"
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "すすめられるプランを推測するクロス問題。",
+    "s2": "毎週チェックしてほしい（文書2）→ 講師の毎週のフィードバックがあるのはプラスプラン79ドル（文書1）。",
+    "s3": "(D) が正解。",
+    "point": "選択肢がプラン名ではなく価格で表されている。文書1で名前と価格を対応させる。"
+   }
+  ],
+  "vocab": [
+   [
+    "formula",
+    "数式"
+   ],
+   [
+    "release",
+    "公開する"
+   ],
+   [
+    "instructor",
+    "講師"
+   ]
+  ]
+ },
+ {
+  "id": "P018",
+  "kind": "practice",
+  "title": "社内イベントのアンケート",
+  "level": 2,
+  "targetSec": 180,
+  "passages": [
+   {
+    "label": "Survey results",
+    "title": "Company Picnic Survey Results",
+    "paras": [
+     "Thank you to the 120 employees who answered our survey. Most people preferred a Saturday in late September.",
+     "As for location, 55 percent chose Lakeside Park, and 30 percent chose Hill Garden. The rest had no preference."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Picnic Committee"
+     ],
+     [
+      "From",
+      "Sophie Grant"
+     ],
+     [
+      "Date",
+      "August 20"
+     ],
+     [
+      "Subject",
+      "Picnic booking"
+     ]
+    ],
+    "paras": [
+     "Hi all,",
+     "I contacted both parks today. Lakeside Park is fully booked on Saturdays in September, but Hill Garden is available on September 23 and 30. Let's decide at Friday's meeting.",
+     "Sophie"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "Which location was the most popular?",
+    "choices": [
+     "Hill Garden",
+     "The company office",
+     "A local beach",
+     "Lakeside Park"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "最も人気の場所を問う問題。",
+    "s2": "55 percent chose Lakeside Park とある。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。"
+   },
+   {
+    "q": "What does Ms. Grant suggest?",
+    "choices": [
+     "Canceling the picnic",
+     "Conducting another survey",
+     "Moving the picnic to October",
+     "Making a decision at a meeting"
+    ],
+    "answer": 3,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "グラントさんの提案を問う問題。",
+    "s2": "Let's decide at Friday's meeting とある。",
+    "s3": "(D) が正解。",
+    "point": "文書2だけで解ける。Let's は提案の目印。"
+   },
+   {
+    "q": "Where will the picnic most likely be held?",
+    "choices": [
+     "At the most popular location",
+     "At the company office",
+     "At a location chosen by no one",
+     "At the second most popular location"
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "ピクニックの開催場所を推測するクロス問題。",
+    "s2": "レイクサイドは満員、ヒル・ガーデンは空きあり（文書2）。ヒル・ガーデンは2番目の人気（文書1）。",
+    "s3": "(D) が正解。",
+    "point": "選択肢が場所の名前ではなく「何番目に人気か」で書かれている。両文書の情報をつなげないと選べない形。"
+   }
+  ],
+  "vocab": [
+   [
+    "prefer",
+    "〜を好む"
+   ],
+   [
+    "preference",
+    "好み"
+   ],
+   [
+    "fully booked",
+    "予約で満員の"
+   ]
+  ]
+ },
+ {
+  "id": "P019",
+  "kind": "practice",
+  "title": "工場見学の案内",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Web page",
+    "title": "Tours of the Kestrel Juice Factory",
+    "paras": [
+     "Free guided tours are offered Tuesday through Saturday at 10:00 A.M. and 2:00 P.M. Each tour lasts about 90 minutes and ends with a tasting session.",
+     "Groups of more than 15 must book at least one week in advance. For safety reasons, closed-toe shoes are required."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Kestrel Juice Factory"
+     ],
+     [
+      "From",
+      "Brian Okafor"
+     ],
+     [
+      "Date",
+      "March 2"
+     ],
+     [
+      "Subject",
+      "Tour for my class"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I teach a business class at Westfield College. I would like to bring 22 students on a tour on Monday, March 13, if possible. Please let me know what we need to prepare.",
+     "Brian Okafor"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What happens at the end of each tour?",
+    "choices": [
+     "Visitors can taste products.",
+     "Visitors receive a gift.",
+     "Visitors watch a video.",
+     "Visitors meet the company president."
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "見学の最後に何があるかを問う問題。",
+    "s2": "ends with a tasting session とある。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。"
+   },
+   {
+    "q": "Who is Mr. Okafor?",
+    "choices": [
+     "A college instructor",
+     "A factory employee",
+     "A tour guide",
+     "A juice store owner"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "オカフォーさんが誰かを問う問題。",
+    "s2": "I teach a business class at Westfield College とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。teach ... at College → college instructor。"
+   },
+   {
+    "q": "What problem does Mr. Okafor's request have?",
+    "choices": [
+     "His group is too large for a tour.",
+     "He did not book early enough.",
+     "The tours are not free for students.",
+     "Tours are not offered on the day he wants."
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "オカフォーさんの依頼の問題点を問うクロス問題。",
+    "s2": "希望は月曜日（文書2）。見学は火曜〜土曜のみ（文書1）。予約は11日前なので期限内、人数制限はない。",
+    "s3": "(D) が正解。",
+    "point": "複数の条件（曜日・人数・予約期限）を1つずつ照合する。不正解の選択肢がなぜ違うかも確認すること。"
+   }
+  ],
+  "vocab": [
+   [
+    "in advance",
+    "前もって"
+   ],
+   [
+    "tasting",
+    "試飲、試食"
+   ],
+   [
+    "for safety reasons",
+    "安全上の理由で"
+   ]
+  ]
+ },
+ {
+  "id": "P020",
+  "kind": "practice",
+  "title": "携帯電話の料金プラン",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Advertisement",
+    "title": "Nova Mobile Plans",
+    "paras": [
+     "Basic: 5 GB of data per month, $25. Standard: 20 GB of data per month, $40. Unlimited: no data limit, $60.",
+     "New customers who sign up before June 30 get their first month free. All plans include unlimited calls."
+    ]
+   },
+   {
+    "label": "Text message",
+    "paras": [
+     "Hi Mom, I checked my phone bill. I use about 15 GB of data each month, and I'm paying $55 with my current company. I'm thinking of switching to Nova next week (July 2). What do you think?"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is included in all Nova Mobile plans?",
+    "choices": [
+     "Unlimited data",
+     "A free phone",
+     "International calls",
+     "Unlimited calls"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "全プランに含まれるものを問う問題。",
+    "s2": "All plans include unlimited calls とある。データ無制限は Unlimited プランのみ。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。unlimited が2か所に出てくるので注意。"
+   },
+   {
+    "q": "What is the writer of the text message considering?",
+    "choices": [
+     "Buying a new phone",
+     "Using less data",
+     "Asking for a refund",
+     "Changing phone companies"
+    ],
+    "answer": 3,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "メッセージの書き手が考えていることを問う問題。",
+    "s2": "I'm thinking of switching to Nova とある。",
+    "s3": "(D) が正解。",
+    "point": "文書2だけで解ける。switch → change の言い換え。"
+   },
+   {
+    "q": "What can be concluded about the writer's plan to switch?",
+    "choices": [
+     "The Basic plan will be enough.",
+     "The bill will be more than $55.",
+     "The free first month will not apply.",
+     "The Unlimited plan is the cheapest choice."
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "乗り換え計画について言えることを問うクロス問題。",
+    "s2": "乗り換えは7月2日（文書2）で、無料特典は6月30日まで（文書1）。15GBならスタンダード40ドルで今より安い。",
+    "s3": "(C) が正解。",
+    "point": "日付と特典期限を照合する。数量（15GB）とプランの対応も選択肢ごとに確認する。"
+   }
+  ],
+  "vocab": [
+   [
+    "sign up",
+    "申し込む"
+   ],
+   [
+    "switch",
+    "乗り換える"
+   ],
+   [
+    "bill",
+    "請求書"
+   ]
+  ]
+ },
+ {
+  "id": "P021",
+  "kind": "practice",
+  "title": "展示会のブース",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Floor plan information",
+    "title": "Home & Garden Expo: Booth Areas",
+    "paras": [
+     "Hall A: Furniture and home decor. Hall B: Gardening tools and plants. Hall C: Kitchen appliances.",
+     "Booths near the main entrance cost $800. All other booths cost $500. Every booth comes with one table and two chairs."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Expo Organizers"
+     ],
+     [
+      "From",
+      "Mei Tanaka, Tanaka Garden Supply"
+     ],
+     [
+      "Date",
+      "April 11"
+     ],
+     [
+      "Subject",
+      "Booth request"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "Our company sells garden tools and flower seeds. We would like a booth in the appropriate hall. To keep costs down, we do not need a location near the entrance. We will bring our own display shelves.",
+     "Mei Tanaka"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is provided with every booth?",
+    "choices": [
+     "Display shelves",
+     "A table and chairs",
+     "Electricity",
+     "Free advertising"
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "全ブースに付くものを問う問題。",
+    "s2": "Every booth comes with one table and two chairs とある。",
+    "s3": "(B) が正解。",
+    "point": "文書1だけで解ける。comes with は「〜が付いてくる」。"
+   },
+   {
+    "q": "What does Ms. Tanaka's company sell?",
+    "choices": [
+     "Kitchen appliances",
+     "Furniture",
+     "Home decorations",
+     "Gardening products"
+    ],
+    "answer": 3,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "田中さんの会社が売るものを問う問題。",
+    "s2": "sells garden tools and flower seeds とある。",
+    "s3": "(D) が正解。",
+    "point": "文書2だけで解ける。具体物 → 上位語（products）の言い換え。"
+   },
+   {
+    "q": "What will Ms. Tanaka most likely request?",
+    "choices": [
+     "An $800 booth in Hall B",
+     "A $500 booth in Hall C",
+     "An $800 booth in Hall A",
+     "A $500 booth in Hall B"
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "田中さんが申し込むブースを推測するクロス問題。",
+    "s2": "園芸用品なのでBホール、入口近くは不要なので500ドル（文書1）。",
+    "s3": "(D) が正解。",
+    "point": "2つの条件（ホールと価格）を同時に満たす選択肢を選ぶ。片方だけ合う選択肢がひっかけ。"
+   }
+  ],
+  "vocab": [
+   [
+    "appliance",
+    "家電製品"
+   ],
+   [
+    "appropriate",
+    "ふさわしい"
+   ],
+   [
+    "keep costs down",
+    "費用を抑える"
+   ]
+  ]
+ },
+ {
+  "id": "P022",
+  "kind": "practice",
+  "title": "求人広告と応募",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Job advertisement",
+    "title": "Part-Time Receptionist Wanted",
+    "paras": [
+     "Clearview Dental Clinic is looking for a part-time receptionist to work Monday, Wednesday, and Friday mornings.",
+     "Applicants should have at least one year of customer service experience. Knowledge of Spanish is a plus. Send your résumé to jobs@clearviewdental.com."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "jobs@clearviewdental.com"
+     ],
+     [
+      "From",
+      "Tomás Silva"
+     ],
+     [
+      "Date",
+      "February 8"
+     ],
+     [
+      "Subject",
+      "Receptionist position"
+     ]
+    ],
+    "paras": [
+     "Dear Hiring Manager,",
+     "I am writing to apply for the receptionist position. I worked at a hotel front desk for three years and speak both English and Spanish. I am available on weekday mornings. My résumé is attached.",
+     "Tomás Silva"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is required of applicants?",
+    "choices": [
+     "A dental license",
+     "Knowledge of Spanish",
+     "A university degree",
+     "Customer service experience"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "応募者に必須の条件を問う問題。",
+    "s2": "should have at least one year of customer service experience とある。スペイン語は a plus（あれば有利）。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。required と a plus（尚可）の区別がポイント。"
+   },
+   {
+    "q": "Where did Mr. Silva work before?",
+    "choices": [
+     "At a dental clinic",
+     "At a school",
+     "At a hotel",
+     "At a bank"
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "シルヴァさんの以前の職場を問う問題。",
+    "s2": "I worked at a hotel front desk とある。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで解ける。"
+   },
+   {
+    "q": "Why is Mr. Silva likely a strong candidate?",
+    "choices": [
+     "He has worked at a dental clinic.",
+     "He can work on weekends.",
+     "He has more experience than required and speaks Spanish.",
+     "He was recommended by a clinic employee."
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "シルヴァさんが有力な候補である理由を問うクロス問題。",
+    "s2": "必要は1年以上→彼は3年。スペイン語は尚可→彼は話せる（文書1と文書2）。",
+    "s3": "(C) が正解。",
+    "point": "求人の条件（文書1）と応募者の資格（文書2）を1つずつ照らし合わせる。求人と応募は定番の組み合わせ。"
+   }
+  ],
+  "vocab": [
+   [
+    "applicant",
+    "応募者"
+   ],
+   [
+    "a plus",
+    "有利な点"
+   ],
+   [
+    "available",
+    "都合がつく"
+   ]
+  ]
+ },
+ {
+  "id": "P023",
+  "kind": "practice",
+  "title": "家電の保証",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Warranty card",
+    "title": "Zenith Appliances Limited Warranty",
+    "paras": [
+     "Your Zenith vacuum cleaner is covered for two years from the date of purchase. The warranty covers repairs for defects in materials and workmanship.",
+     "The warranty does not cover damage caused by accidents or misuse. To make a claim, please keep your original receipt."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Zenith Customer Support"
+     ],
+     [
+      "From",
+      "Grace Holm"
+     ],
+     [
+      "Date",
+      "May 20"
+     ],
+     [
+      "Subject",
+      "Vacuum not working"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I bought a Zenith vacuum cleaner about 18 months ago. Last week, the motor suddenly stopped working during normal use. I still have the receipt. Can it be repaired?",
+     "Grace Holm"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is NOT covered by the warranty?",
+    "choices": [
+     "Defects in materials",
+     "Problems in workmanship",
+     "Damage from accidents",
+     "Repairs within two years"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "NOT",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "保証の対象外のものを問う NOT 問題。",
+    "s2": "does not cover damage caused by accidents とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける。NOT 問題は本文と1つずつ照合する。"
+   },
+   {
+    "q": "What does Ms. Holm say about the vacuum cleaner?",
+    "choices": [
+     "It stopped working suddenly.",
+     "It was a gift.",
+     "She dropped it.",
+     "She bought it last week."
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "ホルムさんが掃除機について述べていることを問う問題。",
+    "s2": "the motor suddenly stopped working とある。last week は故障した時期。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。時を表す語句がどの出来事に付くかに注意。"
+   },
+   {
+    "q": "What will most likely happen to Ms. Holm's vacuum cleaner?",
+    "choices": [
+     "It will not be repaired because the warranty expired.",
+     "She will have to buy a new one.",
+     "She will need to find her receipt first.",
+     "It will be repaired under the warranty."
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "掃除機がどうなるかを推測するクロス問題。",
+    "s2": "購入18か月で2年以内、通常使用中の故障（誤用ではない）、領収書あり（文書2）→ 保証条件をすべて満たす（文書1）。",
+    "s3": "(D) が正解。",
+    "point": "保証の3条件（期間・原因・領収書）をすべて確認する。条件の多い文書はメモを取りながら読む。"
+   }
+  ],
+  "vocab": [
+   [
+    "warranty",
+    "保証"
+   ],
+   [
+    "defect",
+    "欠陥"
+   ],
+   [
+    "misuse",
+    "誤った使用"
+   ]
+  ]
+ },
+ {
+  "id": "P024",
+  "kind": "practice",
+  "title": "社員旅行の投票",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "All Staff"
+     ],
+     [
+      "From",
+      "Lena Fischer"
+     ],
+     [
+      "Date",
+      "June 1"
+     ],
+     [
+      "Subject",
+      "Company trip vote"
+     ]
+    ],
+    "paras": [
+     "Hello everyone,",
+     "This year's company trip will be either a mountain hiking trip or a city tour. Please vote by June 10 using the link below.",
+     "The trip will take place on the last weekend of August. Employees may bring one family member.",
+     "Lena Fischer"
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "All Staff"
+     ],
+     [
+      "From",
+      "Lena Fischer"
+     ],
+     [
+      "Date",
+      "June 12"
+     ],
+     [
+      "Subject",
+      "Vote results"
+     ]
+    ],
+    "paras": [
+     "Hello everyone,",
+     "Thank you for voting. Sixty-two people chose the option that does not involve walking in the mountains, compared with 38 for the other one. I will send details next week.",
+     "Lena Fischer"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What are employees allowed to do?",
+    "choices": [
+     "Choose their own dates",
+     "Skip the vote",
+     "Bring a family member",
+     "Invite a client"
+    ],
+    "answer": 2,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "社員に許されていることを問う問題。",
+    "s2": "Employees may bring one family member とある。",
+    "s3": "(C) が正解。",
+    "point": "文書1だけで解ける。may は許可。"
+   },
+   {
+    "q": "How many people voted in total?",
+    "choices": [
+     "38",
+     "62",
+     "24",
+     "100"
+    ],
+    "answer": 3,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "投票者の総数を問う問題。",
+    "s2": "62人と38人で合計100人。",
+    "s3": "(D) が正解。",
+    "point": "文書2だけで解ける。足し算が必要な数字問題。"
+   },
+   {
+    "q": "What kind of trip will employees most likely take?",
+    "choices": [
+     "A city tour",
+     "A mountain hiking trip",
+     "A beach trip",
+     "A trip abroad"
+    ],
+    "answer": 0,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "どの旅行になるかを推測するクロス問題。",
+    "s2": "山を歩かない方が多数（文書2）。選択肢はハイキングと街の観光（文書1）なので、街の観光ツアー。",
+    "s3": "(A) が正解。",
+    "point": "文書2は答えを直接言わず遠回しに表現している。文書1の選択肢と照らし合わせて特定する。"
+   }
+  ],
+  "vocab": [
+   [
+    "vote",
+    "投票する"
+   ],
+   [
+    "take place",
+    "行われる"
+   ],
+   [
+    "involve",
+    "伴う、含む"
+   ]
+  ]
+ },
+ {
+  "id": "P025",
+  "kind": "practice",
+  "title": "新しいコピー機の使い方",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Memo",
+    "title": "New Copiers on Each Floor",
+    "paras": [
+     "New copiers were installed on every floor this week. To use them, employees must scan their ID cards.",
+     "Color printing is limited to the copier on the fifth floor, next to the Marketing Department. Please report paper jams to the IT help desk at extension 220."
+    ]
+   },
+   {
+    "label": "Online chat",
+    "paras": [
+     "Raj Kapoor (3:02 P.M.): I'm on the second floor. Do you know how to print in color with the new copier? I need ten color copies of a brochure for a client.",
+     "Kim Larsen (3:05 P.M.): I don't think you can do it from there."
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What must employees do to use the new copiers?",
+    "choices": [
+     "Enter a password",
+     "Call the help desk",
+     "Sign a form",
+     "Scan an ID card"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "新しいコピー機の使い方を問う問題。",
+    "s2": "employees must scan their ID cards とある。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。must の文はルールの中心。"
+   },
+   {
+    "q": "What does Mr. Kapoor need?",
+    "choices": [
+     "A new ID card",
+     "Help with a paper jam",
+     "Color copies of a brochure",
+     "A meeting room"
+    ],
+    "answer": 2,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "カプールさんが必要なものを問う問題。",
+    "s2": "I need ten color copies of a brochure とある。",
+    "s3": "(C) が正解。",
+    "point": "文書2だけで解ける。"
+   },
+   {
+    "q": "Why does Ms. Larsen say, \"I don't think you can do it from there\"?",
+    "choices": [
+     "The second-floor copier is broken.",
+     "Mr. Kapoor does not have an ID card.",
+     "The copiers have not been installed yet.",
+     "Color printing is available only on another floor."
+    ],
+    "answer": 3,
+    "step": 2,
+    "qtype": "intention",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "発言の意図を問うクロス問題。",
+    "s2": "カプールさんは2階にいる（文書2）。カラー印刷は5階のコピー機だけ（文書1）。",
+    "s3": "(D) が正解。",
+    "point": "意図問題は、発言の there が何を指すかを確認する。根拠はもう一方の文書にあることが多い。"
+   }
+  ],
+  "vocab": [
+   [
+    "install",
+    "設置する"
+   ],
+   [
+    "paper jam",
+    "紙詰まり"
+   ],
+   [
+    "extension",
+    "内線"
+   ]
+  ]
+ },
+ {
+  "id": "P026",
+  "kind": "practice",
+  "title": "会員の更新",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Letter",
+    "title": "Membership Renewal Notice",
+    "paras": [
+     "Dear Member, your membership in the City Art Museum will expire on September 30. Renew before that date to keep enjoying free admission and a 10 percent discount at the gift shop.",
+     "Members who renew for two years instead of one will receive a free museum tote bag."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "City Art Museum"
+     ],
+     [
+      "From",
+      "Victor Huang"
+     ],
+     [
+      "Date",
+      "September 15"
+     ],
+     [
+      "Subject",
+      "Membership"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I received the renewal notice. I visit the museum often, so I'd like to renew for two years. Also, I'm planning to buy several art books at the gift shop next month.",
+     "Victor Huang"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is a benefit of museum membership?",
+    "choices": [
+     "Free entry to the museum",
+     "Free parking",
+     "Private tours",
+     "Free art books"
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "会員特典を問う問題。",
+    "s2": "free admission とある。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。admission → entry の言い換え。"
+   },
+   {
+    "q": "What does Mr. Huang plan to do next month?",
+    "choices": [
+     "Buy some books",
+     "Visit another museum",
+     "Cancel his membership",
+     "Take an art class"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "来月の予定を問う問題。",
+    "s2": "I'm planning to buy several art books とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。"
+   },
+   {
+    "q": "What will Mr. Huang most likely receive?",
+    "choices": [
+     "A tote bag only",
+     "A tote bag and a discount on his books",
+     "Free art books",
+     "A refund on his membership"
+    ],
+    "answer": 1,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "ファンさんが受け取るものを推測するクロス問題。",
+    "s2": "2年更新→トートバッグ、期限前の更新→ギフトショップ10%割引（文書1）。来月本を買う（文書2）。",
+    "s3": "(B) が正解。",
+    "point": "文書2の2つの行動を、文書1の2つの特典にそれぞれ結びつける。"
+   }
+  ],
+  "vocab": [
+   [
+    "expire",
+    "期限が切れる"
+   ],
+   [
+    "renew",
+    "更新する"
+   ],
+   [
+    "admission",
+    "入場"
+   ]
+  ]
+ },
+ {
+  "id": "P027",
+  "kind": "practice",
+  "title": "引っ越し業者の見積もり",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Web page",
+    "title": "Swift Movers: Pricing",
+    "paras": [
+     "Local moves (within 50 km): $90 per hour for a truck and two movers. Long-distance moves: please request a free estimate.",
+     "Packing service is available for an extra $150. Moves on weekends cost 15 percent more."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Swift Movers"
+     ],
+     [
+      "From",
+      "Paula Novak"
+     ],
+     [
+      "Date",
+      "March 3"
+     ],
+     [
+      "Subject",
+      "Moving estimate"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I'm moving from Springfield to Lakeview, which is about 200 km away, on Saturday, March 25. I'd like you to pack everything for me since I'll be busy at work. Please send me an estimate.",
+     "Paula Novak"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is included in the hourly rate for local moves?",
+    "choices": [
+     "Packing materials",
+     "Insurance",
+     "Storage",
+     "A truck and two workers"
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "近距離の時間料金に含まれるものを問う問題。",
+    "s2": "$90 per hour for a truck and two movers とある。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。movers → workers の言い換え。"
+   },
+   {
+    "q": "Why does Ms. Novak want packing help?",
+    "choices": [
+     "She will be busy with her job.",
+     "She has many fragile items.",
+     "She is moving abroad.",
+     "She injured her back."
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "荷造りを頼む理由を問う問題。",
+    "s2": "since I'll be busy at work とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。since は理由を表す。"
+   },
+   {
+    "q": "What is indicated about Ms. Novak's move?",
+    "choices": [
+     "It will cost more because it is on a weekend.",
+     "It will be charged at $90 per hour.",
+     "It does not require an estimate.",
+     "It is a local move."
+    ],
+    "answer": 0,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "ノヴァクさんの引っ越しについてわかることを問うクロス問題。",
+    "s2": "土曜日の引っ越し（文書2）→ 週末は15%高い（文書1）。200kmなので長距離で、時間料金ではなく見積もりが必要。",
+    "s3": "(A) が正解。",
+    "point": "距離・曜日・サービスの3点を文書1の料金ルールに当てはめる。"
+   }
+  ],
+  "vocab": [
+   [
+    "estimate",
+    "見積もり"
+   ],
+   [
+    "local",
+    "近距離の、地元の"
+   ],
+   [
+    "pack",
+    "荷造りする"
+   ]
+  ]
+ },
+ {
+  "id": "P028",
+  "kind": "practice",
+  "title": "社内報の記事",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Newsletter article",
+    "title": "Employee of the Month: Fatima Noor",
+    "paras": [
+     "Fatima Noor from the Customer Support team has been named Employee of the Month. Last month, she created a new online guide that helps customers solve common problems on their own.",
+     "Since the guide was introduced, the number of support calls has fallen by 30 percent. Ms. Noor joined the company four years ago."
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "Fatima Noor"
+     ],
+     [
+      "From",
+      "Daniel Brooks"
+     ],
+     [
+      "Date",
+      "July 5"
+     ],
+     [
+      "Subject",
+      "Congratulations"
+     ]
+    ],
+    "paras": [
+     "Hi Fatima,",
+     "Congratulations on your award! My team in the Sales Department has been sharing your guide with new clients, and they love it. Could you give a short talk about it at our team meeting next Tuesday?",
+     "Daniel Brooks"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What has happened since the guide was introduced?",
+    "choices": [
+     "More staff have been hired.",
+     "Fewer customers have called for support.",
+     "Sales have increased by 30 percent.",
+     "Ms. Noor has changed departments."
+    ],
+    "answer": 1,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "ガイド導入後の変化を問う問題。",
+    "s2": "the number of support calls has fallen by 30 percent とある。",
+    "s3": "(B) が正解。",
+    "point": "文書1だけで解ける。fallen → fewer の言い換え。30 percent を売上と結びつけたひっかけに注意。"
+   },
+   {
+    "q": "What does Mr. Brooks ask Ms. Noor to do?",
+    "choices": [
+     "Speak at a meeting",
+     "Write a new guide",
+     "Join the Sales Department",
+     "Call a client"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "request",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "ブルックスさんの依頼を問う問題。",
+    "s2": "Could you give a short talk ... at our team meeting とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。Could you ... が依頼の目印。"
+   },
+   {
+    "q": "What will Ms. Noor most likely talk about next Tuesday?",
+    "choices": [
+     "How to win an award",
+     "Sales techniques for new clients",
+     "An online guide that helps customers solve problems",
+     "Her first four years at the company"
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "ヌールさんの話の内容を推測するクロス問題。",
+    "s2": "文書2で your guide について話してほしいと依頼。文書1でそのガイドの内容がわかる。",
+    "s3": "(C) が正解。",
+    "point": "文書2の it / your guide が具体的に何かを文書1で確認する。"
+   }
+  ],
+  "vocab": [
+   [
+    "be named",
+    "〜に選ばれる"
+   ],
+   [
+    "introduce",
+    "導入する"
+   ],
+   [
+    "fall",
+    "減る"
+   ]
+  ]
+ },
+ {
+  "id": "P029",
+  "kind": "practice",
+  "title": "イベント会場の変更",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "Flyer",
+    "title": "Summer Jazz Night",
+    "paras": [
+     "Enjoy live jazz at Elm Street Park on Friday, July 21, from 7:00 to 9:30 P.M. Admission is free.",
+     "In case of rain, the concert will be moved to the Elm Street Community Center. Seating there is limited to 200 people, so please arrive early."
+    ]
+   },
+   {
+    "label": "Text message",
+    "paras": [
+     "Hi Ben, it's Carla. The weather forecast says heavy rain all day Friday. Let's meet at 6:15 instead of 6:45 so we can get seats. I'll wait for you at the front door."
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is mentioned about the concert?",
+    "choices": [
+     "It is free to attend.",
+     "It requires a ticket.",
+     "It lasts all day.",
+     "It is held every Friday."
+    ],
+    "answer": 0,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "コンサートについて述べられていることを問う問題。",
+    "s2": "Admission is free とある。",
+    "s3": "(A) が正解。",
+    "point": "文書1だけで解ける。"
+   },
+   {
+    "q": "Why does Carla want to meet earlier?",
+    "choices": [
+     "To get seats",
+     "To buy tickets",
+     "To eat dinner first",
+     "To avoid traffic"
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "早く会いたい理由を問う問題。",
+    "s2": "so we can get seats とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。so (that) は目的。"
+   },
+   {
+    "q": "Where will Carla most likely wait for Ben?",
+    "choices": [
+     "At the community center",
+     "At Elm Street Park",
+     "At Ben's house",
+     "At a train station"
+    ],
+    "answer": 0,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "カーラが待つ場所を推測するクロス問題。",
+    "s2": "大雨の予報（文書2）→ 雨天時はコミュニティセンター（文書1）。front door はセンターの正面玄関。",
+    "s3": "(A) が正解。",
+    "point": "文書2は場所の名前を言っていない。文書1の条件（雨天時）から場所を特定する。"
+   }
+  ],
+  "vocab": [
+   [
+    "in case of",
+    "〜の場合は"
+   ],
+   [
+    "forecast",
+    "予報"
+   ],
+   [
+    "seating",
+    "座席"
+   ]
+  ]
+ },
+ {
+  "id": "P030",
+  "kind": "practice",
+  "title": "ソフトウェアの更新",
+  "level": 3,
+  "targetSec": 210,
+  "passages": [
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "All Employees"
+     ],
+     [
+      "From",
+      "IT Department"
+     ],
+     [
+      "Date",
+      "October 2"
+     ],
+     [
+      "Subject",
+      "Software update"
+     ]
+    ],
+    "paras": [
+     "Dear staff,",
+     "On Saturday, October 7, we will update the accounting software. The system will be unavailable from 8:00 A.M. to 6:00 P.M. that day.",
+     "After the update, all users will need to set a new password when they first log in. Passwords must have at least 10 characters.",
+     "IT Department"
+    ]
+   },
+   {
+    "label": "E-mail",
+    "head": [
+     [
+      "To",
+      "IT Department"
+     ],
+     [
+      "From",
+      "Yuki Sato"
+     ],
+     [
+      "Date",
+      "October 9"
+     ],
+     [
+      "Subject",
+      "Login problem"
+     ]
+    ],
+    "paras": [
+     "Hello,",
+     "I tried to log in to the accounting software this morning, but my old password did not work. I created a new one with eight characters, but it was rejected. What should I do?",
+     "Yuki Sato"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "q": "What will happen on October 7?",
+    "choices": [
+     "New computers will be delivered.",
+     "A training session will be held.",
+     "The office will close early.",
+     "The software will be updated."
+    ],
+    "answer": 3,
+    "step": 0,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     0
+    ],
+    "s1": "10月7日の出来事を問う問題。",
+    "s2": "On Saturday, October 7, we will update the accounting software とある。",
+    "s3": "(D) が正解。",
+    "point": "文書1だけで解ける。"
+   },
+   {
+    "q": "What problem does Ms. Sato describe?",
+    "choices": [
+     "Her new password was not accepted.",
+     "She forgot her user name.",
+     "Her computer would not start.",
+     "The software was deleted."
+    ],
+    "answer": 0,
+    "step": 1,
+    "qtype": "detail",
+    "cross": false,
+    "evidence": [
+     1
+    ],
+    "s1": "佐藤さんの問題を問う問題。",
+    "s2": "it was rejected とある。",
+    "s3": "(A) が正解。",
+    "point": "文書2だけで解ける。rejected → not accepted の言い換え。"
+   },
+   {
+    "q": "What should Ms. Sato most likely do?",
+    "choices": [
+     "Wait until the system is available",
+     "Use her old password again",
+     "Create a longer password",
+     "Contact the accounting manager"
+    ],
+    "answer": 2,
+    "step": 2,
+    "qtype": "inference",
+    "cross": true,
+    "evidence": [
+     0,
+     1
+    ],
+    "s1": "佐藤さんがすべきことを推測するクロス問題。",
+    "s2": "8文字で拒否された（文書2）。パスワードは10文字以上が必要（文書1）。",
+    "s3": "(C) が正解。",
+    "point": "不具合の原因を、もう一方の文書のルールから見つける。数字の比較がカギ。"
+   }
+  ],
+  "vocab": [
+   [
+    "unavailable",
+    "利用できない"
+   ],
+   [
+    "character",
+    "文字"
+   ],
+   [
+    "reject",
+    "拒否する"
+   ]
+  ]
  }
 ];
