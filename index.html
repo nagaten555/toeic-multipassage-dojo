@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.14.1';
+const APP_VERSION = '2.14.2';
 const CHANGELOG = [
+  ['2.14.2','2026-12-03','単語：答えたあとに⌫を押しても全部消えず、1文字ずつ消えるように。'],
   ['2.14.1','2026-12-03','単語：例文の読み上げ中は「次へ」を押せないように（読み終わると押せます）。'],
   ['2.14.0','2026-12-03','最初の設定でReadingの現在の点数・目標点（と総合の目標）を入力。設定画面でも変更できるように。'],
   ['2.13.11','2026-12-03','出題中の右上の番号を「今日の学習」の単語数とそろえた。'],
@@ -912,7 +913,8 @@ function vcard(){
     if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${it.miss}回目）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
     else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
     else msg.innerHTML = `× 違います（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
-    if (inp.readOnly){ inp.dataset.rep = '1'; inp.classList.add('sel'); } else inp.select(); };
+    /* 答えたあとも入力はそのまま残し、カーソルは末尾へ。⌫は1文字ずつ消す（全部消すのは「クリア」） */
+    pos = val.length; draw(); };
   $('#quit').onclick = () => { if (!confirmQuit()) return;
     /* 答える前の単語で間違えた／答えを見た場合も、その結果を記録してから終了（学習数には数えない） */
     if (it.miss || it.revealed){
