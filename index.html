@@ -244,8 +244,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const CHANGELOG = [
+  ['2.4.0','2026-12-03','ペットの絵を参考イメージの雰囲気にさらに近づけました。猫は手描き風の線と小さな目、犬は太めの線と笑顔、鯉は大きくしなる体と筋の入ったひれ、竜は炎のようなたてがみとうろこの白線。'],
   ['2.3.0','2026-12-03','ペットを参考イメージに合わせて描き直し。犬は5犬種（柴犬・ポメラニアン・トイプードル・コーギー・フレンチブルドッグ）、猫は5毛色のゆるかわ、鯉は上から見た錦鯉（紅白・大正三色・黄金・昭和三色・丹頂）、竜は黒いシルエット調の東洋の龍に。'],
   ['2.2.0','2026-12-03','ペットの絵を描き直し。犬・猫はより可愛らしく、鯉・竜はよりかっこよく。卵・成長段階・表情・写真もすべて新しいデザインに。'],
   ['2.1.0','2026-12-03','ペットを犬・猫・鯉・竜から選べるように（各5種類、卵からランダムに誕生）。初日に名前を決める（変更不可）。勉強しない日が続くと悲しい顔→ぐったり→7日で卵にもどる。継続するほど大きく成長。目標達成でペットから写真が届き、アルバムに保存。画面の色を7色から選択。タイトルを「マルチプルパッセージ」に変更し、ペットを画面の一番上に。設定した出題数の目安時間を表示。'],
@@ -743,17 +744,17 @@ const SPECIES = {
     {n:'コーギー', br:'corgi', c:'#e69a4f', l:'#ffffff'},
     {n:'フレンチブルドッグ', br:'frenchie', c:'#4a4547', l:'#f7f2ea'}]},
   cat:    {name:'猫', egg:['#f8f2e6','#b9a48a'], v:[
-    {n:'三毛猫', c:'#fbf3df', patch:['#b39270','#6a5a52']},
-    {n:'黒猫', c:'#6c6970', eye:'#7cc7bf', dark:true},
-    {n:'ハチワレ', c:'#8f8b93', mask:'#fbf6ea'},
-    {n:'茶トラ', c:'#efc98c', stripe:'#d9944a'},
-    {n:'サバトラ', c:'#b9b8bc', stripe:'#86848c'}]},
+    {n:'三毛猫', c:'#f6efd9', patch:['#a4886a','#6e6560']},
+    {n:'黒猫', c:'#7e7d85', eye:'#86c3c0', dark:true},
+    {n:'ハチワレ', c:'#7e7d85', mask:'#f6efd9'},
+    {n:'茶トラ', c:'#ebc98e', stripe:'#d99a4c'},
+    {n:'サバトラ', c:'#b0b1b0', stripe:'#8a8d94'}]},
   koi:    {name:'鯉', egg:['#eef6ff','#d8381f'], v:[
-    {n:'紅白', c:'#fbfaf6', d:'#c9c4ba', fin:'#ffffff', ray:'#a9b2bd', pat:'kohaku'},
-    {n:'大正三色', c:'#fbfaf6', d:'#c9c4ba', fin:'#ffffff', ray:'#7d8590', pat:'sanke'},
-    {n:'黄金', c:'#f2b53a', d:'#c98a12', fin:'#f9d98c', ray:'#d9a03a', pat:'ogon'},
-    {n:'昭和三色', c:'#2a282e', d:'#111114', fin:'#f2f2f5', ray:'#2a282e', pat:'showa'},
-    {n:'丹頂', c:'#fbfaf6', d:'#c9c4ba', fin:'#ffffff', ray:'#a9b2bd', pat:'tancho'}]},
+    {n:'紅白', c:'#f8f6f1', d:'#c7c2b8', fin:'#f4f5f6', ray:'#9ea4ac', pat:'kohaku'},
+    {n:'大正三色', c:'#f8f6f1', d:'#c7c2b8', fin:'#f4f5f6', ray:'#8d939b', pat:'sanke'},
+    {n:'黄金', c:'#f6ad32', d:'#d58715', fin:'#f9c35a', finBase:'#ee9a26', ray:'#d8831c', pat:'ogon'},
+    {n:'昭和三色', c:'#2b2426', d:'#151112', fin:'#f2f2f3', finBase:'#3a3335', ray:'#6a6f77', pat:'showa'},
+    {n:'丹頂', c:'#f8f6f1', d:'#c7c2b8', fin:'#f4f5f6', ray:'#9ea4ac', pat:'tancho'}]},
   dragon: {name:'竜', egg:['#2f4a3c','#7cf0a8'], v:[
     {n:'黒い竜', c:'#1c1b20', l:'#d9d4c8', eye:'#ff4b3a'},
     {n:'青い竜', c:'#16305e', l:'#a9c8ff', eye:'#ffe066'},
@@ -841,10 +842,10 @@ const off = (s, a, b) => [s.x + s.nx * a + s.tx * b, s.y + s.ny * a + s.ty * b];
 const pp = p => f1(p[0]) + ' ' + f1(p[1]);
 
 /* ---- ゆるかわ系（犬・猫）の顔：茶色の線・小さな点の目 ---- */
-const LINE = '#5d4a3f';
+const LINE = '#5a3a28';
 function yuruFace(x1, x2, ey, mx, my, mood, o = {}){
   const ink = o.ink || '#3d2e26', r = o.r || 1;
-  const blush = mood === 'limp' ? '' : `<ellipse cx="${x1-6}" cy="${ey+6}" rx="4.2" ry="2.4" fill="#f4a3a3" opacity=".55"/><ellipse cx="${x2+6}" cy="${ey+6}" rx="4.2" ry="2.4" fill="#f4a3a3" opacity=".55"/>`;
+  const blush = mood === 'limp' ? '' : `<ellipse cx="${x1-6.5}" cy="${ey+5.5}" rx="3.8" ry="3" fill="#f3a29a" opacity=".6"/><ellipse cx="${x2+6.5}" cy="${ey+5.5}" rx="3.8" ry="3" fill="#f3a29a" opacity=".6"/>`;
   const dot = x => (o.eye
       ? `<ellipse cx="${x}" cy="${ey}" rx="${3.1*r}" ry="${3.7*r}" fill="${o.eye}" stroke="${ink}" stroke-width=".8"/><ellipse cx="${x}" cy="${ey+.3}" rx="${1.5*r}" ry="${2.6*r}" fill="${ink}"/>`
       : `<ellipse cx="${x}" cy="${ey}" rx="${2.8*r}" ry="${3.4*r}" fill="${ink}"${o.ring ? ` stroke="${o.ring}" stroke-width=".9"` : ''}/>`)
@@ -864,7 +865,7 @@ function yuruFace(x1, x2, ey, mx, my, mood, o = {}){
     extra = `<path d="M${x1-3} ${ey-12} v5 M${x1+1} ${ey-13} v6 M${x1+5} ${ey-12} v5" stroke="#9ab0d8" stroke-width="1.2" stroke-linecap="round"/>`;
   } else {
     e = dot(x1) + dot(x2);
-    m = `<path d="M${mx-3.6} ${my} q1.8 2.4 3.6 0 q1.8 2.4 3.6 0" ${w} stroke-width="1.3"/>`;
+    m = o.open ? `<path d="M${mx-3.4} ${my-.4} Q${mx} ${my+.6} ${mx+3.4} ${my-.4} Q${mx+3} ${my+5.6} ${mx} ${my+5.8} Q${mx-3} ${my+5.6} ${mx-3.4} ${my-.4} Z" fill="#d9606b" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${mx-2} ${my+3.4} Q${mx} ${my+1.8} ${mx+2} ${my+3.4} Q${mx+1.8} ${my+5.4} ${mx} ${my+5.4} Q${mx-1.8} ${my+5.4} ${mx-2} ${my+3.4} Z" fill="#f59aa5"/>` : `<path d="M${mx-3.6} ${my} q1.8 2.4 3.6 0 q1.8 2.4 3.6 0" ${w} stroke-width="1.3"/>`;
   }
   return blush + e + m + extra;
 }
@@ -875,7 +876,7 @@ function fluff(cx, cy, rx, ry, n, b, rot = 0){
   for (let i = 0; i < n; i++){ const a = rot + (i + .5) * 2 * Math.PI / n; d += ` Q${pp([cx + rx * (1 + b) * Math.cos(a), cy + ry * (1 + b) * Math.sin(a)])} ${pp(P(i + 1))}`; }
   return d + ' Z';
 }
-const ST = `stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
+const ST = `stroke="${LINE}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"`;
 function paws(c, y = 111, gap = 9){
   return `<ellipse cx="${60-gap}" cy="${y}" rx="5.6" ry="4.2" fill="${c}" ${ST}/><ellipse cx="${60+gap}" cy="${y}" rx="5.6" ry="4.2" fill="${c}" ${ST}/><path d="M${60-gap-1.4} ${y+2.6} v-2.2 M${60-gap+1.4} ${y+2.6} v-2.2 M${60+gap-1.4} ${y+2.6} v-2.2 M${60+gap+1.4} ${y+2.6} v-2.2" stroke="${LINE}" stroke-width="1" stroke-linecap="round"/>`;
 }
@@ -924,102 +925,153 @@ function petDog(v, mood){
   const headOutline = v.br === 'pom' ? fluff(60, 62, 29, 26, 18, .14, .1) : v.br === 'poodle' ? fluff(60, 62, 27, 25, 15, .16) : v.br === 'frenchie' ? 'M32 60 C32 44 44 38 60 38 C76 38 88 44 88 60 C88 78 78 88 60 88 C42 88 32 78 32 60 Z' : headRound;
   const ey = v.br === 'pom' ? 62 : 61, my = v.br === 'pom' ? 74 : 73;
   const nose = `<path d="M56.6 ${my-5} Q60 ${my-6.6} 63.4 ${my-5} Q63 ${my-2} 60 ${my-1.4} Q57 ${my-2} 56.6 ${my-5} Z" fill="#3d2e26"/><path d="M60 ${my-1.4} v1.4" stroke="#3d2e26" stroke-width="1.2"/>`;
-  return `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${tail}${body}${paws(c)}${v.br === 'poodle' ? '' : ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, o)}`;
+  const legC = v.br === 'corgi' || v.br === 'frenchie' ? l : c;
+  const haunch = v.br === 'pom' || v.br === 'poodle' ? '' : `<ellipse cx="43" cy="105" rx="9" ry="8.4" fill="${c}" ${ST}/><ellipse cx="77" cy="105" rx="9" ry="8.4" fill="${c}" ${ST}/>`;
+  const legs = v.br === 'pom' || v.br === 'poodle' ? '' : `<path d="M46 96 L46.6 110 L56 110 L55.4 94 M74 96 L73.4 110 L64 110 L64.6 94" fill="${legC}" ${ST}/>`;
+  return `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${tail}${haunch}${body}${legs}${paws(legC)}${v.br === 'poodle' ? '' : ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, Object.assign({open: v.br !== 'poodle'}, o))}`;
 }
 
 /* ---- 猫（ゆるかわ） ---- */
+
+/* ---- 猫（ゆるかわ：線は途切れた手描き風、目は小さな楕円） ---- */
+const CLINE = '#6b5a52';
+/* 塗り＋少しずらした途切れ線 */
+function sk(d, fill, dash = '34 5 20 8 46 6'){
+  return `<path d="${d}" fill="${fill}"/><path d="${d}" fill="none" stroke="${CLINE}" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="${dash}" transform="translate(.7 .9)"/>`;
+}
+function catFace(mood, v){
+  const ey = 64, x1 = 50, x2 = 70, mx = 60, my = 71;
+  const eyeC = v.eye || CLINE;
+  const nose = `<path d="M58.6 ${my-3.2} h2.8 l-1.4 1.8 z" fill="${CLINE}"/>`;
+  const mouthN = `<path d="M${mx} ${my-1.4} v1.2 M${mx-5.4} ${my+2.2} Q${mx-2.4} ${my+1.6} ${mx} ${my-.2} Q${mx+2.4} ${my+1.6} ${mx+5.4} ${my+2.2}" fill="none" stroke="${CLINE}" stroke-width="1.1" stroke-linecap="round"/>`;
+  const w = `fill="none" stroke="${CLINE}" stroke-linecap="round"`;
+  let e, m = mouthN, extra = '';
+  if (mood === 'happy'){
+    e = [x1, x2].map(x => `<path d="M${x-3.4} ${ey+1} Q${x} ${ey-3.4} ${x+3.4} ${ey+1}" ${w} stroke-width="1.6"/>`).join('');
+    m = `<path d="M${mx} ${my-1.4} v1.2" ${w} stroke-width="1.1"/><path d="M${mx-4.6} ${my} Q${mx} ${my+.8} ${mx+4.6} ${my} Q${mx+3} ${my+6} ${mx} ${my+6} Q${mx-3} ${my+6} ${mx-4.6} ${my} Z" fill="#e88c95" stroke="${CLINE}" stroke-width="1"/><path d="M${mx-2} ${my+4} Q${mx} ${my+2.6} ${mx+2} ${my+4} Q${mx} ${my+5.6} ${mx-2} ${my+4} Z" fill="#f6b3bb"/>`;
+    extra = `<path d="M86 40 c-1.6 -2.4 -5 -.8 -2.6 2.4 l2.6 2.6 l2.6 -2.6 c2.4 -3.2 -1 -4.8 -2.6 -2.4 z" fill="#e8706a"/>`;
+  } else if (mood === 'sad'){
+    e = [x1, x2].map(x => `<ellipse cx="${x}" cy="${ey+1}" rx="2.4" ry="3" fill="${eyeC}"/>`).join('') + `<path d="M${x1-4} ${ey-4} L${x1+2.6} ${ey-6.4} M${x2+4} ${ey-4} L${x2-2.6} ${ey-6.4}" ${w} stroke-width="1.2"/><path d="M${x2+1} ${ey+4.6} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`;
+    m = `<path d="M${mx} ${my-1.4} v1.2" ${w} stroke-width="1.1"/><path d="M${mx-3.6} ${my+3} Q${mx} ${my} ${mx+3.6} ${my+3}" ${w} stroke-width="1.1"/>`;
+  } else if (mood === 'limp'){
+    e = [x1, x2].map(x => `<path d="M${x-3.4} ${ey} L${x+3.4} ${ey+.6}" ${w} stroke-width="1.5"/>`).join('');
+    extra = `<path d="M${x1-3} ${ey-12} v5 M${x1+1} ${ey-13} v6 M${x1+5} ${ey-12} v5" stroke="#9ab0d8" stroke-width="1.1" stroke-linecap="round"/>`;
+  } else {
+    e = [x1, x2].map(x => `<ellipse cx="${x}" cy="${ey}" rx="2.6" ry="3.4" fill="${eyeC}"/>`).join('');
+  }
+  const wh = `<path d="M44 69 Q34 67 22 69 M45 72 Q34 73 24 77 M76 69 Q86 67 98 69 M75 72 Q86 73 96 77" fill="none" stroke="${CLINE}" stroke-width=".8" stroke-linecap="round"/>`;
+  return wh + e + nose + m + extra;
+}
 function petCat(v, mood){
   const c = v.c, cid = puid(), bid = puid();
-  const head = 'M29 64 C29 47 43 39 60 39 C77 39 91 47 91 64 C91 79 77 87 60 87 C43 87 29 79 29 64 Z';
-  const body = 'M40 112 C36 97 43 82 60 82 C77 82 84 97 80 112 Z';
-  const sway = mood === 'happy' ? '' : mood === 'normal' ? 'rotate(8 74 108)' : 'rotate(50 74 108)';
-  const tailP = 'M74 109 C90 111 98 98 93 86 C91 82 87 83 88 87';
-  let hm = '', bm = '';
-  if (v.patch){ hm = `<path d="M62 36 C74 34 92 44 92 62 C82 60 72 52 66 46 Z" fill="${v.patch[0]}"/><path d="M28 56 C30 46 38 40 46 40 C46 48 40 54 30 60 Z" fill="${v.patch[1]}"/>`; bm = `<ellipse cx="72" cy="100" rx="8" ry="7" fill="${v.patch[0]}"/><ellipse cx="46" cy="105" rx="5" ry="4" fill="${v.patch[1]}"/>`; }
-  if (v.mask){ hm = `<path d="M60 52 C54 62 44 70 26 74 L26 92 L94 92 L94 74 C76 70 66 62 60 52 Z" fill="${v.mask}"/>`; bm = `<path d="M48 84 C46 96 48 106 52 114 L68 114 C72 106 74 96 72 84 Z" fill="${v.mask}"/>`; }
-  if (v.stripe){ hm = `<path d="M52 41 L55 49 L58 43 L60 50 L62 43 L65 49 L68 41" fill="none" stroke="${v.stripe}" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 62 h8 M30 68 h7 M91 62 h-8 M90 68 h-7" stroke="${v.stripe}" stroke-width="2.2" stroke-linecap="round"/>`; bm = `<path d="M40 96 h9 M38 103 h9 M80 96 h-9 M82 103 h-9" stroke="${v.stripe}" stroke-width="2.4" stroke-linecap="round"/>`; }
+  const head = 'M27 66 C26 54 33 44 40 42 C46 41 52 40.5 60 40.5 C68 40.5 74 41 80 42 C87 44 94 54 93 66 C92 79 78 86 60 86 C42 86 28 79 27 66 Z';
+  const earL = 'M30 55 C30 45 33 35 36 29 C37.5 27 39.5 27 41 28.5 C45 32 50 37 53 41.5 Z';
+  const earR = 'M90 55 C90 45 87 35 84 29 C82.5 27 80.5 27 79 28.5 C75 32 70 37 67 41.5 Z';
+  const body = 'M35 112 C31 96 41 81 60 81 C79 81 89 96 85 112 Z';
+  const sway = mood === 'happy' ? '' : mood === 'normal' ? 'rotate(8 76 108)' : 'rotate(50 76 108)';
+  const tailP = 'M76 109 C92 111 99 99 95 88 C93.5 84.5 90.5 85 90.5 88';
   const tailC = v.patch ? v.patch[0] : c;
-  const tailStripe = v.stripe ? `<path d="${tailP}" fill="none" stroke="${v.stripe}" stroke-width="5.6" stroke-dasharray="2.4 3.6"/>` : '';
-  const wh = v.dark ? '#d9d6dc' : LINE;
+  let hm = '', bm = '';
+  if (v.patch){ hm = `<path d="M64 38 C76 37 92 44 94 62 C84 58 74 51 68 45 Z" fill="${v.patch[0]}"/><path d="M26 58 C28 47 35 41 44 41 C44 48 38 54 28 61 Z" fill="${v.patch[1]}"/>`; bm = `<path d="M70 92 C80 90 86 98 84 108 C76 110 68 104 70 92 Z" fill="${v.patch[0]}"/><ellipse cx="44" cy="106" rx="5.5" ry="4.5" fill="${v.patch[1]}"/>`; }
+  if (v.mask){ hm = `<path d="M60 55 C55 64 46 70 24 73 L24 92 L96 92 L96 73 C74 70 65 64 60 55 Z" fill="${v.mask}"/>`; bm = `<path d="M48 84 C45 96 47 106 50 114 L70 114 C73 106 75 96 72 84 Z" fill="${v.mask}"/>`; }
+  if (v.stripe){
+    const s = `fill="none" stroke="${v.stripe}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`;
+    hm = `<path d="M54.5 51 L56.5 45 L59 50 L60 44.5 L61 50 L63.5 45 L65.5 51" ${s}/><path d="M51 43 q-1 4 0 7 M69 43 q1 4 0 7" ${s}/>`
+       + `<path d="M28 60 Q34 61 40 64 M29 65 Q34 65.5 40 67 M92 60 Q86 61 80 64 M91 65 Q86 65.5 80 67" ${s}/><path d="M32 74 Q36 75 39 78 M88 74 Q84 75 81 78" ${s}/>`;
+    bm = `<path d="M38 96 q5 1 9 4 M36 103 q5 1 9 4 M82 96 q-5 1 -9 4 M84 103 q-5 1 -9 4" fill="none" stroke="${v.stripe}" stroke-width="1.8" stroke-linecap="round"/>`;
+  }
+  const tailStripe = v.stripe ? `<path d="${tailP}" fill="none" stroke="${v.stripe}" stroke-width="5" stroke-dasharray="1.6 3.4"/>` : '';
+  const pawC = v.mask || c;
+  const pawsC = `<ellipse cx="51.5" cy="111" rx="5" ry="3.6" fill="${pawC}"/><ellipse cx="68.5" cy="111" rx="5" ry="3.6" fill="${pawC}"/><path d="M46.6 111.6 Q47 114.6 51.5 114.6 Q56 114.6 56.4 111.6 M63.6 111.6 Q64 114.6 68.5 114.6 Q73 114.6 73.4 111.6" fill="none" stroke="${CLINE}" stroke-width="1.3" stroke-linecap="round"/>`;
+  const earHi = v.c === '#f6efd9' || v.mask ? '#b9b6b0' : '#ffffff';
   return `<defs><clipPath id="${cid}"><path d="${head}"/></clipPath><clipPath id="${bid}"><path d="${body}"/></clipPath></defs>
-    <g transform="${sway}"><path d="${tailP}" fill="none" stroke="${LINE}" stroke-width="8.8" stroke-linecap="round"/><path d="${tailP}" fill="none" stroke="${tailC}" stroke-width="5.6" stroke-linecap="round"/>${tailStripe}</g>
-    <path d="${body}" fill="${c}"/><g clip-path="url(#${bid})">${bm}</g><path d="${body}" fill="none" ${ST}/>
-    ${paws(v.mask || c, 111, 8)}
-    <path d="M33 56 C32 44 34 33 37 28 C43 29 50 35 55 42 Z" fill="${v.patch ? v.patch[1] : c}" ${ST}/><path d="M87 56 C88 44 86 33 83 28 C77 29 70 35 65 42 Z" fill="${v.patch ? v.patch[0] : c}" ${ST}/>
-    <path d="M37 48 C37 41 38 36 39.5 33 C43 35 46 38 49 42 Z M83 48 C83 41 82 36 80.5 33 C77 35 74 38 71 42 Z" fill="${v.dark ? '#b48f98' : '#f0c4bd'}"/>
-    <path d="${head}" fill="${c}"/><g clip-path="url(#${cid})">${hm}</g><path d="${head}" fill="none" ${ST}/>
-    <path d="M58.2 69.6 h3.6 l-1.8 2.2 z" fill="#e79a9a" stroke="${LINE}" stroke-width=".6" stroke-linejoin="round"/>
-    <path d="M24 66 L40 68 M24 72 L40 71 M96 66 L80 68 M96 72 L80 71" stroke="${wh}" stroke-width=".9" stroke-linecap="round"/>
-    ${yuruFace(49, 71, 64, 60, 73, mood, {eye: v.eye})}`;
+    <g transform="${sway}"><path d="${tailP}" fill="none" stroke="${tailC}" stroke-width="6" stroke-linecap="round"/>${tailStripe}<path d="${tailP}" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(2.6 1.6)" stroke-dasharray="20 6 40"/></g>
+    ${sk(body, c, '60 8 40 6 80')}<g clip-path="url(#${bid})">${bm}</g>
+    ${pawsC}
+    <path d="${earL}" fill="${v.patch ? v.patch[1] : c}"/><path d="${earR}" fill="${v.patch ? v.patch[0] : c}"/>
+    <path d="${head}" fill="${c}"/><g clip-path="url(#${cid})">${hm}</g>
+    <path d="M36.5 44 Q35.5 37 38 31.5 M83.5 44 Q84.5 37 82 31.5" fill="none" stroke="${earHi}" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M42 41.5 Q60 39.5 78 41.5" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(0 .6)"/>
+    <path d="M90.6 54 C90.4 45 88 36 84.6 29.6" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(1 .4)"/>
+    <path d="M94 64 C93.6 76 82 86 62 86.6 M40 85 Q50 87.6 58 87.2" fill="none" stroke="${CLINE}" stroke-width="1.5" stroke-linecap="round" transform="translate(.6 1)"/>
+    <path d="M27 72 Q29 78 34 81" fill="none" stroke="${CLINE}" stroke-width="1.3" stroke-linecap="round"/>
+    ${catFace(mood, v)}`;
 }
 
-/* ---- 鯉（上から見た錦鯉） ---- */
+/* ---- 鯉（上から見た錦鯉：大きくしなる体、筋の入った透けるひれ） ---- */
+const rnd = (seed, i) => { const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
 function petKoi(v, mood, stage = 5, photo = false){
   const C = {
-    happy:  [[72, 10], [38, 30], [92, 58], [50, 84]],
-    normal: [[64, 10], [48, 34], [78, 58], [56, 84]],
-    sad:    [[60, 12], [56, 38], [66, 62], [58, 86]],
-    limp:   [[58, 14], [62, 40], [58, 64], [64, 86]]
-  }[mood] || [[64, 10], [48, 34], [78, 58], [56, 84]];
-  const S = spineOf([C], 30);
-  const wf = t => t < .24 ? 31 * Math.pow(Math.max(0, 1 - Math.pow((.24 - t) / .24, 2)), .5) : 31 - Math.pow((t - .24) / .76, .75) * 26;
+    happy:  [[82, 16], [18, 12], [16, 96], [84, 94]],
+    normal: [[76, 12], [26, 20], [22, 92], [80, 100]],
+    sad:    [[66, 12], [36, 34], [40, 84], [70, 104]],
+    limp:   [[60, 14], [52, 42], [56, 78], [66, 104]]
+  }[mood] || [[76, 12], [26, 20], [22, 92], [80, 100]];
+  const S = spineOf([C], 36);
+  const wf = t => t < .2 ? 30 * Math.pow(Math.max(0, 1 - Math.pow((.2 - t) / .2, 2)), .5) : 30 - Math.pow((t - .2) / .8, .8) * 25;
   const body = ribbon(S, wf);
   const clip = puid(), sc = puid(), fg = puid();
-  const fs = mood === 'sad' ? .82 : mood === 'limp' ? .7 : 1;
-  const finOp = mood === 'limp' ? .6 : .85;
-  const finSt = `stroke="${v.ray}" stroke-width=".7" stroke-opacity=".7"`;
+  const fs = mood === 'sad' ? .85 : mood === 'limp' ? .72 : 1;
+  const finOp = mood === 'limp' ? .65 : .95;
+  const fin = v.fin, ray = v.ray, edge = v.pat === 'ogon' ? '#e0951f' : '#aeb3ba';
+  const finSt = `stroke="${edge}" stroke-width=".7" stroke-linejoin="round"`;
   /* 胸びれ・腹びれ（左右） */
   const sideFin = (t, k) => [1, -1].map(g => {
     const s = at(S, t), w = wf(t) / 2, K = k * fs;
-    const B1 = off(s, g * w * .8, -2 * K), B2 = off(s, g * w * .75, 6 * K);
-    const T1 = off(s, g * (w + 15 * K), 5 * K), T2 = off(s, g * (w + 11 * K), 17 * K);
-    let rays = ''; for (let i = 1; i < 5; i++){ const u = i / 5; const e = [T1[0] + (T2[0] - T1[0]) * u, T1[1] + (T2[1] - T1[1]) * u]; rays += `M${pp(off(s, g * w * .8, 2 * K))} L${pp(e)} `; }
-    return `<path d="M${pp(B1)} Q${pp(off(s, g * (w + 12 * K), -4 * K))} ${pp(T1)} Q${pp(off(s, g * (w + 16 * K), 13 * K))} ${pp(T2)} Q${pp(off(s, g * (w + 2 * K), 13 * K))} ${pp(B2)} Z" fill="url(#${fg})" ${finSt} opacity="${finOp}"/><path d="${rays}" stroke="${v.ray}" stroke-width=".5" opacity=".55"/>`;
+    const base = off(s, g * w * .7, 1 * K);
+    const P = [off(s, g * w * .8, -2 * K), off(s, g * (w + 9 * K), -3 * K), off(s, g * (w + 17 * K), 4 * K), off(s, g * (w + 16 * K), 11 * K), off(s, g * (w + 12 * K), 17 * K), off(s, g * (w + 5 * K), 15 * K), off(s, g * w * .75, 8 * K)];
+    let rays = ''; for (let i = 1; i < 9; i++){ const u = i / 9, a = P[2], b = P[4]; const e = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; const mid = [(base[0] + e[0]) / 2 + (P[1][0] - base[0]) * .12, (base[1] + e[1]) / 2 + (P[1][1] - base[1]) * .12]; rays += `M${pp(base)} Q${pp(mid)} ${pp(e)} `; }
+    return `<path d="${smoothPath(P, true)}" fill="url(#${fg})" ${finSt} opacity="${finOp}"/><path d="${rays}" fill="none" stroke="${ray}" stroke-width=".6" opacity=".75"/>`;
   }).join('');
-  /* 尾びれ（左右に大きく広がる） */
+  /* 尾びれ */
   const E = S[S.length - 1], d = [E.tx, E.ty], n = [E.nx, E.ny];
-  const sway = mood === 'happy' ? 6 : mood === 'limp' ? -2 : 3;
+  const sway = mood === 'happy' ? 7 : mood === 'limp' ? -2 : 4;
   const q = (a, b) => [E.x + d[0] * a + n[0] * (b + sway * a / 30), E.y + d[1] * a + n[1] * (b + sway * a / 30)];
-  const tail = `M${pp(q(-3, 2.5))} C${pp(q(6, 10))} ${pp(q(16, 20))} ${pp(q(28, 18))} Q${pp(q(21, 8))} ${pp(q(18, 0))} Q${pp(q(21, -8))} ${pp(q(28, -18))} C${pp(q(16, -20))} ${pp(q(6, -10))} ${pp(q(-3, -2.5))} Z`;
-  let trays = ''; [-15, -9, -4, 4, 9, 15].forEach(b => { trays += `M${pp(q(0, b / 8))} Q${pp(q(13, b * .75))} ${pp(q(25, b * 1.1))} `; });
-  /* 背びれ（上から見ると細い帯） */
-  const dorsal = ribbon(S, t => 3.4 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .3) / .34))), 0, 1, .3, .64);
-  /* 模様 */
-  const blob = (t, a, rx, ry, col) => { const s = at(S, t), p = off(s, a * wf(t) / 2, 0), ang = Math.atan2(s.ty, s.tx) * 180 / Math.PI; return `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${rx}" ry="${ry}" fill="${col}" transform="rotate(${f1(ang)} ${f1(p[0])} ${f1(p[1])})"/>`; };
-  const R = '#d8321f', K = '#1e1d22', W = '#fbfaf6';
+  const TP = [q(-3, 3), q(6, 11), q(17, 20), q(28, 22), q(25, 15), q(21, 8), q(17, 1), q(21, -7), q(25, -14), q(28, -21), q(17, -19), q(6, -10), q(-3, -3)];
+  const tail = smoothPath(TP, true);
+  let trays = ''; [-18, -14, -10, -6, -2, 2, 6, 10, 14, 18].forEach(b => { trays += `M${pp(q(0, b / 9))} Q${pp(q(12, b * .7))} ${pp(q(24, b * 1.1))} `; });
+  /* 背びれ */
+  const dorsal = ribbon(S, t => 4 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - .3) / .34))), .15, 1, .3, .64);
+  /* 模様：ふちが不規則なまだら */
+  const blob = (t, a, rx, ry, col, seed) => {
+    const s = at(S, t), p = off(s, a * wf(t) / 2, 0), ang = Math.atan2(s.ty, s.tx);
+    const P = []; for (let i = 0; i < 11; i++){ const th = i / 11 * 2 * Math.PI, r = .72 + .42 * rnd(seed, i); const x = Math.cos(th) * rx * r, y = Math.sin(th) * ry * r; P.push([p[0] + x * Math.cos(ang) - y * Math.sin(ang), p[1] + x * Math.sin(ang) + y * Math.cos(ang)]); }
+    P.push(P[0]);
+    return `<path d="${smoothPath(P, true)}" fill="${col}"/>`;
+  };
+  const R = '#e0331d', K = '#33201f', W = '#f8f6f1';
   let pat = '';
-  if (v.pat === 'kohaku' || v.pat === 'sanke') pat = blob(.14, 0, 7, 9, R) + blob(.31, .25, 9, 12, R) + blob(.47, -.3, 8, 10, R) + blob(.63, .2, 6, 7, R) + blob(.39, -.6, 4, 6, R);
-  if (v.pat === 'sanke') pat += blob(.27, -.55, 2.8, 2.4, K) + blob(.42, .6, 3.4, 2.6, K) + blob(.56, -.5, 2.6, 2.2, K) + blob(.7, .3, 2, 1.6, K) + blob(.5, .1, 1.8, 1.6, K);
-  if (v.pat === 'showa') pat = blob(.12, 0, 6, 7, R) + blob(.36, -.25, 9, 8, R) + blob(.58, .3, 6, 6, R) + blob(.24, .6, 4, 4.5, W) + blob(.48, -.65, 5, 4, W) + blob(.7, -.2, 4, 3, W) + blob(.06, 0, 3, 3, W);
-  if (v.pat === 'tancho') pat = blob(.13, 0, 5.6, 5.6, R);
-  if (v.pat === 'ogon') pat = `<path d="${ribbon(S, wf, 0, .45, .02, .85)}" fill="#fff2b0" opacity=".55"/>`;
-  const scaleCol = v.pat === 'showa' ? '#55535c' : v.pat === 'ogon' ? '#d9971c' : '#cfc9bd';
-  /* 目 */
-  const hs = at(S, .1), hw = wf(.1) / 2;
-  const eyes = [1, -1].map(g => { const p = off(hs, g * hw * .62, 0), x = f1(p[0]), y = f1(p[1]);
-    if (mood === 'limp') return `<path d="M${f1(p[0]-1.8)} ${f1(p[1]-1.8)} l3.6 3.6 M${f1(p[0]+1.8)} ${f1(p[1]-1.8)} l-3.6 3.6" stroke="${K}" stroke-width="1.1" stroke-linecap="round"/>`;
-    return `<circle cx="${x}" cy="${y}" r="2" fill="${v.pat === 'showa' ? '#e9d27a' : '#f2c54a'}" stroke="${K}" stroke-width=".5"/><circle cx="${x}" cy="${y}" r="1.2" fill="${K}"/><circle cx="${f1(p[0]+.5)}" cy="${f1(p[1]-.6)}" r=".45" fill="#fff"/>`; }).join('');
+  if (v.pat === 'kohaku' || v.pat === 'sanke') pat = blob(.12, .1, 9, 11, R, 1) + blob(.3, .3, 12, 13, R, 2) + blob(.46, -.3, 10, 11, R, 3) + blob(.6, .25, 8, 8, R, 4) + blob(.38, -.7, 5, 6, R, 5);
+  if (v.pat === 'sanke') pat += blob(.24, -.55, 4, 3.4, K, 6) + blob(.4, .65, 4.6, 3.6, K, 7) + blob(.53, -.55, 3.6, 3, K, 8) + blob(.68, .35, 3, 2.4, K, 9) + blob(.33, 0, 2.6, 2.4, K, 10);
+  if (v.pat === 'showa') pat = blob(.1, .1, 8, 9, R, 11) + blob(.33, -.25, 11, 10, R, 12) + blob(.55, .35, 8, 8, R, 13) + blob(.22, .65, 6, 6, W, 14) + blob(.44, -.7, 7, 6, W, 15) + blob(.66, -.25, 5, 4, W, 16) + blob(.04, 0, 4, 4, W, 17);
+  if (v.pat === 'tancho') pat = blob(.12, 0, 6.5, 6.5, R, 18);
+  if (v.pat === 'ogon') pat = Array.from({length: 26}, (_, i) => { const t = .08 + .7 * rnd(30, i), a = (rnd(31, i) - .5) * 1.4, s = at(S, t), p = off(s, a * wf(t) / 2, 0); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(.7 + rnd(32, i) * .8)}" fill="#ffe08a" opacity=".8"/>`; }).join('');
+  const scaleCol = v.pat === 'showa' ? '#5a4a4c' : v.pat === 'ogon' ? '#e08f1a' : '#d6d0c6';
+  /* 目・ひげ */
+  const hs = at(S, .08), hw = wf(.08) / 2;
+  const eyes = [1, -1].map(g => { const p = off(hs, g * hw * .74, 0), x = f1(p[0]), y = f1(p[1]);
+    if (mood === 'limp') return `<path d="M${f1(p[0]-1.6)} ${f1(p[1]-1.6)} l3.2 3.2 M${f1(p[0]+1.6)} ${f1(p[1]-1.6)} l-3.2 3.2" stroke="#2a2020" stroke-width="1" stroke-linecap="round"/>`;
+    return `<circle cx="${x}" cy="${y}" r="1.7" fill="#c9922a"/><circle cx="${x}" cy="${y}" r="1" fill="#2a2020"/><circle cx="${f1(p[0]+.4)}" cy="${f1(p[1]-.5)}" r=".4" fill="#fff"/>`; }).join('');
   const m0 = S[0];
-  const barb = [1, -1].map(g => `M${pp(off(m0, g * 2.2, 2))} Q${pp(off(m0, g * 6, -1))} ${pp(off(m0, g * 7, 3))}`).join(' ');
+  const barb = [1, -1].map(g => `M${pp(off(m0, g * 2.6, 2.4))} Q${pp(off(m0, g * 7, -1))} ${pp(off(m0, g * 8.5, 4))}`).join(' ');
   let fx = '';
-  if (mood === 'happy') fx = twinkle(96, 24, 4.5, '#f6c453') + twinkle(24, 30, 3, '#f6c453') + `<g fill="none" stroke="#8ccbf0" stroke-width="1"><circle cx="${f1(m0.x+8)}" cy="${f1(m0.y-6)}" r="2"/><circle cx="${f1(m0.x+13)}" cy="${f1(m0.y-11)}" r="1.4"/></g>`;
-  else if (mood === 'sad' || mood === 'limp') fx = `<g fill="none" stroke="#8ccbf0" stroke-width="1.1"><circle cx="${f1(m0.x+7)}" cy="${f1(m0.y-4)}" r="2.2"/><circle cx="${f1(m0.x+11)}" cy="${f1(m0.y-10)}" r="1.5"/><circle cx="${f1(m0.x+8)}" cy="${f1(m0.y-15)}" r="1"/></g>`;
-  const pond = photo ? '' : `<circle cx="60" cy="62" r="55" fill="#dff1fa" opacity=".75"/><ellipse cx="60" cy="62" rx="47" ry="45" fill="none" stroke="#bfe2f3" stroke-width="1.2"/>`;
-  const glow = stage >= 6 ? `<ellipse cx="60" cy="62" rx="38" ry="44" fill="none" stroke="#f6d36b" stroke-width="1.4" opacity=".55" stroke-dasharray="3 5"/>` : '';
+  if (mood === 'happy') fx = twinkle(100, 26, 4.5, '#f6c453') + twinkle(104, 60, 3, '#f6c453') + `<g fill="none" stroke="#8ccbf0" stroke-width="1"><circle cx="${f1(m0.x+7)}" cy="${f1(m0.y-4)}" r="2"/><circle cx="${f1(m0.x+12)}" cy="${f1(m0.y-8)}" r="1.4"/></g>`;
+  else if (mood === 'sad' || mood === 'limp') fx = `<g fill="none" stroke="#8ccbf0" stroke-width="1.1"><circle cx="${f1(m0.x+7)}" cy="${f1(m0.y+2)}" r="2.2"/><circle cx="${f1(m0.x+12)}" cy="${f1(m0.y-3)}" r="1.5"/><circle cx="${f1(m0.x+15)}" cy="${f1(m0.y-8)}" r="1"/></g>`;
+  const glow = stage >= 7 ? `<circle cx="58" cy="60" r="50" fill="none" stroke="#9fd6f0" stroke-width="1.2" opacity=".5"/><circle cx="58" cy="60" r="44" fill="none" stroke="#9fd6f0" stroke-width=".9" opacity=".35"/>` : '';
   const crown = stage >= 7 ? (() => { const p = off(at(S, .13), 0, 0); return twinkle(p[0], p[1], 4.5, '#ffe680') + `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="1.2" fill="#fff"/>`; })() : '';
   return `<defs>
-      <linearGradient id="${fg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${v.fin}" stop-opacity=".95"/><stop offset="1" stop-color="${v.fin}" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="${fg}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${v.finBase || '#c3c7cd'}"/><stop offset=".45" stop-color="${fin}"/><stop offset="1" stop-color="${fin}" stop-opacity=".85"/></linearGradient>
       <clipPath id="${clip}"><path d="${body}"/></clipPath>
-      <pattern id="${sc}" width="4.4" height="3.8" patternUnits="userSpaceOnUse"><path d="M0 3.8 A2.2 2.2 0 0 1 4.4 3.8" fill="none" stroke="${scaleCol}" stroke-width=".55"/></pattern>
-    </defs>${pond}${glow}
-    <path d="${tail}" fill="url(#${fg})" ${finSt} opacity="${finOp}"/><path d="${trays}" fill="none" stroke="${v.ray}" stroke-width=".55" opacity=".6"/>
-    ${sideFin(.5, .6)}${sideFin(.19, 1)}
+      <pattern id="${sc}" width="4.6" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 A2.3 2.3 0 0 1 4.6 4" fill="none" stroke="${scaleCol}" stroke-width=".55"/></pattern>
+    </defs>${photo ? '' : glow}<g transform="translate(60 61) scale(.82) translate(-58 -58)">
+    <path d="${tail}" fill="url(#${fg})" ${finSt} opacity="${finOp}"/><path d="${trays}" fill="none" stroke="${ray}" stroke-width=".6" opacity=".75"/>
+    ${sideFin(.5, .62)}${sideFin(.2, 1.15)}
     <path d="${body}" fill="${v.c}"/>
-    <g clip-path="url(#${clip})">${pat}<rect x="0" y="0" width="120" height="120" fill="url(#${sc})" opacity=".22"/><path d="${ribbon(S, wf, .12, .2, .03, .7)}" fill="#fff" opacity="${v.pat === 'showa' ? .08 : .14}"/><path d="${ribbon(S, wf, .42, .16)}" fill="#000" opacity=".07"/><path d="${ribbon(S, wf, -.42, .16)}" fill="#000" opacity=".07"/></g>
-    <path d="${dorsal}" fill="${v.ray}" opacity=".2"/>
-    <path d="${body}" fill="none" stroke="${v.d}" stroke-width=".9"/>
-    <path d="${barb}" fill="none" stroke="${v.pat === 'showa' ? '#55535c' : v.d}" stroke-width=".9" stroke-linecap="round"/>
-    ${eyes}${crown}${fx}`;
+    <g clip-path="url(#${clip})">${pat}<rect x="0" y="0" width="120" height="120" fill="url(#${sc})" opacity=".3"/><path d="${ribbon(S, wf, .1, .22, .03, .75)}" fill="#fff" opacity="${v.pat === 'showa' ? .1 : .22}"/><path d="${ribbon(S, wf, .4, .2)}" fill="#000" opacity=".09"/><path d="${ribbon(S, wf, -.4, .2)}" fill="#000" opacity=".09"/></g>
+    <path d="${dorsal}" fill="${v.finBase || '#c3c7cd'}" opacity=".55"/>
+    <path d="${body}" fill="none" stroke="${v.d}" stroke-width=".8"/>
+    <path d="${barb}" fill="none" stroke="${v.pat === 'showa' ? '#6a5a5c' : '#b9a89a'}" stroke-width="1" stroke-linecap="round"/>
+    ${eyes}${crown}</g>${fx}`;
 }
 
 /* ---- 竜（東洋の龍・シルエット調） ---- */
@@ -1031,28 +1083,34 @@ function petDragon(v, mood, stage = 5){
     [[32, 58], [32, 80], [64, 88], [76, 72]],
     [[76, 72], [86, 58], [104, 68], [104, 88]]
   ], 14);
-  const wf = t => t < .14 ? 11 + t / .14 * 4 : 1.8 + 13.2 * Math.pow(1 - (t - .14) / .86, .8);
+  const wf = t => t < .14 ? 12 + t / .14 * 4 : 1.8 + 14.2 * Math.pow(1 - (t - .14) / .86, .8);
   const body = ribbon(S, wf);
   const C = v.c, L = v.l, gold = stage >= 7 ? '#f3c74a' : C;
   /* 背中の炎のようなとげ */
   let spikes = '';
   S.forEach((s, i) => {
-    if (i % 2 || s.t < .06 || s.t > .9) return;
-    const W = wf(s.t) / 2, k = .8 - s.t * .45;
-    spikes += `M${pp(off(s, W - 1, -3 * k))} Q${pp(off(s, W + 5 * k, -1 * k))} ${pp(off(s, W + 8 * k, 5 * k))} Q${pp(off(s, W + 3 * k, 2 * k))} ${pp(off(s, W - 1, 3 * k))} Z `;
+    if (s.t < .05 || s.t > .9) return;
+    const W = wf(s.t) / 2, k = (i % 2 ? .75 : 1.05) * (1 - s.t * .55);
+    spikes += `M${pp(off(s, W - 1, -2.6 * k))} C${pp(off(s, W + 4 * k, -3 * k))} ${pp(off(s, W + 8 * k, 0))} ${pp(off(s, W + 9.5 * k, 6 * k))} C${pp(off(s, W + 6 * k, 3 * k))} ${pp(off(s, W + 3 * k, 2.6 * k))} ${pp(off(s, W - 1, 2.6 * k))} Z `;
+    if (i % 4 === 2 && s.t < .8) spikes += `M${pp(off(s, -W + 1, -2 * k))} Q${pp(off(s, -W - 4 * k, 0))} ${pp(off(s, -W - 5 * k, 4 * k))} Q${pp(off(s, -W - 2 * k, 2 * k))} ${pp(off(s, -W + 1, 2 * k))} Z `;
   });
   /* うろこ・腹の線（明るい細線） */
   let inner = '';
-  S.forEach((s, i) => { if (s.t > .9 || s.t < .03) return; const W = wf(s.t) / 2; inner += `M${pp(off(s, W * .55, 0))} Q${pp(off(s, 0, 2.6))} ${pp(off(s, -W * .55, 0))} `; });
-  const belly = smoothPath(S.filter(s => s.t < .92).map(s => off(s, -wf(s.t) / 2 * .62, 0)));
+  S.forEach((s, i) => {
+    if (s.t > .9 || s.t < .03) return;
+    const W = wf(s.t) / 2;
+    if (i % 2 === 0) [0, .5].forEach(a => { const o = a + (i % 4 ? .25 : 0); const h = W * .24; inner += `M${pp(off(s, W * o - h, -1))} Q${pp(off(s, W * o, 3.2))} ${pp(off(s, W * o + h, -1))} `; });
+    inner += `M${pp(off(s, -W * .3, 0))} L${pp(off(s, -W * .62, 0))} `;
+  });
+  const belly = smoothPath(S.filter(s => s.t < .92).map(s => off(s, -wf(s.t) / 2 * .22, 0)));
   /* 尾の先の炎 */
   const T = S[S.length - 1];
   const tailF = [-1, 0, 1].map(k => `M${pp(off(T, 2.2, -1))} Q${pp(off(T, k * 7 + 4, 7))} ${pp(off(T, k * 11, 15 - Math.abs(k) * 3))} Q${pp(off(T, k * 7 - 1, 7))} ${pp(off(T, -2.2, -1))} Z`).join(' ');
   /* 足：付け根→ひじ→足先、3本のかぎ爪 */
   const leg = (b, e, f, dir) => {
-    const cl = [-1, 0, 1].map(k => `M${pp(f)} Q${pp([f[0] + dir * 4, f[1] + k * 3 - 1])} ${pp([f[0] + dir * 6.5, f[1] + k * 4 + 2])}`).join(' ');
-    const tuft = `M${pp(e)} L${pp([e[0] - dir * 7, e[1] - 2])} L${pp([e[0] - dir * 2, e[1] + 2])} L${pp([e[0] - dir * 6, e[1] + 4])} L${pp([e[0], e[1] + 3])} Z`;
-    return `<path d="M${pp(b)} L${pp(e)}" stroke="${C}" stroke-width="6.4" stroke-linecap="round"/><path d="M${pp(e)} L${pp(f)}" stroke="${C}" stroke-width="4.2" stroke-linecap="round"/><path d="${tuft}" fill="${C}"/><path d="${cl}" fill="none" stroke="${gold}" stroke-width="1.7" stroke-linecap="round"/>`;
+    const cl = [-1.2, -.2, .8, 1.6].map(k => { const tx = f[0] + dir * 6, ty = f[1] + k * 3.6 + 2.4; return `M${pp([f[0], f[1] + k * 1.6 - .9])} Q${pp([f[0] + dir * 5, f[1] + k * 2.6 - 1])} ${pp([tx, ty])} Q${pp([f[0] + dir * 3, f[1] + k * 2.4 + 1.2])} ${pp([f[0], f[1] + k * 1.6 + .9])} Z`; }).join(' ');
+    const tuft = `M${pp(e)} Q${pp([e[0] - dir * 6, e[1] - 4])} ${pp([e[0] - dir * 10, e[1] - 2])} Q${pp([e[0] - dir * 5, e[1]])} ${pp([e[0] - dir * 8, e[1] + 4])} Q${pp([e[0] - dir * 3, e[1] + 2])} ${pp([e[0] + 1, e[1] + 3])} Z`;
+    return `<path d="M${pp(b)} L${pp(e)}" stroke="${C}" stroke-width="7.6" stroke-linecap="round"/><path d="M${pp(e)} L${pp(f)}" stroke="${C}" stroke-width="4.6" stroke-linecap="round"/><path d="${tuft}" fill="${C}"/><path d="${cl}" fill="${gold}"/><path d="M${pp([b[0] + (e[0]-b[0])*.3, b[1] + (e[1]-b[1])*.3])} L${pp([b[0] + (e[0]-b[0])*.8, b[1] + (e[1]-b[1])*.8])}" stroke="${L}" stroke-width=".6" opacity=".7"/>`;
   };
   const s1 = at(S, .1), s2 = at(S, .62);
   const legs = leg([s1.x, s1.y + 4], [s1.x + 5, s1.y + 16], [s1.x + 15, s1.y + 21], 1) + leg([s1.x - 10, s1.y + 4], [s1.x - 16, s1.y + 14], [s1.x - 9, s1.y + 22], 1)
@@ -1061,7 +1119,7 @@ function petDragon(v, mood, stage = 5){
   const pearl = stage >= 6 ? (() => { const pid = puid(), x = s1.x + 23, y = s1.y + 21; return `<defs><radialGradient id="${pid}" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="9" fill="#ffd84a" opacity=".25"/><circle cx="${x}" cy="${y}" r="5.4" fill="url(#${pid})"/><path d="M${x+2} ${y-6} q4 -4 2 -9 M${x-2} ${y-6} q-3 -3 0 -7" stroke="#ffd84a" stroke-width="1.2" fill="none" opacity=".8"/>`; })() : '';
   /* 頭（右向き） */
   const rot = mood === 'sad' ? 14 : mood === 'limp' ? 30 : mood === 'happy' ? -10 : 0;
-  const jaw = mood === 'happy' ? 'rotate(20 2 2)' : mood === 'limp' ? 'rotate(8 2 2)' : '';
+  const jaw = mood === 'happy' ? 'rotate(22 2 2)' : mood === 'limp' ? 'rotate(6 2 2)' : mood === 'normal' ? 'rotate(7 2 2)' : '';
   let eye;
   if (mood === 'limp') eye = `<path d="M10 -6 Q14 -4.6 18 -6.4" fill="none" stroke="${L}" stroke-width="1.2" stroke-linecap="round"/>`;
   else {
@@ -1071,26 +1129,26 @@ function petDragon(v, mood, stage = 5){
   const fire = mood === 'happy' ? `<path d="M34 1 Q42 -4 48 0 Q44 2 50 5 Q43 6 46 10 Q39 8 34 5 Z" fill="#ff8a2a"/><path d="M35 2 Q40 0 43 2 Q40 4 42 6 Q38 5 35 4 Z" fill="#ffe27a"/>`
     : mood === 'sad' || mood === 'limp' ? `<g fill="#b9b9c6" opacity=".7"><circle cx="38" cy="0" r="2.2"/><circle cx="42" cy="-4" r="1.6"/><circle cx="45" cy="-8" r="1.1"/></g>` : '';
   const head = `<g transform="translate(${N[0]} ${N[1]}) scale(1) rotate(${rot} 0 0)">
-      <path d="M1 -6 C-6 -10 -12 -8 -18 -14 C-13 -6 -8 -4 -1 -1 Z M1 2 C-8 4 -12 9 -18 10 C-11 12 -5 10 3 6 Z" fill="${C}"/>
+      <path d="M2 -8 C-6 -14 -12 -14 -20 -24 C-14 -12 -8 -8 -1 -3 Z M0 -4 C-9 -8 -16 -6 -26 -12 C-18 -3 -10 -1 -1 1 Z M1 0 C-8 1 -15 5 -24 3 C-16 9 -8 8 1 5 Z M2 4 C-5 8 -9 14 -16 18 C-8 17 -3 12 4 8 Z M4 6 C0 11 -1 16 -5 22 C1 18 4 13 7 8 Z" fill="${C}"/><path d="M-2 -7 C-8 -11 -12 -12 -16 -18 M-3 -3 C-10 -5 -15 -5 -20 -9 M-3 2 C-10 3 -14 5 -19 4" fill="none" stroke="${L}" stroke-width=".55" opacity=".7"/>
       
       <path d="M6 -9 C2 -16 -4 -22 -12 -28 C-6 -20 -2 -14 2 -7 Z M-2 -18 C0 -24 4 -27 8 -30 C2 -24 0 -20 1 -16 Z" fill="${stage >= 7 ? '#f3c74a' : C}"/>
       <path d="M11 -9 C8 -16 4 -21 -2 -26 C3 -19 6 -14 8 -8 Z" fill="${stage >= 7 ? '#f3c74a' : C}" opacity=".9"/>
-      <g transform="${jaw}"><path d="M2 2 C10 3.6 18 3 25 1.4 C23 4.4 16 6 4 6.4 Z" fill="${C}"/>${mood === 'happy' ? `<path d="M8 4.6 l1.2 -2.6 l1.2 2.4 M16 4.2 l1.2 -2.6 l1.2 2.4 M24 3.4 l1 -2.4 l1 2.2" fill="#fff"/>` : ''}</g>
-      ${mood === 'happy' ? `<path d="M4 1 L30 -1 L26 6 L6 6 Z" fill="#a3201a"/>` : ''}
+      <g transform="${jaw}"><path d="M2 2 C10 3.6 18 3 25 1.4 C23 4.4 16 6 4 6.4 Z" fill="${C}"/>${mood === 'happy' || mood === 'normal' ? `<path d="M8 4.6 l1.2 -2.6 l1.2 2.4 M16 4.2 l1.2 -2.6 l1.2 2.4 M24 3.4 l1 -2.4 l1 2.2" fill="#fff"/>` : ''}</g>
+      ${mood === 'happy' || mood === 'normal' ? `<path d="M4 1 L30 -1 L26 5 L6 5 Z" fill="${mood === 'happy' ? '#a3201a' : '#5a1410'}"/>` : ''}
       <path d="M0 -8 C6 -12 14 -12 18 -9.5 L28 -9 C32 -9 35 -11.5 37 -8.5 C37.5 -5 34 -3 30 -3 L20 -1 C12 1 4 2 0 2 Z" fill="${C}"/>
       <path d="M7 -12 L3 -18 L13 -12.5 Z" fill="${C}"/>
       <path d="M4 -1 C12 -2 20 -2.6 29 -3.4 M2 -5 C5 -7 8 -5 6 -2 M33 -8 c1.6 -1.2 2.6 .6 1 1.4" fill="none" stroke="${L}" stroke-width=".7" stroke-linecap="round"/>
-      ${mood === 'happy' ? '' : `<path d="M12 1 l1 2.4 l1 -2.4 Z M22 -.4 l1 2.4 l1 -2.4 Z" fill="#fff"/>`}
+      <path d="M12 1 l1 2.4 l1 -2.4 Z M22 -.4 l1 2.4 l1 -2.4 Z M28 -1.6 l.8 2 l.8 -2 Z" fill="#fff"/>
       ${eye}
-      <path d="M35 -7 C42 -11 44 -18 40 -24 M30 -2 C40 3 42 11 36 17" fill="none" stroke="${C}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M35 -7 C43 -10 46 -18 41 -25 C39 -28 42 -31 45 -30 M30 -2 C41 2 44 12 37 18 C35 20 37 23 40 22" fill="none" stroke="${C}" stroke-width="1.3" stroke-linecap="round"/>
       ${fire}</g>`;
   const fx = mood === 'happy' ? twinkle(106, 18, 4.5, '#f6c453') + twinkle(18, 26, 3.2, '#f6c453') : '';
   return `<path d="${tailF}" fill="${C}"/>
     <path d="${spikes}" fill="${C}"/>
     ${legs}
     <path d="${body}" fill="${C}"/>
-    <path d="${inner}" fill="none" stroke="${L}" stroke-width=".7" opacity=".75"/>
-    <path d="${belly}" fill="none" stroke="${L}" stroke-width=".9" opacity=".8"/>
+    <path d="${inner}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/>
+    <path d="${belly}" fill="none" stroke="${L}" stroke-width=".7" opacity=".8"/>
     ${pearl}${head}${fx}`;
 }
 
