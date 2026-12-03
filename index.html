@@ -274,8 +274,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 const CHANGELOG = [
+  ['2.20.0','2026-12-03','単語：学習時間を毎回記録し、目標を達成するまでに実際にかかった時間（直近7回の平均ペース）から目安の時間を自動で補正。'],
   ['2.19.0','2026-12-03','練習・ダブル・トリプルそれぞれに1日の目標数を設定できるように（設定→長文問題、初期値は各1）。練習も今日の目標に入る。「今日の練習を始める」で練習→ダブル→トリプルの順に出題。'],
   ['2.18.0','2026-12-03','練習モードを追加（練習・ダブル・トリプルの3クラス）。練習は文書1→文書2→2つをつなぐ問題の順に、文書ごとに区切って解く。練習問題30セット（P001〜P030・90問）。解答後に復習のしかた（精読の手順）を表示。本文と日本語訳を1段落ずつ交互に表示し、「精読モード」では訳をぼかしてタップで1段落ずつ確認できる。'],
   ['2.17.0','2026-12-03','長文問題を40セット追加（ダブル D011〜D030・トリプル T011〜T030）。全60セット300問に。新しいセットも解説・重要語句・本文の日本語訳つき。'],
@@ -707,6 +708,8 @@ const kfb = () => V.set.kfb || (V.set.kclick === false ? 'off' : 'sound');
 const dayDone = () => { const lg = V.log[today()]; return lg ? (lg.nw||0) + (lg.rv||0) : 0; };
 const dayBase = () => { const n = dayDone(); return n < V.set.count ? n : 0; };
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
+/* 単語の学習時間を記録（操作の間隔が2分を超えた分は休憩とみなして数えない） */
+function vtick(){ const c = cur, now = Date.now(); if (c && c.vocab && c.lt){ const lg = tlog(); lg.sec = (lg.sec || 0) + Math.min(120, (now - c.lt) / 1000); } if (c && c.vocab) c.lt = now; }
 /* 出題中に見せる意味：答えの単語が書いてある部分（「（on behalf of で）」など）を伏せる。
    熟語として使う語は、その熟語を答えたあとの解説で説明する */
 function ansStem(w){ const h = w[0].toLowerCase(), a = ansOf(w).toLowerCase(); return [h.slice(0, Math.max(3, h.length - 2)), a.slice(0, Math.max(3, a.length - 2))]; }
@@ -878,7 +881,7 @@ function buildQ(want){
 function vstart(extra){
   const q = spreadSimilar(buildQ(V.set.count - dayBase()));
   const n0 = dayDone(), target = n0 < V.set.count ? V.set.count : n0 + q.length;
-  cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: []};
+  cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: [], lt: Date.now()};
   window.scrollTo(0,0); vcard();
 }
 /* ---- 入力の判定：スペルミスの箇所表示・似ている語・同じ意味の語 ---- */
@@ -1072,6 +1075,7 @@ function vcard(){
     toast('ここまでの記録を保存しました'); vhome(); setTimeout(checkGoal, 400); };
 }
 function vresult(it){
+  vtick();
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
   /* スペルミスが3回までなら、打ち直して正しく入力できれば正解扱い（4回間違えたら不正解扱い）。答えを見た場合は数えない */
@@ -1100,6 +1104,8 @@ function vresult(it){
   }
   if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; if (!okAfterMiss) c.wrong.push(w); }
   card.due = card.mastered ? Infinity : now + LADDER[card.s]; card.n++; card.last = today();
+  /* 今日の目標に届いた時点の学習時間を記録（目安時間の補正に使う） */
+  if (!lg.gsec && dayDone() >= V.set.count && lg.sec > 0){ lg.gsec = Math.round(lg.sec); lg.gn = dayDone(); }
   V.cards[k] = card; saveV();
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
   $('#vf').hidden = true;
@@ -1699,7 +1705,14 @@ const SEC_PER_WORD = 70 * 60 / 220; // 220語で約70分（毎日の実績）
 const fmtMin = sec => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
 const MPN = () => P.np + P.nd + P.nt;
 const estMP = () => pickSets('practice', P.np).concat(pickSets('double', P.nd)).concat(pickSets('triple', P.nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0);
-const estV = (n = V.set.count) => n * SEC_PER_WORD;
+/* 単語：目標達成までに実際にかかった時間（直近7回）から1語あたりの時間を出す。実績がなければ初期値 */
+function vPace(){
+  const L = Object.keys(V.log).sort().map(k => V.log[k]).filter(l => l.gsec > 0 && l.gn > 0).slice(-7);
+  if (!L.length) return {spw: SEC_PER_WORD, n: 0};
+  return {spw: L.reduce((a,l) => a + l.gsec, 0) / L.reduce((a,l) => a + l.gn, 0), n: L.length};
+}
+const estV = (n = V.set.count) => n * vPace().spw;
+const vEstNote = () => { const p = vPace(); return p.n ? `（目標達成までの実績・直近${p.n}回の平均：1語あたり約${Math.round(p.spw)}秒で計算）` : '（実績がまだないので1語約19秒で計算。目標を達成するたびに実際の時間で補正します）'; };
 
 /* 配色テーマ */
 /* 画面の色：[名前, 帯の色(ライト), 帯の色(ダーク), 背景(ライト), 風景, グループ] */
@@ -1993,7 +2006,7 @@ function settingsPage(from){
     <div class="field"><span>1回の出題数</span>
       <div class="inl"><select id="vcsel">${presetC.map(n => `<option value="${n}" ${!isCustom && n==vc?'selected':''}>${n}語</option>`).join('')}<option value="c" ${isCustom?'selected':''}>自分で入力</option></select>
       <label id="vcbox" ${isCustom ? '' : 'hidden'}><input type="number" id="vcnum" min="1" max="999" inputmode="numeric" value="${vc}"> 語</label></div>
-      <span class="est" id="estV">目安の時間：約${fmtMin(estV())}（220語で約70分のペースで計算）</span>
+      <span class="est" id="estV">目安の時間：約${fmtMin(estV())}${vEstNote()}</span>
       <span class="hint">1〜999語で入力できます。</span></div>
     <div class="field"><span>復習と新語の割合</span>
       <div class="tabs" style="margin:0">${[[100,'復習のみ'],[75,'復習75%'],[50,'半々'],[25,'新語75%'],[0,'新語のみ']].map(([n,t]) => `<button class="tab" data-r="${n}" aria-pressed="${V.set.ratio==n}">${t}</button>`).join('')}</div>
@@ -2023,7 +2036,7 @@ function settingsPage(from){
   $('#setBack').onclick = back;
   $('#stScoreOk').onclick = () => { if (!readScores(document, 'st')) return; saveG(); toast('点数を保存しました'); };
   const refreshCal = () => { $('#gcal').href = gcalUrl(); };
-  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}（220語で約70分のペースで計算）`; };
+  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}${vEstNote()}`; };
   $('#np').onchange = e => { P.np = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nt').onchange = e => { P.nt = +e.target.value; saveP(); refreshCal(); refreshEst(); };
