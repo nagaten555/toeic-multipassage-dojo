@@ -244,8 +244,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 const CHANGELOG = [
+  ['2.10.0','2026-12-03','犬をちびキャラ風に描き直し（大きな丸い頭、口を開けた笑顔、ピンクのほっぺ、ふさふさの尾、首輪）。'],
   ['2.9.0','2026-12-03','犬と竜をもう一度描き直し。犬は太い線のゆるかわな立ち姿（点の目とω口）、竜はゆるい手描き風で、S字に横へうねる胴・ふさふさのたてがみと尾・金の角に。'],
   ['2.8.0','2026-12-03','犬と竜を新しい参考イメージに合わせて描き直し。犬は細い線と淡い色の横向きの立ち姿（柴犬・ラブラドール・ゴールデン・ミニチュアシュナウザー・コーギー）、竜はとぐろを巻くカラーの龍（炎の背びれ・金の角・宝珠）に。'],
   ['2.7.0','2026-12-03','犬の5犬種を柴犬・ラブラドールレトリバー・ゴールデンレトリバー・ミニチュアシュナウザー・コーギーに変更し、参考イメージの雰囲気に近づけました。'],
@@ -743,11 +744,11 @@ function vend(){
 */
 const SPECIES = {
   dog:    {name:'犬', egg:['#fff4e3','#e3a35c'], v:[
-    {n:'柴犬', br:'shiba', c:'#e3a259', l:'#fdf7ec'},
-    {n:'ラブラドールレトリバー', br:'lab', c:'#86604c', l:'#a37f6a', d:'#6a4a3a'},
-    {n:'ゴールデンレトリバー', br:'golden', c:'#f0c57a', l:'#fbe7c0', d:'#dca85c'},
-    {n:'ミニチュアシュナウザー', br:'schnauzer', c:'#a9a8b0', l:'#f7f6f2', d:'#7f7e88'},
-    {n:'コーギー', br:'corgi', c:'#eba45c', l:'#fffaf1'}]},
+    {n:'柴犬', br:'shiba', c:'#f08a3c', l:'#fffaf2'},
+    {n:'ラブラドールレトリバー', br:'lab', c:'#7b5440', l:'#b08a70', d:'#5e3e2f'},
+    {n:'ゴールデンレトリバー', br:'golden', c:'#f4b85e', l:'#fde8c2', d:'#e09a44'},
+    {n:'ミニチュアシュナウザー', br:'schnauzer', c:'#a2a1ab', l:'#fbfaf7', d:'#74737e'},
+    {n:'コーギー', br:'corgi', c:'#f0943e', l:'#fffaf2'}]},
   cat:    {name:'猫', egg:['#f8f2e6','#b9a48a'], v:[
     {n:'三毛猫', c:'#f6efd9', patch:['#a4886a','#6e6560']},
     {n:'黒猫', c:'#7e7d85', eye:'#86c3c0', dark:true},
@@ -888,99 +889,89 @@ function paws(c, y = 111, gap = 9){
 
 /* ---- 猫（ゆるかわ） ---- */
 
-/* ---- 犬（太い黒線のゆるかわ：正面寄りの立ち姿・点の目・ω口） ---- */
-const DOL = '#1f1a17';
-let DOG_ANCH = {neck: [50, 70], top: [50, 26]};
+/* ---- 犬（ちびキャラ：大きな丸い頭・開いた口と舌・ふさふさの尾・首輪） ---- */
+const DOL = '#3a2a24';
+let DOG_ANCH = {neck: [62, 80], top: [60, 20]};
 function dshade(hex, k){
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const f = x => Math.max(0, Math.min(255, Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k)));
   return '#' + [f(r), f(g), f(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 function petDog(v, mood){
-  const br = v.br, c = v.c, l = v.l, d = v.d || dshade(c, -.18);
-  const S = (w = 3) => `stroke="${DOL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const br = v.br, c = v.c, l = v.l, d = v.d || dshade(c, -.15);
+  const S = (w = 2.6) => `stroke="${DOL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const happy = mood === 'happy', sad = mood === 'sad', limp = mood === 'limp';
   const short = br === 'corgi';
-  const G = 109, bodyB = short ? 98 : 94;
   const hid = puid(), bid = puid();
-  /* 胴（頭の右うしろ） */
-  const body = `M38 ${bodyB-30} C40 60 46 58 54 59 L84 59 C95 59 99 65 99 73 L99 ${bodyB-4} C99 ${bodyB} 96 ${bodyB+1} 92 ${bodyB+1} L44 ${bodyB+1} C40 ${bodyB+1} 38 ${bodyB-2} 38 ${bodyB-6} Z`;
-  /* 脚：塗り＋左右と下だけの線（胴の下の線を隠す） */
-  const leg = (x, w, col) => {
-    const top = bodyB - 6, dd = `M${x} ${top} L${x} ${G-3} Q${x} ${G} ${x+3} ${G} L${x+w-3} ${G} Q${x+w} ${G} ${x+w} ${G-3} L${x+w} ${top}`;
-    return `<path d="${dd} Z" fill="${col}"/><path d="${dd}" fill="none" ${S()}/>`;
+  const G = 107;
+  /* 体（小さく丸い） */
+  const body = `M40 100 C34 92 36 77 48 73 L74 73 C84 75 88 86 86 98 C85 104 80 ${G-1} 74 ${G-1} L46 ${G-1} C42 ${G-1} 41 104 40 100 Z`;
+  const legTop = short ? 98 : 92;
+  const leg = (x, col) => {
+    const dd = `M${x} ${legTop} L${x} ${G-3} Q${x} ${G+.6} ${x+4.6} ${G+.6} Q${x+9.4} ${G+.6} ${x+9.4} ${G-3} L${x+9.4} ${legTop}`;
+    return `<path d="${dd} Z" fill="${col}"/><path d="${dd}" fill="none" ${S()}/><path d="M${x+3.4} ${G-2} v2 M${x+6} ${G-2} v2" ${S(1.2)}/>`;
   };
-  let frontC = c, backC = c, farC = d, chest = '', tail = '', earsB = '', earsF = '', mask = '', brows = '', extra = '';
-  const tr = happy ? -16 : mood === 'normal' ? 0 : 40;
+  const haunch = col => `<path d="M36 99 C32 90 38 82 46 84 C53 86 55 96 51 104 L41 ${G} C37 ${G-1} 36 102 36 99 Z" fill="${col}" ${S()}/>`;
+  const tr = happy ? -14 : mood === 'normal' ? 0 : 34;
+  /* 犬種ごとの部品 */
+  let earsB = '', earsF = '', tail = '', mask = '', brows = '', beard = '', chestC = l, legC = c, legFar = d, haunchC = c;
+  const fluffyTail = (col, tip) => `<g transform="rotate(${tr} 42 86)"><path d="M44 88 C34 92 20 86 17 72 L14 70 L18 68 C17 62 18 58 22 54 L20 50 L25 51 C28 49 32 50 34 53 C29 58 29 66 33 72 C36 77 41 79 46 80 Z" fill="${col}" ${S()}/>${tip ? `<path d="M22 54 L20 50 L25 51 C28 49 32 50 34 53 C31 56 30 59 30 62 C26 60 23 58 22 54 Z" fill="${tip}"/>` : ''}<path d="M24 66 q2 6 8 9 M27 60 q1 4 4 6" fill="none" stroke="${DOL}" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></g>`;
   if (br === 'shiba' || br === 'corgi'){
-    const big = short ? 1.2 : 1;
-    const ear = (sx) => {
-      const p = (x, y) => `${f1(50 + sx * (x - 50))} ${f1(y)}`;
-      return `<path d="M${p(28.6, 41)} L${p(33, 40 - 20 * big)} C${p(35, 37 - 23 * big)} ${p(38, 37 - 23 * big)} ${p(41, 40 - 20 * big)} L${p(49, 29)} Z" fill="${c}" ${S()}/><path d="M${p(34, 36)} L${p(35.4, 40 - 18 * big)} L${p(42, 32)} Z" fill="${l}"/>`;
-    };
-    earsB = ear(1) + ear(-1);
-    mask = `<path d="M24 50 C30 50 36 56 44 52 C47 51 48.6 49 50 49 C51.4 49 53 51 56 52 C64 56 70 50 76 50 L76 72 L24 72 Z" fill="${l}"/>`;
-    if (br === 'shiba') brows = `<ellipse cx="42" cy="41" rx="2.6" ry="1.6" fill="${l}"/><ellipse cx="58" cy="41" rx="2.6" ry="1.6" fill="${l}"/>`;
-    else mask += `<path d="M48 28 C48.6 36 47 42 46 50 L54 50 C53 42 51.4 36 52 28 Z" fill="${l}"/>`;
-    chest = `<path d="M30 66 C40 64 52 66 58 72 C60 80 56 ${bodyB+4} 50 ${bodyB+4} L30 ${bodyB+4} Z" fill="${l}"/>`;
-    frontC = l; backC = short ? l : c; farC = short ? dshade(l, -.12) : d;
-    tail = short
-      ? `<path d="M96 66 C103 64 107 69 104 74 C102 77 98 76 97 74" fill="${c}" ${S()}/>`
-      : `<g transform="rotate(${tr} 94 66)"><path d="M92 67 C85 53 95 41 105 44 C115 47 115 62 106 65 C99 67 96 59 100 56 C103 54 107 57 105 60" fill="${c}" ${S()}/><path d="M105 60 C107 57 103 54 100 56" fill="none" stroke="${l}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    const k = short ? 1.25 : 1;
+    const y = yy => f1(40 - (40 - yy) * k);
+    earsB = `<path d="M34 40 C31 30 33 ${y(20)} 37 ${y(14)} C44 ${y(16)} 50 22 53 27 Z" fill="${c}" ${S()}/><path d="M38 36 C37 30 38 ${y(23)} 40 ${y(20)} C44 ${y(22)} 47 26 48 29 Z" fill="${l}"/>`
+      + `<path d="M76 26 C80 ${y(18)} 86 ${y(13)} 91 ${y(14)} C94 ${y(22)} 93 32 90 40 Z" fill="${c}" ${S()}/><path d="M80 28 C83 ${y(22)} 86 ${y(19)} 89 ${y(20)} C90 ${y(25)} 89 31 88 35 Z" fill="${l}"/>`;
+    mask = `<path d="M28 58 C38 60 46 60 52 54 C56 50 60 49 66 49 C73 49 78 51 82 55 C86 58 90 58 96 56 L96 80 L28 80 Z" fill="${l}"/>`;
+    if (br === 'shiba') brows = `<ellipse cx="53" cy="38.6" rx="3" ry="1.9" fill="${l}" transform="rotate(-10 53 38.6)"/><ellipse cx="74" cy="37.6" rx="3" ry="1.9" fill="${l}" transform="rotate(10 74 37.6)"/>`;
+    else mask += `<path d="M61 22 C63 32 62 40 61 48 L71 48 C70 40 69 32 66 22 Z" fill="${l}"/>`;
+    tail = short ? `<path d="${fluff(40, 84, 7, 6, 9, .3)}" fill="${c}" ${S()}/>` : fluffyTail(c, dshade(c, .45));
+    legC = l; legFar = dshade(l, -.1); haunchC = c;
   } else if (br === 'lab' || br === 'golden'){
     const gd = br === 'golden';
-    const ear = sx => {
-      const p = (x, y) => `${f1(50 + sx * (x - 50))} ${f1(y)}`;
-      return gd
-        ? `<path d="M${p(35, 31)} C${p(25, 30)} ${p(21, 42)} ${p(22, 54)} C${p(22, 58)} ${p(25, 60)} ${p(27, 58)} C${p(28, 61)} ${p(31, 61)} ${p(32, 57)} C${p(33, 48)} ${p(35, 40)} ${p(38, 33)} Z" fill="${d}" ${S()}/>`
-        : `<path d="M${p(35, 31)} C${p(26, 30)} ${p(22, 40)} ${p(23, 51)} C${p(24, 57)} ${p(29, 58)} ${p(31, 54)} C${p(33, 46)} ${p(35, 40)} ${p(38, 33)} Z" fill="${d}" ${S()}/>`;
-    };
-    earsF = ear(1) + ear(-1);
-    mask = `<ellipse cx="50" cy="57" rx="11" ry="8" fill="${l}"/>`;
-    chest = gd ? `<path d="M34 64 C42 64 52 66 56 72 C57 80 52 ${bodyB+4} 46 ${bodyB+4} L34 ${bodyB+4} Z" fill="${l}"/>` : '';
-    farC = d;
-    tail = gd
-      ? `<g transform="rotate(${tr} 97 68)"><path d="M97 66 C106 64 113 72 112 84 C111 88 108 88 107 85 C105 88 102 87 102 84 C102 78 101 73 97 72 Z" fill="${c}" ${S()}/></g>`
-      : `<g transform="rotate(${tr} 97 68)"><path d="M97 68 C105 68 110 76 109 86" fill="none" stroke="${DOL}" stroke-width="8" stroke-linecap="round"/><path d="M97 68 C105 68 110 76 109 86" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/></g>`;
+    earsF = gd
+      ? `<path d="M38 30 C28 30 22 42 23 54 L21 58 L25 59 L25 63 L29 61 L32 64 L34 58 C36 48 38 40 44 33 Z" fill="${d}" ${S()}/><path d="M80 29 C90 28 97 38 97 50 L99 54 L95 55 L95 59 L91 57 L88 60 L87 54 C85 46 83 38 77 32 Z" fill="${d}" ${S()}/>`
+      : `<path d="M38 30 C28 31 22 42 23 53 C24 60 31 61 34 55 C36 47 38 40 44 33 Z" fill="${d}" ${S()}/><path d="M80 29 C90 29 96 39 96 50 C96 57 90 59 87 53 C85 46 83 38 77 32 Z" fill="${d}" ${S()}/>`;
+    mask = `<ellipse cx="66" cy="59" rx="14" ry="10" fill="${l}"/>`;
+    tail = gd ? fluffyTail(c, '') : `<g transform="rotate(${tr} 42 88)"><path d="M44 90 C34 90 24 84 21 74" fill="none" stroke="${DOL}" stroke-width="9" stroke-linecap="round"/><path d="M44 90 C34 90 24 84 21 74" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></g>`;
+    chestC = l; legC = c; legFar = d;
   } else if (br === 'schnauzer'){
-    const ear = sx => {
-      const p = (x, y) => `${f1(50 + sx * (x - 50))} ${f1(y)}`;
-      return `<path d="M${p(31, 38)} C${p(29, 28)} ${p(33, 22)} ${p(42, 25)} C${p(43, 31)} ${p(39, 36)} ${p(34, 41)} Z" fill="${d}" ${S()}/>`;
-    };
-    earsF = ear(1) + ear(-1);
-    mask = `<path d="${fluff(50, 60, 15, 9, 12, .25)}" fill="${l}"/>`;
-    extra = `<path d="${fluff(50, 61, 14.6, 9, 12, .25, .2)}" fill="${l}" ${S(2.2)}/>`;
-    brows = `<path d="M35 43 C37 38 43 37 47 40 L45 41.6 L43 40.6 L41 42 L39 41 L37 42.4 Z M65 43 C63 38 57 37 53 40 L55 41.6 L57 40.6 L59 42 L61 41 L63 42.4 Z" fill="${l}" ${S(1.6)}/>`;
-    chest = `<path d="M30 66 C40 64 50 66 56 72 C58 80 54 ${bodyB+4} 48 ${bodyB+4} L30 ${bodyB+4} Z" fill="${l}"/><path d="M58 59 L92 59 C96 59 99 63 99 68 L58 68 Z" fill="${d}"/>`;
-    frontC = l; backC = l; farC = dshade(l, -.12);
-    tail = `<g transform="rotate(${tr} 96 64)"><path d="M95 64 C96 58 98 54 100 51 C102 50 104 52 103 54 C101 58 100 62 99 66" fill="${d}" ${S()}/></g>`;
+    earsF = `<path d="M35 38 C32 27 38 20 48 22 C48 29 44 35 38 42 Z" fill="${d}" ${S()}/><path d="M76 22 C85 20 92 27 89 38 C85 35 80 30 76 26 Z" fill="${d}" ${S()}/>`;
+    mask = `<ellipse cx="66" cy="60" rx="15" ry="11" fill="${l}"/>`;
+    beard = `<path d="${fluff(66, 62, 15, 9.6, 12, .28, .2)}" fill="${l}" ${S(2)}/>`;
+    brows = `<path d="M46 41 C48 35 55 34 60 38 L57 39.6 L55 38.4 L53 40 L50 39 L48 41 Z M84 40 C82 34 75 33 70 37 L73 38.6 L75 37.4 L77 39 L80 38 L82 40 Z" fill="${l}" ${S(1.6)}/>`;
+    tail = `<g transform="rotate(${tr} 40 84)"><path d="M41 86 C37 80 33 76 30 72 C28 70 30 67 32 69 C36 73 40 77 44 81 Z" fill="${d}" ${S()}/></g>`;
+    legC = l; legFar = dshade(l, -.1); haunchC = c;
   }
   /* 顔 */
-  const ex1 = 42, ex2 = 58, ey = 46, my = 54;
+  const ex1 = 54, ex2 = 76, ey = 46, ny = 52;
   let eyes, mouth, fx = '';
-  if (happy){
-    eyes = [ex1, ex2].map(x => `<path d="M${x-3} ${ey+1} Q${x} ${ey-3} ${x+3} ${ey+1}" fill="none" ${S(2.2)}/>`).join('');
-    mouth = `<path d="M44.6 ${my} Q47 ${my+3} 50 ${my} Q53 ${my+3} 55.4 ${my}" fill="none" ${S(1.8)}/><path d="M47 ${my+1.6} Q50 ${my+8} 53 ${my+1.6}" fill="#e8727f" ${S(1.6)}/>`;
-    fx = `<path d="M84 30 c-1.8 -2.8 -5.6 -1 -3 2.8 l3 3 l3 -3 c2.6 -3.8 -1.2 -5.6 -3 -2.8 z" fill="#ef7f86"/>`;
-  } else if (limp){
-    eyes = [ex1, ex2].map(x => `<path d="M${x-3} ${ey} L${x+3} ${ey+.6}" fill="none" ${S(2.2)}/>`).join('');
-    mouth = `<path d="M45 ${my+1.4} q2.5 -2 5 0 q2.5 2 5 0" fill="none" ${S(1.8)}/>`;
-    fx = `<path d="M36 22 v5 M40 21 v6 M44 22 v5" stroke="#8aa6d6" stroke-width="1.6" stroke-linecap="round"/>`;
+  if (happy || limp){
+    eyes = happy
+      ? [ex1, ex2].map(x => `<path d="M${x-3.6} ${ey+1.4} Q${x} ${ey-3.4} ${x+3.6} ${ey+1.4}" fill="none" ${S(2.4)}/>`).join('')
+      : [ex1, ex2].map(x => `<path d="M${x-3.4} ${ey} L${x+3.4} ${ey+.8}" fill="none" ${S(2.4)}/>`).join('');
   } else {
-    eyes = [ex1, ex2].map(x => `<ellipse cx="${x}" cy="${ey}" rx="2.3" ry="2.6" fill="${DOL}"/>`).join('');
-    mouth = sad ? `<path d="M45.4 ${my+2.4} Q50 ${my-1.4} 54.6 ${my+2.4}" fill="none" ${S(1.8)}/>` : `<path d="M44.6 ${my} Q47 ${my+3.2} 50 ${my} Q53 ${my+3.2} 55.4 ${my}" fill="none" ${S(1.8)}/>`;
-    if (sad) eyes += `<path d="M38 41 L44 39.4 M62 41 L56 39.4" fill="none" ${S(1.6)}/><path d="M59.6 49.4 q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`;
+    eyes = [ex1, ex2].map(x => `<ellipse cx="${x}" cy="${ey}" rx="3.2" ry="3.8" fill="${DOL}"/><circle cx="${x+1.2}" cy="${ey-1.4}" r="1.2" fill="#fff"/>`).join('');
+    if (sad) eyes += `<path d="M49 40 L57 38 M81 39 L73 37" fill="none" ${S(1.8)}/><path d="M79 50 q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`;
   }
-  const nose = `<path d="M47.4 ${my-4} Q50 ${my-5.6} 52.6 ${my-4} Q52 ${my-1.6} 50 ${my-1} Q48 ${my-1.6} 47.4 ${my-4} Z" fill="${DOL}"/><path d="M50 ${my-1} V${my}" ${S(1.6)}/>`;
-  const blush = limp ? '' : `<ellipse cx="35.4" cy="52" rx="3.4" ry="2.2" fill="#f19a9a" opacity=".55"/><ellipse cx="64.6" cy="52" rx="3.4" ry="2.2" fill="#f19a9a" opacity=".55"/>`;
-  const head = 'M27 48 C26 34 36 27 50 27 C64 27 74 34 73 48 C72.6 62 63 70 50 70 C37 70 27.4 62 27 48 Z';
-  const tilt = sad ? 'rotate(6 50 66) translate(0 2)' : limp ? 'rotate(10 50 66) translate(0 4)' : happy ? 'rotate(-4 50 66)' : '';
-  DOG_ANCH = {neck: [50, 70], top: [50, 25]};
+  const nose = `<path d="M62.4 ${ny-1.6} Q66 ${ny-3.6} 69.6 ${ny-1.6} Q69 ${ny+1.6} 66 ${ny+2.2} Q63 ${ny+1.6} 62.4 ${ny-1.6} Z" fill="${DOL}"/><path d="M66 ${ny+2.2} V${ny+4}" ${S(1.6)}/>`;
+  if (happy || mood === 'normal'){
+    const h = happy ? 11 : 8;
+    mouth = `<path d="M59 ${ny+4} Q62.5 ${ny+6} 66 ${ny+4} Q69.5 ${ny+6} 73 ${ny+4} Q72.4 ${ny+4+h} 66 ${ny+4+h} Q59.6 ${ny+4+h} 59 ${ny+4} Z" fill="#b8323e" ${S(1.8)}/><path d="M61.6 ${ny+3+h} Q62 ${ny+h-1} 66 ${ny+h-1.4} Q70 ${ny+h-1} 70.4 ${ny+3+h} Q66 ${ny+5+h} 61.6 ${ny+3+h} Z" fill="#f27c8c"/>`;
+  } else if (sad) mouth = `<path d="M61.4 ${ny+8} Q66 ${ny+4.4} 70.6 ${ny+8}" fill="none" ${S(1.8)}/>`;
+  else mouth = `<path d="M60 ${ny+6.4} q3 -2.4 6 0 q3 2.4 6 0" fill="none" ${S(1.8)}/>`;
+  if (happy) fx = `<path d="M100 30 c-1.8 -2.8 -5.6 -1 -3 2.8 l3 3 l3 -3 c2.6 -3.8 -1.2 -5.6 -3 -2.8 z" fill="#ef7f86"/>` + twinkle(24, 34, 3.4, '#f6c453');
+  if (limp) fx = `<path d="M44 16 v5 M48 15 v6 M52 16 v5" stroke="#8aa6d6" stroke-width="1.6" stroke-linecap="round"/>`;
+  const blush = limp ? '' : `<ellipse cx="46" cy="56" rx="4.6" ry="3" fill="#f58f8f" opacity=".6"/><ellipse cx="86" cy="55" rx="4.2" ry="2.8" fill="#f58f8f" opacity=".6"/>`;
+  /* 頭：ほっぺがふくらんだ丸 */
+  const head = 'M30 50 C30 32 44 22 62 22 C80 22 93 32 93 49 C93 55 95 58 92 61 C88 70 77 76 62 76 C48 76 37 71 32 63 C29 60 29 56 30 50 Z';
+  const tilt = sad ? 'rotate(5 62 74) translate(0 2)' : limp ? 'rotate(9 62 74) translate(0 4)' : happy ? 'rotate(-5 62 74)' : '';
+  const collar = `<path d="M42 72 Q62 84 84 72" fill="none" stroke="${DOL}" stroke-width="6.4" stroke-linecap="round"/><path d="M42 72 Q62 84 84 72" fill="none" stroke="#d9483f" stroke-width="3.4" stroke-linecap="round"/><circle cx="64" cy="80.6" r="2.6" fill="#f5c84c" ${S(1.4)}/>`;
+  DOG_ANCH = {neck: [62, 80], top: [60, 20]};
   return `<defs><clipPath id="${hid}"><path d="${head}"/></clipPath><clipPath id="${bid}"><path d="${body}"/></clipPath></defs>
-    ${tail}${leg(short ? 74 : 73, 9.5, farC)}
-    <path d="${body}" fill="${c}" ${S()}/><g clip-path="url(#${bid})">${chest}</g>
-    ${leg(short ? 40 : 38, 10, frontC)}${leg(short ? 53 : 52, 10, frontC)}${leg(short ? 88 : 87, 10, backC)}
-    <g transform="${tilt}">${earsB}<path d="${head}" fill="${c}"/><g clip-path="url(#${hid})">${mask}</g><path d="${head}" fill="none" ${S()}/>${earsF}${brows}${extra}${blush}${eyes}${nose}${mouth}</g>${fx}`;
+    ${tail}${leg(70, legFar)}
+    <path d="${body}" fill="${c}" ${S()}/><g clip-path="url(#${bid})"><ellipse cx="65" cy="86" rx="12" ry="14" fill="${chestC}"/>${br === 'schnauzer' ? `<path d="M74 70 L90 70 L90 100 C84 92 80 82 74 70 Z" fill="${d}"/>` : ''}</g>
+    ${haunch(haunchC)}${leg(56, legC)}${leg(67, legC)}${collar}
+    <g transform="${tilt}">${earsB}<path d="${head}" fill="${c}"/><g clip-path="url(#${hid})">${mask}</g><path d="${head}" fill="none" ${S()}/>${earsF}${brows}${beard}${blush}${eyes}${nose}${mouth}</g>${fx}`;
 }
 
 /* ---- 猫（ゆるかわ：線は途切れた手描き風、目は小さな楕円） ---- */
