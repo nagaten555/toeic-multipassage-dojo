@@ -244,8 +244,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const CHANGELOG = [
+  ['2.5.0','2026-12-03','犬は大きな頭と横向きに座る体のちびキャラに、竜は黒いシルエットに白い切り込み線・S字にうねる長い胴・炎の背びれに描き直し。'],
   ['2.4.0','2026-12-03','ペットの絵を参考イメージの雰囲気にさらに近づけました。猫は手描き風の線と小さな目、犬は太めの線と笑顔、鯉は大きくしなる体と筋の入ったひれ、竜は炎のようなたてがみとうろこの白線。'],
   ['2.3.0','2026-12-03','ペットを参考イメージに合わせて描き直し。犬は5犬種（柴犬・ポメラニアン・トイプードル・コーギー・フレンチブルドッグ）、猫は5毛色のゆるかわ、鯉は上から見た錦鯉（紅白・大正三色・黄金・昭和三色・丹頂）、竜は黒いシルエット調の東洋の龍に。'],
   ['2.2.0','2026-12-03','ペットの絵を描き直し。犬・猫はより可愛らしく、鯉・竜はよりかっこよく。卵・成長段階・表情・写真もすべて新しいデザインに。'],
@@ -738,10 +739,10 @@ function vend(){
 */
 const SPECIES = {
   dog:    {name:'犬', egg:['#fff4e3','#e3a35c'], v:[
-    {n:'柴犬', br:'shiba', c:'#e3a35c', l:'#fbf0dc'},
-    {n:'ポメラニアン', br:'pom', c:'#f0b56c', l:'#fde6c6'},
-    {n:'トイプードル', br:'poodle', c:'#c98d5c', l:'#e0b083'},
-    {n:'コーギー', br:'corgi', c:'#e69a4f', l:'#ffffff'},
+    {n:'柴犬', br:'shiba', c:'#e2ab6c', l:'#fbf3e6'},
+    {n:'ポメラニアン', br:'pom', c:'#e9b77a', l:'#fbf0de'},
+    {n:'トイプードル', br:'poodle', c:'#d6a06d', l:'#e8c093'},
+    {n:'コーギー', br:'corgi', c:'#e5a35f', l:'#fffdf8'},
     {n:'フレンチブルドッグ', br:'frenchie', c:'#4a4547', l:'#f7f2ea'}]},
   cat:    {name:'猫', egg:['#f8f2e6','#b9a48a'], v:[
     {n:'三毛猫', c:'#f6efd9', patch:['#a4886a','#6e6560']},
@@ -755,12 +756,12 @@ const SPECIES = {
     {n:'黄金', c:'#f6ad32', d:'#d58715', fin:'#f9c35a', finBase:'#ee9a26', ray:'#d8831c', pat:'ogon'},
     {n:'昭和三色', c:'#2b2426', d:'#151112', fin:'#f2f2f3', finBase:'#3a3335', ray:'#6a6f77', pat:'showa'},
     {n:'丹頂', c:'#f8f6f1', d:'#c7c2b8', fin:'#f4f5f6', ray:'#9ea4ac', pat:'tancho'}]},
-  dragon: {name:'竜', egg:['#2f4a3c','#7cf0a8'], v:[
-    {n:'黒い竜', c:'#1c1b20', l:'#d9d4c8', eye:'#ff4b3a'},
-    {n:'青い竜', c:'#16305e', l:'#a9c8ff', eye:'#ffe066'},
-    {n:'赤い竜', c:'#7a1616', l:'#ffc3a0', eye:'#ffe066'},
-    {n:'緑の竜', c:'#0f4a2e', l:'#b6f0c8', eye:'#ffb13b'},
-    {n:'金の竜', c:'#b07d0c', l:'#fff0b8', eye:'#ff3d3d'}]}
+  dragon: {name:'竜', egg:['#2a2a30','#f3e8c8'], v:[
+    {n:'黒い竜', c:'#141316', l:'#ffffff', eye:'#ff4b3a'},
+    {n:'青い竜', c:'#0f1d3a', l:'#cfe0ff', eye:'#ffe066'},
+    {n:'赤い竜', c:'#3a0e0e', l:'#ffd6c8', eye:'#ffe066'},
+    {n:'緑の竜', c:'#0c2c1d', l:'#d4f5dd', eye:'#ffb13b'},
+    {n:'金の竜', c:'#1d1708', l:'#f3c74a', eye:'#f3c74a'}]}
 };
 
 const STAGES = [[0,'たまご'],[1,'ひびの入ったたまご'],[3,'あかちゃん'],[7,'こども'],[14,'わかもの'],[30,'おとな'],[90,'名人'],[180,'師範'],[365,'伝説の師範']];
@@ -925,10 +926,24 @@ function petDog(v, mood){
   const headOutline = v.br === 'pom' ? fluff(60, 62, 29, 26, 18, .14, .1) : v.br === 'poodle' ? fluff(60, 62, 27, 25, 15, .16) : v.br === 'frenchie' ? 'M32 60 C32 44 44 38 60 38 C76 38 88 44 88 60 C88 78 78 88 60 88 C42 88 32 78 32 60 Z' : headRound;
   const ey = v.br === 'pom' ? 62 : 61, my = v.br === 'pom' ? 74 : 73;
   const nose = `<path d="M56.6 ${my-5} Q60 ${my-6.6} 63.4 ${my-5} Q63 ${my-2} 60 ${my-1.4} Q57 ${my-2} 56.6 ${my-5} Z" fill="#3d2e26"/><path d="M60 ${my-1.4} v1.4" stroke="#3d2e26" stroke-width="1.2"/>`;
-  const legC = v.br === 'corgi' || v.br === 'frenchie' ? l : c;
-  const haunch = v.br === 'pom' || v.br === 'poodle' ? '' : `<ellipse cx="43" cy="105" rx="9" ry="8.4" fill="${c}" ${ST}/><ellipse cx="77" cy="105" rx="9" ry="8.4" fill="${c}" ${ST}/>`;
-  const legs = v.br === 'pom' || v.br === 'poodle' ? '' : `<path d="M46 96 L46.6 110 L56 110 L55.4 94 M74 96 L73.4 110 L64 110 L64.6 94" fill="${legC}" ${ST}/>`;
-  return `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${tail}${haunch}${body}${legs}${paws(legC)}${v.br === 'poodle' ? '' : ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, Object.assign({open: v.br !== 'poodle'}, o))}`;
+  /* 体：横向きに座る（頭は大きく左寄り、体は右へ） */
+  const fluffy = v.br === 'pom' || v.br === 'poodle';
+  const front = v.br === 'corgi' || v.br === 'frenchie' ? l : c;
+  const TORSO = 'M40 88 C40 78 54 74 68 78 C84 82 94 92 92 104 C90 112 80 114 68 113 L44 113 C40 106 39 96 40 88 Z';
+  let sideTail = '';
+  if (v.br === 'shiba') sideTail = `<g transform="${wag.replace('76 100', '90 90')}"><path d="M88 94 C99 90 102 77 95 72 C89 69 85 76 90 80 C93 84 89 87 86 87 Z" fill="${c}" ${ST}/><path d="M94 75 C97 78 96 82 93 83" stroke="${l}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+  else if (v.br === 'pom') sideTail = `<g transform="${wag.replace('76 100', '88 88')}"><path d="${fluff(91, 84, 9, 8, 10, .28)}" fill="${l}" ${ST}/></g>`;
+  else if (v.br === 'poodle') sideTail = `<g transform="${wag.replace('76 100', '90 92')}"><path d="M88 96 L94 86" stroke="${LINE}" stroke-width="4.2" stroke-linecap="round"/><path d="M88 96 L94 86" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><path d="${fluff(95, 83, 5.6, 5.6, 8, .28)}" fill="${c}" ${ST}/></g>`;
+  else sideTail = `<path d="M89 96 Q95 93 94 88 Q91 90 88 92 Z" fill="${c}" ${ST}/>`;
+  const torso = v.br === 'pom' ? `<path d="${fluff(67, 98, 25, 16, 16, .14)}" fill="${c}" ${ST}/>` : v.br === 'poodle' ? `<path d="${fluff(67, 99, 23, 14, 14, .16)}" fill="${c}" ${ST}/>` : `<path d="${TORSO}" fill="${c}" ${ST}/>`;
+  const haunch2 = v.br === 'pom' ? `<path d="${fluff(79, 102, 11, 10, 9, .2)}" fill="${c}" ${ST}/>` : v.br === 'poodle' ? `<path d="${fluff(79, 102, 11, 10, 10, .2)}" fill="${c}" ${ST}/>` : `<path d="M68 104 C68 94 76 90 82 92 C90 94 92 104 88 109 C84 112 72 112 68 104 Z" fill="${c}" ${ST}/>`;
+  const hindPaw = `<ellipse cx="86" cy="111.4" rx="7" ry="3.8" fill="${front}" ${ST}/>`;
+  const chest = fluffy ? (v.br === 'pom' ? `<path d="${fluff(48, 90, 14, 12, 12, .22)}" fill="${l}" ${ST}/>` : '') : `<path d="M40 86 C41 98 50 101 57 93 C56 84 46 80 40 86 Z" fill="${l}"/>`;
+  const leg = (x, col) => fluffy ? `<path d="${fluff(x + 4, 104, 5, 8.5, 8, .2)}" fill="${col}" ${ST}/>` : `<path d="M${x} 92 L${x} 110 L${x + 8} 110 L${x + 8} 92" fill="${col}" ${ST}/>`;
+  const pawF = x => `<ellipse cx="${x + 4}" cy="111.4" rx="5.6" ry="3.6" fill="${fluffy ? c : front}" ${ST}/><path d="M${x + 2.6} 113.6 v-2 M${x + 5.4} 113.6 v-2" stroke="${LINE}" stroke-width="1" stroke-linecap="round"/>`;
+  const bodyAll = `${sideTail}${torso}${haunch2}${hindPaw}${leg(52, fluffy ? c : (v.br === 'shiba' ? c : front))}${pawF(52)}${chest}${leg(42, fluffy ? c : front)}${pawF(42)}`;
+  const headG = `<g transform="translate(51 55) scale(.86) translate(-60 -62)">${v.br === 'poodle' ? '' : ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, Object.assign({open: v.br !== 'poodle'}, o))}</g>`;
+  return `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${bodyAll}${headG}`;
 }
 
 /* ---- 猫（ゆるかわ） ---- */
@@ -1077,21 +1092,23 @@ function petKoi(v, mood, stage = 5, photo = false){
 /* ---- 竜（東洋の龍・シルエット調） ---- */
 function petDragon(v, mood, stage = 5){
   const droop = mood === 'sad' ? 6 : mood === 'limp' ? 14 : 0;
-  const N = [78, 42 + droop];
+  const N = [76, 36 + droop];
   const S = spineOf([
-    [N, [60, 30 + droop * .5], [32, 36], [32, 58]],
-    [[32, 58], [32, 80], [64, 88], [76, 72]],
-    [[76, 72], [86, 58], [104, 68], [104, 88]]
-  ], 14);
-  const wf = t => t < .14 ? 12 + t / .14 * 4 : 1.8 + 14.2 * Math.pow(1 - (t - .14) / .86, .8);
+    [N, [62, 26 + droop * .5], [38, 28], [38, 46]],
+    [[38, 46], [38, 62], [74, 54], [80, 70]],
+    [[80, 70], [86, 88], [48, 82], [40, 96]],
+    [[40, 96], [34, 108], [16, 108], [12, 94]]
+  ], 13);
+  const wf = t => t < .12 ? 9 + t / .12 * 3 : 1.4 + 10.6 * Math.pow(1 - (t - .12) / .88, .85);
   const body = ribbon(S, wf);
   const C = v.c, L = v.l, gold = stage >= 7 ? '#f3c74a' : C;
   /* 背中の炎のようなとげ */
-  let spikes = '';
+  let spikes = '', cuts = '';
   S.forEach((s, i) => {
     if (s.t < .05 || s.t > .9) return;
-    const W = wf(s.t) / 2, k = (i % 2 ? .75 : 1.05) * (1 - s.t * .55);
+    const W = wf(s.t) / 2, k = (i % 2 ? .85 : 1.25) * (1 - s.t * .5);
     spikes += `M${pp(off(s, W - 1, -2.6 * k))} C${pp(off(s, W + 4 * k, -3 * k))} ${pp(off(s, W + 8 * k, 0))} ${pp(off(s, W + 9.5 * k, 6 * k))} C${pp(off(s, W + 6 * k, 3 * k))} ${pp(off(s, W + 3 * k, 2.6 * k))} ${pp(off(s, W - 1, 2.6 * k))} Z `;
+    if (i % 2 === 0) cuts += `M${pp(off(s, W + 1.5 * k, -.6 * k))} Q${pp(off(s, W + 5 * k, 0))} ${pp(off(s, W + 7 * k, 3.6 * k))} `;
     if (i % 4 === 2 && s.t < .8) spikes += `M${pp(off(s, -W + 1, -2 * k))} Q${pp(off(s, -W - 4 * k, 0))} ${pp(off(s, -W - 5 * k, 4 * k))} Q${pp(off(s, -W - 2 * k, 2 * k))} ${pp(off(s, -W + 1, 2 * k))} Z `;
   });
   /* うろこ・腹の線（明るい細線） */
@@ -1112,9 +1129,9 @@ function petDragon(v, mood, stage = 5){
     const tuft = `M${pp(e)} Q${pp([e[0] - dir * 6, e[1] - 4])} ${pp([e[0] - dir * 10, e[1] - 2])} Q${pp([e[0] - dir * 5, e[1]])} ${pp([e[0] - dir * 8, e[1] + 4])} Q${pp([e[0] - dir * 3, e[1] + 2])} ${pp([e[0] + 1, e[1] + 3])} Z`;
     return `<path d="M${pp(b)} L${pp(e)}" stroke="${C}" stroke-width="7.6" stroke-linecap="round"/><path d="M${pp(e)} L${pp(f)}" stroke="${C}" stroke-width="4.6" stroke-linecap="round"/><path d="${tuft}" fill="${C}"/><path d="${cl}" fill="${gold}"/><path d="M${pp([b[0] + (e[0]-b[0])*.3, b[1] + (e[1]-b[1])*.3])} L${pp([b[0] + (e[0]-b[0])*.8, b[1] + (e[1]-b[1])*.8])}" stroke="${L}" stroke-width=".6" opacity=".7"/>`;
   };
-  const s1 = at(S, .1), s2 = at(S, .62);
-  const legs = leg([s1.x, s1.y + 4], [s1.x + 5, s1.y + 16], [s1.x + 15, s1.y + 21], 1) + leg([s1.x - 10, s1.y + 4], [s1.x - 16, s1.y + 14], [s1.x - 9, s1.y + 22], 1)
-    + leg([s2.x - 2, s2.y + 4], [s2.x - 8, s2.y + 16], [s2.x - 2, s2.y + 26], 1) + leg([s2.x + 4, s2.y + 2], [s2.x + 10, s2.y + 14], [s2.x + 16, s2.y + 24], 1);
+  const s1 = at(S, .1), s2 = at(S, .5);
+  const legs = leg([s1.x + 2, s1.y + 3], [s1.x + 10, s1.y + 13], [s1.x + 21, s1.y + 14], 1) + leg([s1.x - 8, s1.y + 4], [s1.x - 10, s1.y + 15], [s1.x - 2, s1.y + 22], 1)
+    + leg([s2.x + 3, s2.y + 2], [s2.x + 12, s2.y + 10], [s2.x + 22, s2.y + 10], 1) + leg([s2.x - 4, s2.y + 4], [s2.x - 4, s2.y + 16], [s2.x + 6, s2.y + 22], 1);
   /* 宝珠 */
   const pearl = stage >= 6 ? (() => { const pid = puid(), x = s1.x + 23, y = s1.y + 21; return `<defs><radialGradient id="${pid}" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="9" fill="#ffd84a" opacity=".25"/><circle cx="${x}" cy="${y}" r="5.4" fill="url(#${pid})"/><path d="M${x+2} ${y-6} q4 -4 2 -9 M${x-2} ${y-6} q-3 -3 0 -7" stroke="#ffd84a" stroke-width="1.2" fill="none" opacity=".8"/>`; })() : '';
   /* 頭（右向き） */
@@ -1147,20 +1164,21 @@ function petDragon(v, mood, stage = 5){
     <path d="${spikes}" fill="${C}"/>
     ${legs}
     <path d="${body}" fill="${C}"/>
-    <path d="${inner}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/>
+    <path d="${cuts}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/><path d="${inner}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/>
     <path d="${belly}" fill="none" stroke="${L}" stroke-width=".7" opacity=".8"/>
     ${pearl}${head}${fx}`;
 }
 
 /* ゆるかわ系の飾り（成長ごと） */
-const HEADTOP = {dog:[60,38], cat:[60,40]};
+const HEADTOP = {dog:[51,33], cat:[60,40]};
 function petAcc(sp, stage, v){
   if (!HEADTOP[sp]) return '';
   const [x, y] = HEADTOP[sp]; let a = '';
-  if (stage >= 5) a += sp === 'dog'
+  const dg = sp === 'dog' ? '<g transform="translate(-9 -9)">' : '';
+  if (stage >= 5) a += dg + (sp === 'dog'
     ? `<path d="M44 85 Q60 92 76 85 L72 91 Q66 96 60 99 Q54 96 48 91 Z" fill="#e8737a" stroke="${LINE}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="54" cy="91" r="1.1" fill="#fff"/><circle cx="64" cy="93" r="1.1" fill="#fff"/><circle cx="68" cy="89" r="1.1" fill="#fff"/>`
-    : `<g transform="translate(82 42) rotate(18)"><path d="M0 0 L-8 -5 Q-10 0 -8 5 Z M0 0 L8 -5 Q10 0 8 5 Z" fill="#f0909a" stroke="${LINE}" stroke-width=".9" stroke-linejoin="round"/><circle r="2.4" fill="#f7c1c6" stroke="${LINE}" stroke-width=".9"/></g>`;
-  if (stage >= 6) a += `<path d="M45 ${sp === 'dog' ? 86 : 85} Q60 ${sp === 'dog' ? 91 : 90} 75 ${sp === 'dog' ? 86 : 85}" stroke="#6fa8d8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="${sp === 'dog' ? 92 : 91}" r="3.2" fill="#f3cf5a" stroke="${LINE}" stroke-width=".9"/>`;
+    : `<g transform="translate(82 42) rotate(18)"><path d="M0 0 L-8 -5 Q-10 0 -8 5 Z M0 0 L8 -5 Q10 0 8 5 Z" fill="#f0909a" stroke="${LINE}" stroke-width=".9" stroke-linejoin="round"/><circle r="2.4" fill="#f7c1c6" stroke="${LINE}" stroke-width=".9"/></g>`) + (dg ? '</g>' : '');
+  if (stage >= 6) a += dg + `<path d="M45 ${sp === 'dog' ? 86 : 85} Q60 ${sp === 'dog' ? 91 : 90} 75 ${sp === 'dog' ? 86 : 85}" stroke="#6fa8d8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="${sp === 'dog' ? 92 : 91}" r="3.2" fill="#f3cf5a" stroke="${LINE}" stroke-width=".9"/>` + (dg ? '</g>' : '');
   if (stage >= 7) a += `<path d="M${x-9} ${y+1} l-1 -9 l5 4 l5 -7 l5 7 l5 -4 l-1 9 z" fill="#d6c25e" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/><circle cx="${x}" cy="${y-2}" r="1.3" fill="#e8737a"/>`;
   return a;
 }
