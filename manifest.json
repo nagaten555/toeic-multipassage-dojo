@@ -1,6 +1,6 @@
 {
-  "name": "Part 7 マルチ道場",
-  "short_name": "マルチ道場",
+  "name": "マルチプルパッセージ",
+  "short_name": "マルチプル",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
