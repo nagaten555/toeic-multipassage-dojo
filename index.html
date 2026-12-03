@@ -170,6 +170,16 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vfb.o b{color:var(--ok)}.vfb.x b{color:var(--red)}
 .ver{border-top:1px solid var(--line);padding-block:14px 40px;font-size:14px;color:var(--mute)}
 .ver summary{color:var(--ink)}
+.blankm{color:var(--red);font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:.9em;background:color-mix(in srgb,var(--red) 10%,transparent);border-bottom:2px solid var(--red);padding:1px 6px;border-radius:4px}
+.vmsg{min-height:1.6em;margin-top:8px;font-weight:700}
+.vmsg.x{color:var(--red)}
+.senses{margin:8px 0;padding:0;list-style:none}
+.senses li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.witem{border-bottom:1px solid var(--line)}
+.witem summary{list-style:none;border-bottom:0}
+.witem summary::-webkit-details-marker{display:none}
+.wdet{padding:0 0 12px 46px;font-size:15px}
+.say{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.cell{transition:background .3s}}
 </style>
@@ -185,8 +195,9 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const CHANGELOG = [
+  ['1.4.0','2026-12-03','単語トレーニングを改善：例文の中に意味を色付きで表示してスペル入力、不正解の表示と「答えを見る」、回答後に「すべての意味」を表示、復習間隔を5分〜6か月に変更（初見で正解なら1か月後から）、1回の出題数と復習・新語の割合を選択可能に、6か月後の正解で記憶済み、苦手語の判定、単語一覧を専用ページに。'],
   ['1.3.0','2026-12-03','長文問題を10セット追加（ダブル D006〜D010・トリプル T006〜T010）。全20セット100問に。問題一覧をダブル→トリプルの順に並べ替え。'],
   ['1.2.0','2026-12-03','単語トレーニングを追加（例文の空欄に入力・忘却曲線に沿った自動復習・164語）。バージョン表示を追加。'],
   ['1.1.0','2026-12-03','目標750点（Reading 240→350点）と目標正答率75%を表示。'],
@@ -469,186 +480,208 @@ function result(r, saved){
   document.querySelectorAll('.ev').forEach(b => b.onclick = () => { const d = $('#doc'+b.dataset.d); d.scrollIntoView({behavior:'smooth',block:'start'}); d.classList.add('flash'); setTimeout(()=>d.classList.remove('flash'),1600); });
 }
 
-/* ---------- 単語トレーニング（例文の空欄にタイプ入力＋忘却曲線に沿った自動復習） ---------- */
+/* ---------- 単語トレーニング ----------
+  出題：例文の空欄に意味を色付きで表示 → スペルを入力
+  復習間隔：5分 → 1日 → 4日 → 7日 → 14日 → 1か月 → 2か月 → 4か月 → 6か月
+  初見で正解した単語：1か月 → 2か月 → 4か月 → 6か月
+  6か月後の復習で正解 → 記憶済み
+  苦手（スペルミス累計3回以上）：何度も入力して正解しても、1・2・4・6か月後の確認は必ず通る
+*/
 const KEY_V = 'mpdojo.vocab.v1', KEY_CW = 'mpdojo.customWords.v1';
-const IV = [0, 1, 3, 7, 14, 30, 60, 120]; // 段階ごとの次回復習までの日数
-const STAGE = ['', '覚えたて', '1日後', '3日後', '1週間後', '2週間後', '1か月後', '定着'];
+const MIN = 60000, DAY = 86400000;
+const LADDER = [5*MIN, DAY, 4*DAY, 7*DAY, 14*DAY, 30*DAY, 60*DAY, 120*DAY, 180*DAY];
+const LNAME = ['5分後', '1日後', '4日後', '7日後', '14日後', '1か月後', '2か月後', '4か月後', '6か月後'];
+const MONTH_STAGE = 5, WEAK_MISS = 3;
 let V = load(KEY_V, null) || {cards:{}, log:{}, set:{daily:10, audio:true}};
-V.cards = V.cards || {}; V.log = V.log || {}; V.set = Object.assign({daily:10, audio:true}, V.set || {});
+V.cards = V.cards || {}; V.log = V.log || {}; V.set = Object.assign({count:20, ratio:50, audio:true}, V.set || {});
+// v1.2 形式の記録を変換
+Object.values(V.cards).forEach(c => { if (typeof c.due === 'string'){ const map = [0,1,2,3,4,5,6,7]; c.s = map[Math.min(7, c.b||0)] || 0; c.due = new Date(c.due + 'T00:00:00').getTime(); c.miss = c.w || 0; c.lapses = c.w || 0; delete c.b; delete c.w; } });
 let customWords = load(KEY_CW, []);
 const saveV = () => save(KEY_V, V);
 const words = () => { const m = new Map(); (window.WORDS || []).concat(customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; };
 const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
 const today = () => dayKey(new Date());
-const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
 const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
+const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
+const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || w[5] || [[w[1], w[2]]];
 function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
-function lev(a, b){ const d = Array.from({length:a.length+1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
+function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
+function plan(s){
+  const want = V.set.count >= 9999 ? s.due + s.unseen : V.set.count;
+  let rv = Math.min(s.due, Math.round(want * V.set.ratio / 100)), nw = Math.min(s.unseen, want - rv);
+  if (rv + nw < want) rv = Math.min(s.due, want - nw);
+  if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
+  return {rv, nw};
+}
 function vstats(){
-  const t = today(), cs = Object.entries(V.cards), wm = wordMap();
-  const due = cs.filter(([k,c]) => wm.has(k) && c.due <= t).length;
-  const lg = V.log[t] || {nw:0, rv:0, ok:0, ng:0};
-  const newLeft = Math.max(0, V.set.daily - lg.nw), unseen = words().filter(w => !V.cards[w[0].toLowerCase()]).length;
+  const now = Date.now(), cs = Object.entries(V.cards), wm = wordMap();
+  const live = cs.filter(([k]) => wm.has(k));
+  const due = live.filter(([,c]) => !c.mastered && c.due <= now).length;
+  const soon = live.filter(([,c]) => !c.mastered && c.due > now && c.due - now <= 30*MIN).map(([,c]) => c.due).sort((a,b)=>a-b);
+  const lg = V.log[today()] || {nw:0, rv:0, ok:0, ng:0};
+  const unseen = words().filter(w => !V.cards[w[0].toLowerCase()]).length;
   let streak = 0; const d = new Date(); if (!V.log[dayKey(d)]) d.setDate(d.getDate()-1);
   while (V.log[dayKey(d)]) { streak++; d.setDate(d.getDate()-1); }
-  const stages = Array(8).fill(0); cs.forEach(([,c]) => stages[c.b]++);
-  const weak = cs.filter(([,c]) => c.w >= 2).length;
-  return {due, lg, newLeft: Math.min(newLeft, unseen), unseen, learned: cs.length, mastered: cs.filter(([,c]) => c.b >= 6).length, streak, stages, weak, total: words().length};
+  const stages = Array(LADDER.length).fill(0); let mastered = 0;
+  live.forEach(([,c]) => c.mastered ? mastered++ : stages[c.s]++);
+  return {due, soon, lg, unseen, learned: live.length, mastered, streak, stages, weak: live.filter(([,c]) => isWeak(c) && !c.mastered).length, total: words().length};
 }
 let vfilter = 'all', vq = '';
 function vhome(){
   cur = null; clearInterval(tick);
-  const s = vstats(), tot = s.due + s.newLeft, doneToday = s.lg.nw + s.lg.rv;
-  const goalPct = Math.round(doneToday / Math.max(1, doneToday + tot) * 100);
-  const maxSt = Math.max(1, ...s.stages.slice(1));
-  const stRows = [1,2,3,4,5,6,7].map(i => `<div class="row"><span>${i}. ${STAGE[i]}</span><div class="track"><div class="fill" style="width:${s.stages[i]/maxSt*100}%;${i>=6?'background:var(--ok)':''}"></div></div><span class="val">${s.stages[i]}語</span></div>`).join('');
-  const wm = words(); const q = vq.toLowerCase();
-  const list = wm.filter(w => { const c = V.cards[w[0].toLowerCase()];
-    if (vfilter==='learning' && !(c && c.b < 6)) return false; if (vfilter==='mastered' && !(c && c.b >= 6)) return false;
-    if (vfilter==='new' && c) return false; if (vfilter==='weak' && !(c && c.w >= 2)) return false;
-    return !q || w[0].toLowerCase().includes(q) || w[2].includes(vq); });
+  const s = vstats(), pl = plan(s), tot = pl.rv + pl.nw, doneToday = s.lg.nw + s.lg.rv;
+  const goalPct = Math.round(doneToday / Math.max(1, doneToday + s.due) * 100);
+  const maxSt = Math.max(1, s.mastered, ...s.stages);
+  const stRows = s.stages.map((n,i) => `<div class="row"><span>${LNAME[i]}</span><div class="track"><div class="fill" style="width:${n/maxSt*100}%"></div></div><span class="val">${n}語</span></div>`).join('') +
+    `<div class="row"><span>記憶済み</span><div class="track"><div class="fill" style="width:${s.mastered/maxSt*100}%;background:var(--ok)"></div></div><span class="val">${s.mastered}語</span></div>`;
   $('#app').innerHTML = `${navHtml()}
   <header class="band"><div class="wrap hero">
     <div>
       <h1>単語<br>トレーニング</h1>
-      <p class="sub">例文の空欄に単語を入力。忘れかけた頃に自動で復習が回ってきます。</p>
-      <div class="goal"><div class="gh"><span>今日の学習 ${doneToday}語</span><span>残り 復習${s.due}・新出${s.newLeft}</span></div><div class="gt"><i style="width:${tot ? goalPct : 100}%"></i></div></div>
+      <p class="sub">例文の中の意味を見て、英単語のスペルを入力。忘れかけた頃に復習が回ってきます。</p>
+      <div class="goal"><div class="gh"><span>今日の学習 ${doneToday}語</span><span>復習待ち ${s.due}語・未学習 ${s.unseen}語</span></div><div class="gt"><i style="width:${s.due ? goalPct : 100}%"></i></div></div>
       <div class="stats">
-        <div class="stat"><b>${s.learned}</b><span>学習した単語 / ${s.total}語</span></div>
-        <div class="stat"><b>${s.mastered}</b><span>定着した単語</span></div>
-        <div class="stat"><b>${s.due}</b><span>今日の復習</span></div>
-        <div class="stat"><b>${s.streak}日</b><span>連続学習</span></div>
+        <div class="stat"><b>${s.learned - s.mastered}</b><span>学習中の単語</span></div>
+        <div class="stat"><b>${s.mastered}</b><span>記憶済み（6か月後も正解）</span></div>
+        <div class="stat"><b>${s.due}</b><span>今すぐ復習できる単語</span></div>
+        <div class="stat"><b>${s.weak}</b><span>苦手な単語（スペルミス${WEAK_MISS}回以上）</span></div>
       </div>
-      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `今日の学習を始める（${tot}語）` : '今日の学習は完了！'}</button>${!tot && s.unseen ? '<button class="btn ghost" id="vmore">新しい単語をあと5語</button>' : ''}</div>
+      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `学習を始める（復習${pl.rv}・新出${pl.nw}）` : '今やる学習はありません'}</button><button class="btn ghost" id="vlistBtn">単語一覧</button></div>
+      ${s.soon.length ? `<p class="sub" style="margin:12px 0 0">あと${whenTxt(s.soon[0])}に${s.soon.length}語の復習（5分後の確認）があります。</p>` : ''}
     </div>
-    <div class="cal"><div class="calhead"><span>記憶の段階（忘却曲線）</span><span>正解するたびに次の段階へ</span></div><div class="bars light">${stRows}</div>
-      <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語はその場で覚えるまで繰り返し、翌日もう一度出題されます。</p></div>
+    <div class="cal"><div class="calhead"><span>次の復習までの段階</span><span>${s.streak}日連続で学習中</span></div><div class="bars light">${stRows}</div>
+      <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語は5分後から復習が始まります。初めて見て正解した単語は1か月後から。6か月後の復習でも正解すると記憶済みになります。</p></div>
   </div></header>
   <main class="wrap">
     <section class="two">
       <div><h2>設定</h2>
-        <label class="setrow">1日の新しい単語 <select id="vdaily">${[5,10,15,20,30].map(n => `<option ${n==V.set.daily?'selected':''}>${n}</option>`).join('')}</select> 語</label>
+        <label class="setrow">1回の出題数 <select id="vcount">${[[10,'10語'],[20,'20語'],[30,'30語'],[50,'50語'],[100,'100語'],[9999,'すべて']].map(([n,t]) => `<option value="${n}" ${n==V.set.count?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label class="setrow">復習と新語の割合 <select id="vratio">${[[100,'復習のみ'],[75,'復習75%・新語25%'],[50,'復習50%・新語50%'],[25,'復習25%・新語75%'],[0,'新語のみ']].map(([n,t]) => `<option value="${n}" ${n==V.set.ratio?'selected':''}>${t}</option>`).join('')}</select></label>
+        <p class="muted">復習待ちが足りないときは新語で、新語が足りないときは復習で出題数を補います。</p>
         <label class="setrow"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label>
-        <p class="muted">復習は毎日すべて出題されます。1日1時間学習する日は新しい単語を20〜30語にすると効果的です。</p>
       </div>
-      <div><h2>単語の追加</h2><p class="muted">words.js に追加するか、下のボタンからJSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</p>
+      <div><h2>単語の追加</h2><p class="muted">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</p>
         <div class="go" style="margin-top:6px"><button class="btn plain" id="vadd">単語を追加</button></div>
         <div id="vaddBox" hidden style="margin-top:10px"><textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div class="go" style="margin-top:8px"><button class="btn red" id="vaddOk">追加する</button></div></div>
       </div>
     </section>
-    <section>
-      <h2>単語一覧</h2>
-      <div class="tabs">${[['all','すべて'],['learning','学習中'],['mastered','定着'],['weak','苦手'],['new','未学習']].map(([k,n]) => `<button class="tab" data-vf="${k}" aria-pressed="${vfilter===k}">${n}</button>`).join('')}<input id="vsearch" class="search" placeholder="検索" value="${esc(vq)}" aria-label="単語を検索"></div>
-      <div class="wlist">${list.slice(0, 300).map(w => { const c = V.cards[w[0].toLowerCase()]; return `<div class="wrow"><button class="say" data-say="${esc(w[0])}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span class="st ${c ? (c.b>=6?'m':'l') : ''}">${c ? STAGE[c.b] : '未学習'}${c && c.w>=2 ? '・苦手' : ''}</span></div>`; }).join('') || '<p class="muted">該当する単語はありません。</p>'}</div>
-    </section>
-    <p class="muted" style="padding-bottom:40px">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>
+    <p class="muted">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
   </main>`;
   bindNav();
   if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
-  if ($('#vmore')) $('#vmore').onclick = () => vstart(5);
-  $('#vdaily').onchange = e => { V.set.daily = +e.target.value; saveV(); vhome(); };
+  $('#vlistBtn').onclick = () => { window.scrollTo(0,0); vlist(); };
+  $('#vcount').onchange = e => { V.set.count = +e.target.value; saveV(); vhome(); };
+  $('#vratio').onchange = e => { V.set.ratio = +e.target.value; saveV(); vhome(); };
   $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
-  document.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vfilter = b.dataset.vf; vhome(); });
-  $('#vsearch').oninput = e => { vq = e.target.value; clearTimeout(vhome.t); vhome.t = setTimeout(() => { vhome(); const i = $('#vsearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
-  document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
   $('#vadd').onclick = () => $('#vaddBox').hidden = false;
   $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
     const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
     const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
     customWords = customWords.concat(add); save(KEY_CW, customWords); toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); vhome(); };
 }
+function sensesHtml(w){ return `<ul class="senses">${sensesOf(w).map(([p,m]) => `<li><span class="chip">${esc(p)}</span> ${esc(m)}</li>`).join('')}</ul>`; }
+function vlist(){
+  cur = null;
+  const q = vq.toLowerCase();
+  const list = words().filter(w => { const c = V.cards[w[0].toLowerCase()];
+    if (vfilter==='learning' && !(c && !c.mastered)) return false; if (vfilter==='mastered' && !(c && c.mastered)) return false;
+    if (vfilter==='new' && c) return false; if (vfilter==='weak' && !isWeak(c)) return false;
+    return !q || w[0].toLowerCase().includes(q) || w[2].includes(vq); });
+  $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="vback">← 戻る</button><span class="ttl">単語一覧（${list.length}語）</span></div></div>
+  <main class="wrap" style="padding-block:16px 60px">
+    <div class="tabs">${[['all','すべて'],['learning','学習中'],['mastered','記憶済み'],['weak','苦手'],['new','未学習']].map(([k,n]) => `<button class="tab" data-vf="${k}" aria-pressed="${vfilter===k}">${n}</button>`).join('')}<input id="vsearch" class="search" placeholder="英語・日本語で検索" value="${esc(vq)}" aria-label="単語を検索"></div>
+    <div class="wlist">${list.map(w => { const c = V.cards[w[0].toLowerCase()]; return `<details class="witem"><summary class="wrow"><span class="say" data-say="${esc(w[0])}" role="button" aria-label="発音">▶</span><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span class="st ${c ? (c.mastered?'m':'l') : ''}">${c ? (c.mastered ? '記憶済み' : '学習中') : '未学習'}${isWeak(c) ? '・苦手' : ''}</span></summary>
+      <div class="wdet">${sensesHtml(w)}<p class="vsent" style="font-size:16px">${esc(w[3].replace(/[{}]/g,''))}</p><p class="vja">${esc(w[4])}</p>${c ? `<p class="muted">${esc(stageLabel(c))}${c.mastered ? '' : `（次の復習：${whenTxt(c.due)}）`}・スペルミス ${c.miss||0}回</p>` : ''}</div></details>`; }).join('') || '<p class="muted">該当する単語はありません。</p>'}</div>
+  </main>`;
+  $('#vback').onclick = () => { window.scrollTo(0,0); vhome(); };
+  document.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vfilter = b.dataset.vf; vlist(); });
+  $('#vsearch').oninput = e => { vq = e.target.value; clearTimeout(vlist.t); vlist.t = setTimeout(() => { vlist(); const i = $('#vsearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); speak(b.dataset.say); });
+}
 function vstart(extra){
-  const t = today(), wm = wordMap(), s = vstats();
-  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && c.due <= t).sort((a,b) => a[1].due < b[1].due ? -1 : 1).map(([k]) => wm.get(k));
-  const fresh = words().filter(w => !V.cards[w[0].toLowerCase()]).slice(0, extra || s.newLeft);
-  const queue = [];
-  due.forEach(w => queue.push({w, t:'quiz'}));
-  fresh.forEach((w, i) => { queue.push({w, t:'intro', isNew:true}); });
-  // 新出語は紹介カードの3枚後にクイズを入れる
-  const q2 = []; const pending = [];
-  queue.forEach(it => { q2.push(it); if (it.t === 'intro') pending.push({at: q2.length + 2, item: {w: it.w, t:'quiz', isNew:true}}); while (pending.length && pending[0].at <= q2.length) q2.push(pending.shift().item); });
-  pending.forEach(p => q2.push(p.item));
-  cur = {vocab: true, q: q2, i: 0, first: {}, res: {ok:0, ng:0, hint:0}, wrong: []};
+  const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s);
+  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => a[1].due - b[1].due).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
+  const fresh = words().filter(w => !V.cards[w[0].toLowerCase()]).slice(0, pl.nw).map(w => ({w, isNew: true}));
+  // 復習と新語を交互に混ぜる
+  const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
+  while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
+  cur = {vocab: true, q, i: 0, res: {first:0, later:0}, wrong: []};
   window.scrollTo(0,0); vcard();
 }
 function vcard(){
   const c = cur; if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
-  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング</span><span class="timer">${c.i+1} / ${c.q.length}</span></div><div class="tbar"><i style="width:${c.i/c.q.length*100}%"></i></div></div>`;
-  const sentHl = w[3].replace(/\{([^}]+)\}/, (m, a) => `\u0001${a}\u0002`);
-  const hl = esc(sentHl).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
-  if (it.t === 'intro'){
-    $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
-      <span class="vnew">NEW</span>
-      <div class="vword">${esc(w[0])}</div>
-      <div class="vmean"><span class="chip">${esc(w[1])}</span> ${esc(w[2])}</div>
-      <p class="vsent">${hl}</p><p class="vja">${esc(w[4])}</p>
-      <div class="go"><button class="btn plain" id="say">▶ 発音を聞く</button><button class="btn red" id="next">覚えた → 次へ</button></div>
-    </div></main>`;
-    if (V.set.audio) speak(w[0]);
-    $('#say').onclick = () => speak(w[0] + '. ' + w[3].replace(/[{}]/g, ''));
-    $('#next').onclick = () => { c.i++; vcard(); };
-  } else {
-    const blank = ans.split('').map((ch, i) => i === 0 ? ch : (/[a-z]/i.test(ch) ? '_' : ch)).join('');
-    const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blank" id="blank">${esc(blank)}</span>`);
-    $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
-      <p class="vja big2">${esc(w[4])}</p>
-      <p class="vsent">${sent}</p>
-      <p class="muted">${esc(w[1])}：${esc(w[2])}　（${ans.length}文字）</p>
-      <form id="vf" autocomplete="off"><input id="vin" class="vin" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答えを入力" placeholder="空欄に入る単語を入力"><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="giveup">わからない</button><button class="btn red">答える</button></div></form>
-      <div id="fb"></div>
-    </div></main>`;
-    let hints = 1; const inp = $('#vin'); setTimeout(() => inp.focus(), 50);
-    $('#hint').onclick = () => { hints = Math.min(ans.length, hints + 1); it.hinted = true; $('#blank').textContent = ans.slice(0, hints) + blank.slice(hints); inp.focus(); };
-    const judge = (given) => {
-      const g = given.trim().toLowerCase(), a = ans.toLowerCase();
-      let r = g === a ? 'ok' : (g && a.length >= 5 && lev(g, a) === 1 ? 'close' : 'ng');
-      if (given === null) r = 'ng';
-      if (r !== 'ng' && it.hinted) r = 'hint';
-      vresult(it, r, given || '');
-    };
-    $('#vf').onsubmit = e => { e.preventDefault(); if (!inp.value.trim()) { inp.focus(); return; } judge(inp.value); };
-    $('#giveup').onclick = () => judge(null);
-  }
-  $('#quit').onclick = () => { if (!confirmQuit()) return; mode = 'vocab'; vhome(); };
+  it.miss = 0; it.revealed = false; it.hints = 0;
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${c.i+1} / ${c.q.length}</span></div><div class="tbar"><i style="width:${c.i/c.q.length*100}%"></i></div></div>`;
+  const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
+  $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
+    <p class="vsent">${sent}</p>
+    <p class="vja">${esc(w[4])}</p>
+    <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.length}文字）<span id="hintTxt"></span></p>
+    <form id="vf" autocomplete="off"><input id="vin" class="vin" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答えを入力" placeholder="スペルを入力"><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
+    <div id="fb"></div>
+  </div></main>`;
+  const inp = $('#vin'), msg = $('#msg'); setTimeout(() => inp.focus(), 50);
+  $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
+  $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
+  $('#vf').onsubmit = e => { e.preventDefault(); const g = inp.value.trim(); if (!g) { inp.focus(); return; }
+    if (g.toLowerCase() === ans.toLowerCase()) return vresult(it);
+    it.miss++; msg.className = 'vmsg x';
+    msg.innerHTML = it.revealed ? `× スペルが違います。答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `× スペルが違います（${it.miss}回目）。もう一度入力するか、「答えを見る」を押してください。`;
+    inp.select(); };
+  $('#quit').onclick = () => { if (!confirmQuit()) return; vhome(); };
 }
-function vresult(it, r, given){
-  const c = cur, w = it.w, k = w[0].toLowerCase(), ans = ansOf(w), lg = tlog();
-  // 最初の回答だけで記憶の段階を決める
-  if (!c.first[k]){
-    c.first[k] = r;
-    const card = V.cards[k] || {b:0, due:today(), n:0, w:0, first:today()};
-    if (it.isNew && !V.cards[k]) lg.nw++; else lg.rv++;
-    if (r === 'ok' || r === 'close'){ card.b = it.isNew ? 1 : Math.min(7, card.b + 1); lg.ok++; c.res.ok++; }
-    else if (r === 'hint'){ card.b = Math.max(1, card.b); c.res.hint++; lg.ok++; }
-    else { card.b = 1; card.w++; lg.ng++; c.res.ng++; c.wrong.push(w); }
-    card.due = addDays(IV[card.b]); card.n++; card.last = today();
-    V.cards[k] = card; saveV();
+function vresult(it){
+  const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
+  const firstTry = !it.miss && !it.revealed && !it.hints;
+  const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
+  const isNewCard = !V.cards[k];
+  card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
+  let note;
+  if (isNewCard){
+    lg.nw++;
+    if (firstTry){ card.s = MONTH_STAGE; card.known = true; note = '初めてで正解！ 次は1か月後に確認します。'; }
+    else { card.s = 0; note = '覚えたての単語です。5分後にもう一度出題します。'; }
+  } else {
+    lg.rv++;
+    if (firstTry){
+      if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
+      else { card.s++; note = `正解。次は${LNAME[card.s]}に復習します。`; }
+    } else {
+      card.lapses = (card.lapses || 0) + 1;
+      // 苦手な単語：入力を繰り返して正解しても、1か月以降の確認段階は省略しない（短い間隔から確実にやり直し）
+      card.s = 0; note = isWeak(card) ? '苦手な単語です。5分後から復習し直し、1・2・4・6か月後の確認まで必ず出題します。' : '5分後にもう一度出題します。';
+    }
   }
-  // 間違えた単語は覚えるまでその場で繰り返す
-  if (r === 'ng' || r === 'hint') c.q.splice(Math.min(c.q.length, c.i + 4), 0, {w, t:'quiz', retry:true});
+  if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; c.wrong.push(w); }
+  card.due = card.mastered ? Infinity : now + LADDER[card.s]; card.n++; card.last = today();
+  V.cards[k] = card; saveV();
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
-  const head = {ok:['○ 正解！', 'o'], close:[`△ 惜しい！ 正しいつづりは ${ans}`, 'o'], hint:['○ ヒントありで正解（もう一度出題します）', 'o'], ng:[`× 正解は ${ans}`, 'x']}[r];
   $('#vf').hidden = true;
-  $('#fb').innerHTML = `<div class="vfb ${head[1]}"><b>${esc(head[0])}</b>${r==='ng' && given ? `<span class="muted">　あなたの答え：${esc(given)}</span>` : ''}</div>
+  $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
-    <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}${V.cards[k] ? `　<span class="muted">次の復習：${V.cards[k].due === addDays(1) ? '明日' : V.cards[k].due.slice(5).replace('-','/')}</span>` : ''}</p>
-    <div class="go"><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
+    <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
+    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}</p>
+    <div id="allS" hidden>${sensesHtml(w)}</div>
+    <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   if (V.set.audio) speak(w[3].replace(/[{}]/g, ''));
+  $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = () => speak(w[3].replace(/[{}]/g, ''));
   const nx = $('#next2'); nx.focus(); nx.onclick = () => { c.i++; vcard(); };
 }
 function vend(){
   const c = cur, s = vstats();
   $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">単語トレーニング</p>
-    <div class="res-top"><div class="big">${c.res.ok + c.res.hint}<span style="font-size:.45em">/${c.res.ok + c.res.hint + c.res.ng}</span></div>
-    <div class="stats"><div class="stat"><b>${s.lg.nw}</b><span>今日覚えた新しい単語</span></div><div class="stat"><b>${s.lg.rv}</b><span>今日復習した単語</span></div></div></div>
-    <p style="margin:14px 0 0">${c.res.ng ? '間違えた単語は明日もう一度出題されます。' : 'すべて正解しました！'}${s.due + s.newLeft ? '' : ' 今日の学習は完了です。'}</p>
-    <div class="go"><button class="btn red" id="vback">単語ホームへ</button></div></div></header>
-  <main class="wrap"><section>${c.wrong.length ? `<h2>間違えた単語</h2><div class="wlist">${c.wrong.map(w => `<div class="wrow"><button class="say" data-say="${esc(w[0])}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span></span></div>`).join('')}</div>` : ''}</section></main>`;
+    <div class="res-top"><div class="big">${c.res.first}<span style="font-size:.45em">/${c.res.first + c.res.later}</span></div>
+    <div class="stats"><div class="stat"><b>${s.lg.nw}</b><span>今日の新しい単語</span></div><div class="stat"><b>${s.lg.rv}</b><span>今日復習した単語</span></div></div></div>
+    <p style="margin:14px 0 0">一発で正解した単語の数です。${c.wrong.length ? `間違えた${c.wrong.length}語は5分後に復習できます。` : 'すべて一発で正解しました！'}</p>
+    <div class="go"><button class="btn red" id="vagain">もう1セット学習する</button><button class="btn ghost" id="vback">単語ホームへ</button></div></div></header>
+  <main class="wrap"><section>${c.wrong.length ? `<h2>間違えた単語</h2><div class="wlist">${c.wrong.map(w => `<details class="witem"><summary class="wrow"><span class="say" data-say="${esc(w[0])}" role="button" aria-label="発音">▶</span><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span></span></summary><div class="wdet">${sensesHtml(w)}</div></details>`).join('')}</div>` : ''}</section></main>`;
   $('#vback').onclick = vhome;
-  document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+  $('#vagain').onclick = () => vstart(0);
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); speak(b.dataset.say); });
   window.scrollTo(0,0);
 }
 
