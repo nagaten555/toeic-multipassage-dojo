@@ -244,8 +244,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.7.0';
 const CHANGELOG = [
+  ['2.7.0','2026-12-03','犬の5犬種を柴犬・ラブラドールレトリバー・ゴールデンレトリバー・ミニチュアシュナウザー・コーギーに変更し、参考イメージの雰囲気に近づけました。'],
   ['2.6.0','2026-12-03','竜を新しい参考イメージに合わせて描き直し（左を向いた頭、横長にうねる胴、広げた4本足、炎のような尾）。'],
   ['2.5.0','2026-12-03','犬は大きな頭と横向きに座る体のちびキャラに、竜は黒いシルエットに白い切り込み線・S字にうねる長い胴・炎の背びれに描き直し。'],
   ['2.4.0','2026-12-03','ペットの絵を参考イメージの雰囲気にさらに近づけました。猫は手描き風の線と小さな目、犬は太めの線と笑顔、鯉は大きくしなる体と筋の入ったひれ、竜は炎のようなたてがみとうろこの白線。'],
@@ -741,10 +742,11 @@ function vend(){
 const SPECIES = {
   dog:    {name:'犬', egg:['#fff4e3','#e3a35c'], v:[
     {n:'柴犬', br:'shiba', c:'#e2ab6c', l:'#fbf3e6'},
-    {n:'ポメラニアン', br:'pom', c:'#e9b77a', l:'#fbf0de'},
-    {n:'トイプードル', br:'poodle', c:'#d6a06d', l:'#e8c093'},
-    {n:'コーギー', br:'corgi', c:'#e5a35f', l:'#fffdf8'},
-    {n:'フレンチブルドッグ', br:'frenchie', c:'#4a4547', l:'#f7f2ea'}]},
+    {n:'ラブラドールレトリバー', br:'lab', c:'#5b4038', l:'#7a5a4e'},
+    {n:'ゴールデンレトリバー', br:'golden', c:'#f3cd88', l:'#fbe8c2', d:'#d9a85c'},
+    {n:'ミニチュアシュナウザー', br:'schnauzer', c:'#aeacb6', l:'#f6f4f1', d:'#8d8a96'},
+    {n:'コーギー', br:'corgi', c:'#e5a35f', l:'#fffdf8'}]},
+
   cat:    {name:'猫', egg:['#f8f2e6','#b9a48a'], v:[
     {n:'三毛猫', c:'#f6efd9', patch:['#a4886a','#6e6560']},
     {n:'黒猫', c:'#7e7d85', eye:'#86c3c0', dark:true},
@@ -896,55 +898,51 @@ function petDog(v, mood){
     head = `<path d="${headRound}" fill="${c}"/>`;
     mask = `<g clip-path="url(#${cid})"><path d="M30 76 C38 64 50 66 60 72 C70 66 82 64 90 76 L90 92 L30 92 Z" fill="${l}"/><ellipse cx="49" cy="54" rx="3" ry="2" fill="${l}"/><ellipse cx="71" cy="54" rx="3" ry="2" fill="${l}"/></g>`;
     body = `<path d="${bodyP}" fill="${c}" ${ST}/><path d="M50 86 C52 96 68 96 70 86 Z" fill="${l}"/>`;
-  } else if (v.br === 'pom'){
-    tail = `<g transform="${wag}">${`<path d="${fluff(82, 92, 10, 8, 9, .25)}" fill="${l}" ${ST}/>`}</g>`;
-    ears = `<path d="M40 46 L42 32 L52 40 Z M80 46 L78 32 L68 40 Z" fill="${c}" ${ST}/>`;
-    head = `<path d="${fluff(60, 62, 29, 26, 18, .14, .1)}" fill="${c}"/>`;
-    mask = `<g clip-path="url(#${cid})"><ellipse cx="60" cy="76" rx="15" ry="10" fill="${l}"/></g>`;
-    body = `<path d="${fluff(60, 98, 21, 15, 14, .16)}" fill="${c}" ${ST}/><path d="${fluff(60, 88, 15, 7, 10, .3)}" fill="${l}"/>`;
-    o.r = 1.05;
-  } else if (v.br === 'poodle'){
-    tail = `<g transform="${wag}"><path d="${fluff(84, 90, 6, 6, 8, .25)}" fill="${c}" ${ST}/></g>`;
-    const curls = (cx, cy) => `<path d="${fluff(cx, cy, 8, 12, 9, .22)}" fill="${c}" ${ST}/>`;
-    ears = curls(33, 70) + curls(87, 70);
-    head = `<path d="${fluff(60, 62, 27, 25, 15, .16)}" fill="${c}"/>`;
-    mask = `<path d="${fluff(60, 40, 13, 8, 9, .25)}" fill="${l}" ${ST}/><ellipse cx="60" cy="75" rx="10" ry="7.5" fill="${l}"/>`;
-    body = `<path d="${fluff(60, 99, 19, 14, 13, .16)}" fill="${c}" ${ST}/>`;
-    extra = ears;
+  } else if (v.br === 'lab' || v.br === 'golden'){
+    /* 垂れ耳（頭の上に重ねる） */
+    const g = v.br === 'golden';
+    const earL = g ? 'M45 40 C35 38 27 45 26 56 C25 62 27 67 30 68 C31 71 35 71 36 68 C38 70 41 68 40 64 C42 60 43 52 47 46 Z'
+                   : 'M46 40 C36 38 27 45 26 56 C25 64 29 69 34 67 C39 65 41 56 44 48 Z';
+    const earR = earL.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m0, x, y) => `${f1(120 - +x)} ${y}`);
+    head = `<path d="${headRound}" fill="${c}"/>`;
+    mask = g ? `<g clip-path="url(#${cid})"><ellipse cx="60" cy="76" rx="14" ry="9" fill="${l}"/></g>` : `<g clip-path="url(#${cid})"><ellipse cx="60" cy="75" rx="12" ry="8" fill="${l}" opacity=".7"/></g>`;
+    extra = `<path d="${earL}" fill="${c}" ${ST}/><path d="${earR}" fill="${c}" ${ST}/>` + (g ? `<path d="M33 52 Q31 58 32 63 M87 52 Q89 58 88 63" stroke="${v.d}" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : '');
+    if (!g) o.ink = '#1e130e';
+  } else if (v.br === 'schnauzer'){
+    ears = `<path d="M37 50 C35 40 39 33 47 33 C52 36 53 42 51 48 Z M83 50 C85 40 81 33 73 33 C68 36 67 42 69 48 Z" fill="${v.d}" ${ST}/><path d="M40 47 C42 43 44 40 48 38 M80 47 C78 43 76 40 72 38" stroke="${LINE}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    head = `<path d="${headRound}" fill="${c}"/>`;
+    mask = `<g clip-path="url(#${cid})"><path d="${fluff(60, 79, 19, 12, 13, .22)}" fill="${l}"/></g>`;
+    extra = `<path d="${fluff(60, 80, 18, 11, 13, .22, .2)}" fill="none" ${ST} stroke-width="1.4"/>`
+      + `<path d="M41 56 Q43 51 49 52 Q54 52 56 55 Q52 54 49 56 Q45 55 41 56 Z M79 56 Q77 51 71 52 Q66 52 64 55 Q68 54 71 56 Q75 55 79 56 Z" fill="${l}" ${ST} stroke-width="1.2"/>`;
   } else if (v.br === 'corgi'){
     ears = `<path d="M34 58 C30 44 31 30 34 22 C42 24 50 32 55 42 Z M86 58 C90 44 89 30 86 22 C78 24 70 32 65 42 Z" fill="${c}" ${ST}/><path d="M38 50 C36 42 36 32 38 28 C43 30 48 35 51 41 Z M82 50 C84 42 84 32 82 28 C77 30 72 35 69 41 Z" fill="#f6d3bf"/>`;
     head = `<path d="${headRound}" fill="${c}"/>`;
     mask = `<g clip-path="url(#${cid})"><path d="M56 36 L64 36 L66 58 C76 64 88 72 90 92 L30 92 C32 72 44 64 54 58 Z" fill="${l}"/></g>`;
     body = `<path d="${bodyP}" fill="${c}" ${ST}/><path d="M48 86 C50 100 70 100 72 86 Z" fill="${l}"/>`;
-  } else {
-    /* フレンチブルドッグ */
-    ears = `<path d="M34 56 C26 44 28 28 36 24 C44 26 50 36 52 44 Z M86 56 C94 44 92 28 84 24 C76 26 70 36 68 44 Z" fill="${c}" ${ST}/><path d="M37 48 C33 40 34 31 38 29 C42 31 46 37 48 43 Z M83 48 C87 40 86 31 82 29 C78 31 74 37 72 43 Z" fill="#e8a4a4"/>`;
-    head = `<path d="M32 60 C32 44 44 38 60 38 C76 38 88 44 88 60 C88 78 78 88 60 88 C42 88 32 78 32 60 Z" fill="${c}"/>`;
-    mask = `<g clip-path="url(#${cid})"><path d="M56 38 L64 38 L65 62 C72 66 76 72 76 80 C72 88 48 88 44 80 C44 72 48 66 55 62 Z" fill="${l}"/></g><path d="M52 68 C55 66 65 66 68 68" fill="none" stroke="${LINE}" stroke-width="1" opacity=".6"/>`;
-    body = `<path d="${bodyP}" fill="${c}" ${ST}/><path d="M50 86 C52 98 68 98 70 86 Z" fill="${l}"/>`;
-    o.ring = '#9a8a80';
   }
-  const headOutline = v.br === 'pom' ? fluff(60, 62, 29, 26, 18, .14, .1) : v.br === 'poodle' ? fluff(60, 62, 27, 25, 15, .16) : v.br === 'frenchie' ? 'M32 60 C32 44 44 38 60 38 C76 38 88 44 88 60 C88 78 78 88 60 88 C42 88 32 78 32 60 Z' : headRound;
-  const ey = v.br === 'pom' ? 62 : 61, my = v.br === 'pom' ? 74 : 73;
+  const headOutline = headRound;
+  const ey = 61, my = 73;
   const nose = `<path d="M56.6 ${my-5} Q60 ${my-6.6} 63.4 ${my-5} Q63 ${my-2} 60 ${my-1.4} Q57 ${my-2} 56.6 ${my-5} Z" fill="#3d2e26"/><path d="M60 ${my-1.4} v1.4" stroke="#3d2e26" stroke-width="1.2"/>`;
   /* 体：横向きに座る（頭は大きく左寄り、体は右へ） */
-  const fluffy = v.br === 'pom' || v.br === 'poodle';
-  const front = v.br === 'corgi' || v.br === 'frenchie' ? l : c;
+  const fluffy = false, furLeg = v.br === 'schnauzer';
+  const front = v.br === 'corgi' || v.br === 'schnauzer' ? l : c;
   const TORSO = 'M40 88 C40 78 54 74 68 78 C84 82 94 92 92 104 C90 112 80 114 68 113 L44 113 C40 106 39 96 40 88 Z';
   let sideTail = '';
   if (v.br === 'shiba') sideTail = `<g transform="${wag.replace('76 100', '90 90')}"><path d="M88 94 C99 90 102 77 95 72 C89 69 85 76 90 80 C93 84 89 87 86 87 Z" fill="${c}" ${ST}/><path d="M94 75 C97 78 96 82 93 83" stroke="${l}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
-  else if (v.br === 'pom') sideTail = `<g transform="${wag.replace('76 100', '88 88')}"><path d="${fluff(91, 84, 9, 8, 10, .28)}" fill="${l}" ${ST}/></g>`;
-  else if (v.br === 'poodle') sideTail = `<g transform="${wag.replace('76 100', '90 92')}"><path d="M88 96 L94 86" stroke="${LINE}" stroke-width="4.2" stroke-linecap="round"/><path d="M88 96 L94 86" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><path d="${fluff(95, 83, 5.6, 5.6, 8, .28)}" fill="${c}" ${ST}/></g>`;
+  else if (v.br === 'lab') sideTail = `<g transform="${wag.replace('76 100', '88 100')}"><path d="M86 104 C96 106 104 98 102 88 C101 84 97 85 98 89 C99 96 93 99 86 98 Z" fill="${c}" ${ST}/></g>`;
+  else if (v.br === 'golden') sideTail = `<g transform="${wag.replace('76 100', '88 102')}"><path d="M86 106 C94 110 102 108 106 100 C104 100 106 97 104 96 C106 94 104 91 102 92 C101 88 98 89 98 92 C97 98 93 100 86 100 Z" fill="${c}" ${ST}/><path d="M92 104 Q98 103 101 98 M95 107 Q101 105 104 100" stroke="${v.d}" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>`;
+  else if (v.br === 'schnauzer') sideTail = `<g transform="${wag.replace('76 100', '88 92')}"><path d="M87 94 C90 88 92 84 95 80 C97 79 98 81 97 83 C95 87 93 91 91 96 Z" fill="${v.d}" ${ST}/></g>`;
   else sideTail = `<path d="M89 96 Q95 93 94 88 Q91 90 88 92 Z" fill="${c}" ${ST}/>`;
-  const torso = v.br === 'pom' ? `<path d="${fluff(67, 98, 25, 16, 16, .14)}" fill="${c}" ${ST}/>` : v.br === 'poodle' ? `<path d="${fluff(67, 99, 23, 14, 14, .16)}" fill="${c}" ${ST}/>` : `<path d="${TORSO}" fill="${c}" ${ST}/>`;
-  const haunch2 = v.br === 'pom' ? `<path d="${fluff(79, 102, 11, 10, 9, .2)}" fill="${c}" ${ST}/>` : v.br === 'poodle' ? `<path d="${fluff(79, 102, 11, 10, 10, .2)}" fill="${c}" ${ST}/>` : `<path d="M68 104 C68 94 76 90 82 92 C90 94 92 104 88 109 C84 112 72 112 68 104 Z" fill="${c}" ${ST}/>`;
+  const torso = `<path d="${TORSO}" fill="${c}" ${ST}/>`;
+  const haunch2 = `<path d="M68 104 C68 94 76 90 82 92 C90 94 92 104 88 109 C84 112 72 112 68 104 Z" fill="${c}" ${ST}/>` + (furLeg ? `<path d="${fluff(84, 106, 7, 5, 8, .22)}" fill="${l}" ${ST}/>` : '');
   const hindPaw = `<ellipse cx="86" cy="111.4" rx="7" ry="3.8" fill="${front}" ${ST}/>`;
-  const chest = fluffy ? (v.br === 'pom' ? `<path d="${fluff(48, 90, 14, 12, 12, .22)}" fill="${l}" ${ST}/>` : '') : `<path d="M40 86 C41 98 50 101 57 93 C56 84 46 80 40 86 Z" fill="${l}"/>`;
-  const leg = (x, col) => fluffy ? `<path d="${fluff(x + 4, 104, 5, 8.5, 8, .2)}" fill="${col}" ${ST}/>` : `<path d="M${x} 92 L${x} 110 L${x + 8} 110 L${x + 8} 92" fill="${col}" ${ST}/>`;
+  const chest = v.br === 'golden' || v.br === 'schnauzer' ? `<path d="${fluff(47, 89, 9, 8, 9, .22)}" fill="${l}"/>` : `<path d="M40 86 C41 98 50 101 57 93 C56 84 46 80 40 86 Z" fill="${l}"/>`;
+  const leg = (x, col) => furLeg ? `<path d="${fluff(x + 4, 103, 6, 9, 9, .2)}" fill="${l}" ${ST}/>` : fluffy ? `<path d="${fluff(x + 4, 104, 5, 8.5, 8, .2)}" fill="${col}" ${ST}/>` : `<path d="M${x} 92 L${x} 110 L${x + 8} 110 L${x + 8} 92" fill="${col}" ${ST}/>`;
   const pawF = x => `<ellipse cx="${x + 4}" cy="111.4" rx="5.6" ry="3.6" fill="${fluffy ? c : front}" ${ST}/><path d="M${x + 2.6} 113.6 v-2 M${x + 5.4} 113.6 v-2" stroke="${LINE}" stroke-width="1" stroke-linecap="round"/>`;
   const bodyAll = `${sideTail}${torso}${haunch2}${hindPaw}${leg(52, fluffy ? c : (v.br === 'shiba' ? c : front))}${pawF(52)}${chest}${leg(42, fluffy ? c : front)}${pawF(42)}`;
-  const headG = `<g transform="translate(51 55) scale(.86) translate(-60 -62)">${v.br === 'poodle' ? '' : ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, Object.assign({open: v.br !== 'poodle'}, o))}</g>`;
-  return `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${bodyAll}${headG}`;
+  const headG = `<g transform="translate(51 55) scale(.86) translate(-60 -62)">${ears}${head}${mask}<path d="${headOutline}" fill="none" ${ST}/>${extra}${nose}${yuruFace(49, 71, ey, 60, my, mood, Object.assign({open: true}, o))}</g>`;
+  const out = `<defs><clipPath id="${cid}"><path d="${headOutline}"/></clipPath></defs>${bodyAll}${headG}`;
+  return v.br === 'lab' ? out.split(LINE).join('#24150f') : out;
 }
 
 /* ---- 猫（ゆるかわ） ---- */
