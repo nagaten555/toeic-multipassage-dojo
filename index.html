@@ -192,11 +192,13 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 
 <script src="sets.js"></script>
 <script src="words.js"></script>
+<script src="words-ext.js"></script>
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const CHANGELOG = [
+  ['1.5.0','2026-12-03','TOEIC 頻出語を追加（第1弾 245語、合計409語）。TOEIC Service List / Business Service List を参考に選定し、例文・和訳・すべての意味はオリジナル。'],
   ['1.4.0','2026-12-03','単語トレーニングを改善：例文の中に意味を色付きで表示してスペル入力、不正解の表示と「答えを見る」、回答後に「すべての意味」を表示、復習間隔を5分〜6か月に変更（初見で正解なら1か月後から）、1回の出題数と復習・新語の割合を選択可能に、6か月後の正解で記憶済み、苦手語の判定、単語一覧を専用ページに。'],
   ['1.3.0','2026-12-03','長文問題を10セット追加（ダブル D006〜D010・トリプル T006〜T010）。全20セット100問に。問題一覧をダブル→トリプルの順に並べ替え。'],
   ['1.2.0','2026-12-03','単語トレーニングを追加（例文の空欄に入力・忘却曲線に沿った自動復習・164語）。バージョン表示を追加。'],
@@ -498,13 +500,14 @@ V.cards = V.cards || {}; V.log = V.log || {}; V.set = Object.assign({count:20, r
 Object.values(V.cards).forEach(c => { if (typeof c.due === 'string'){ const map = [0,1,2,3,4,5,6,7]; c.s = map[Math.min(7, c.b||0)] || 0; c.due = new Date(c.due + 'T00:00:00').getTime(); c.miss = c.w || 0; c.lapses = c.w || 0; delete c.b; delete c.w; } });
 let customWords = load(KEY_CW, []);
 const saveV = () => save(KEY_V, V);
-const words = () => { const m = new Map(); (window.WORDS || []).concat(customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; };
+const parseExt = () => (parseExt.c = parseExt.c || (window.WORDS_EXT || []).map(l => { const f = l.split('|'); if (f.length < 5) return null; const sn = (f[5] || '').split(';').filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }); return [f[0], f[1], f[2], f[3], f[4], sn.length ? sn : null]; }).filter(Boolean));
+const words = () => (words.c = words.c || (() => { const m = new Map(); (window.WORDS || []).concat(parseExt(), customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; })());
 const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
 const today = () => dayKey(new Date());
 const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
 const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
-const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || w[5] || [[w[1], w[2]]];
+const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || (Array.isArray(w[5]) ? w[5] : null) || [[w[1], w[2]]];
 function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
@@ -579,7 +582,7 @@ function vhome(){
   $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
     const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
     const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
-    customWords = customWords.concat(add); save(KEY_CW, customWords); toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); vhome(); };
+    customWords = customWords.concat(add); save(KEY_CW, customWords); words.c = null; toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); vhome(); };
 }
 function sensesHtml(w){ return `<ul class="senses">${sensesOf(w).map(([p,m]) => `<li><span class="chip">${esc(p)}</span> ${esc(m)}</li>`).join('')}</ul>`; }
 function vlist(){
