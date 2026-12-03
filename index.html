@@ -244,8 +244,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const CHANGELOG = [
+  ['2.6.0','2026-12-03','竜を新しい参考イメージに合わせて描き直し（左を向いた頭、横長にうねる胴、広げた4本足、炎のような尾）。'],
   ['2.5.0','2026-12-03','犬は大きな頭と横向きに座る体のちびキャラに、竜は黒いシルエットに白い切り込み線・S字にうねる長い胴・炎の背びれに描き直し。'],
   ['2.4.0','2026-12-03','ペットの絵を参考イメージの雰囲気にさらに近づけました。猫は手描き風の線と小さな目、犬は太めの線と笑顔、鯉は大きくしなる体と筋の入ったひれ、竜は炎のようなたてがみとうろこの白線。'],
   ['2.3.0','2026-12-03','ペットを参考イメージに合わせて描き直し。犬は5犬種（柴犬・ポメラニアン・トイプードル・コーギー・フレンチブルドッグ）、猫は5毛色のゆるかわ、鯉は上から見た錦鯉（紅白・大正三色・黄金・昭和三色・丹頂）、竜は黒いシルエット調の東洋の龍に。'],
@@ -1092,48 +1093,44 @@ function petKoi(v, mood, stage = 5, photo = false){
 /* ---- 竜（東洋の龍・シルエット調） ---- */
 function petDragon(v, mood, stage = 5){
   const droop = mood === 'sad' ? 6 : mood === 'limp' ? 14 : 0;
-  const N = [76, 36 + droop];
+  /* 右向きに描いて最後に左右反転（頭が左を向く）。横長にうねる胴 */
+  const N = [86, 48 + droop * .6];
   const S = spineOf([
-    [N, [62, 26 + droop * .5], [38, 28], [38, 46]],
-    [[38, 46], [38, 62], [74, 54], [80, 70]],
-    [[80, 70], [86, 88], [48, 82], [40, 96]],
-    [[40, 96], [34, 108], [16, 108], [12, 94]]
-  ], 13);
-  const wf = t => t < .12 ? 9 + t / .12 * 3 : 1.4 + 10.6 * Math.pow(1 - (t - .12) / .88, .85);
+    [N, [80, 66], [66, 68], [58, 54]],
+    [[58, 54], [50, 32], [38, 30], [32, 48]],
+    [[32, 50], [27, 64], [18, 66], [13, 54]]
+  ], 14);
+  const wf = t => t < .1 ? 13 + t / .1 * 4 : 2 + 15 * Math.pow(1 - (t - .1) / .9, .8);
   const body = ribbon(S, wf);
   const C = v.c, L = v.l, gold = stage >= 7 ? '#f3c74a' : C;
   /* 背中の炎のようなとげ */
   let spikes = '', cuts = '';
   S.forEach((s, i) => {
     if (s.t < .05 || s.t > .9) return;
-    const W = wf(s.t) / 2, k = (i % 2 ? .85 : 1.25) * (1 - s.t * .5);
+    const W = wf(s.t) / 2, k = (i % 2 ? .45 : .75) * (1 - s.t * .4);
     spikes += `M${pp(off(s, W - 1, -2.6 * k))} C${pp(off(s, W + 4 * k, -3 * k))} ${pp(off(s, W + 8 * k, 0))} ${pp(off(s, W + 9.5 * k, 6 * k))} C${pp(off(s, W + 6 * k, 3 * k))} ${pp(off(s, W + 3 * k, 2.6 * k))} ${pp(off(s, W - 1, 2.6 * k))} Z `;
     if (i % 2 === 0) cuts += `M${pp(off(s, W + 1.5 * k, -.6 * k))} Q${pp(off(s, W + 5 * k, 0))} ${pp(off(s, W + 7 * k, 3.6 * k))} `;
     if (i % 4 === 2 && s.t < .8) spikes += `M${pp(off(s, -W + 1, -2 * k))} Q${pp(off(s, -W - 4 * k, 0))} ${pp(off(s, -W - 5 * k, 4 * k))} Q${pp(off(s, -W - 2 * k, 2 * k))} ${pp(off(s, -W + 1, 2 * k))} Z `;
   });
   /* うろこ・腹の線（明るい細線） */
   let inner = '';
-  S.forEach((s, i) => {
-    if (s.t > .9 || s.t < .03) return;
-    const W = wf(s.t) / 2;
-    if (i % 2 === 0) [0, .5].forEach(a => { const o = a + (i % 4 ? .25 : 0); const h = W * .24; inner += `M${pp(off(s, W * o - h, -1))} Q${pp(off(s, W * o, 3.2))} ${pp(off(s, W * o + h, -1))} `; });
-    inner += `M${pp(off(s, -W * .3, 0))} L${pp(off(s, -W * .62, 0))} `;
-  });
-  const belly = smoothPath(S.filter(s => s.t < .92).map(s => off(s, -wf(s.t) / 2 * .22, 0)));
+  S.forEach((s, i) => { if (s.t > .88 || s.t < .04 || i % 2) return; const W = wf(s.t) / 2; inner += `M${pp(off(s, -W * .35, -.6))} L${pp(off(s, -W * .8, .8))} `; });
+  const flow = [.42, .12].map(a => smoothPath(S.filter(s => s.t > .03 && s.t < .9).map(s => off(s, wf(s.t) / 2 * a, 0)))).join(' ');
+  const belly = flow + ' ' + smoothPath(S.filter(s => s.t > .03 && s.t < .9).map(s => off(s, -wf(s.t) / 2 * .3, 0)));
   /* 尾の先の炎 */
   const T = S[S.length - 1];
-  const tailF = [-1, 0, 1].map(k => `M${pp(off(T, 2.2, -1))} Q${pp(off(T, k * 7 + 4, 7))} ${pp(off(T, k * 11, 15 - Math.abs(k) * 3))} Q${pp(off(T, k * 7 - 1, 7))} ${pp(off(T, -2.2, -1))} Z`).join(' ');
+  const tailF = [-1.4, -.5, .4, 1.3].map(k => `M${pp(off(T, 2, -1))} Q${pp(off(T, k * 6 + 4, 6))} ${pp(off(T, k * 9, 14 - Math.abs(k) * 2))} Q${pp(off(T, k * 6 - 1, 6))} ${pp(off(T, -2, -1))} Z`).join(' ');
   /* 足：付け根→ひじ→足先、3本のかぎ爪 */
   const leg = (b, e, f, dir) => {
     const cl = [-1.2, -.2, .8, 1.6].map(k => { const tx = f[0] + dir * 6, ty = f[1] + k * 3.6 + 2.4; return `M${pp([f[0], f[1] + k * 1.6 - .9])} Q${pp([f[0] + dir * 5, f[1] + k * 2.6 - 1])} ${pp([tx, ty])} Q${pp([f[0] + dir * 3, f[1] + k * 2.4 + 1.2])} ${pp([f[0], f[1] + k * 1.6 + .9])} Z`; }).join(' ');
     const tuft = `M${pp(e)} Q${pp([e[0] - dir * 6, e[1] - 4])} ${pp([e[0] - dir * 10, e[1] - 2])} Q${pp([e[0] - dir * 5, e[1]])} ${pp([e[0] - dir * 8, e[1] + 4])} Q${pp([e[0] - dir * 3, e[1] + 2])} ${pp([e[0] + 1, e[1] + 3])} Z`;
     return `<path d="M${pp(b)} L${pp(e)}" stroke="${C}" stroke-width="7.6" stroke-linecap="round"/><path d="M${pp(e)} L${pp(f)}" stroke="${C}" stroke-width="4.6" stroke-linecap="round"/><path d="${tuft}" fill="${C}"/><path d="${cl}" fill="${gold}"/><path d="M${pp([b[0] + (e[0]-b[0])*.3, b[1] + (e[1]-b[1])*.3])} L${pp([b[0] + (e[0]-b[0])*.8, b[1] + (e[1]-b[1])*.8])}" stroke="${L}" stroke-width=".6" opacity=".7"/>`;
   };
-  const s1 = at(S, .1), s2 = at(S, .5);
-  const legs = leg([s1.x + 2, s1.y + 3], [s1.x + 10, s1.y + 13], [s1.x + 21, s1.y + 14], 1) + leg([s1.x - 8, s1.y + 4], [s1.x - 10, s1.y + 15], [s1.x - 2, s1.y + 22], 1)
-    + leg([s2.x + 3, s2.y + 2], [s2.x + 12, s2.y + 10], [s2.x + 22, s2.y + 10], 1) + leg([s2.x - 4, s2.y + 4], [s2.x - 4, s2.y + 16], [s2.x + 6, s2.y + 22], 1);
+  const s1 = at(S, .1), s2 = at(S, .6);
+  const legs = leg([s1.x + 2, s1.y + 2], [s1.x + 9, s1.y + 9], [s1.x + 13, s1.y + 19], 1) + leg([s1.x - 6, s1.y + 3], [s1.x - 12, s1.y + 9], [s1.x - 10, s1.y + 19], -1)
+    + leg([s2.x + 2, s2.y + 3], [s2.x + 8, s2.y + 10], [s2.x + 10, s2.y + 20], 1) + leg([s2.x - 5, s2.y + 2], [s2.x - 11, s2.y + 8], [s2.x - 9, s2.y + 18], -1);
   /* 宝珠 */
-  const pearl = stage >= 6 ? (() => { const pid = puid(), x = s1.x + 23, y = s1.y + 21; return `<defs><radialGradient id="${pid}" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="9" fill="#ffd84a" opacity=".25"/><circle cx="${x}" cy="${y}" r="5.4" fill="url(#${pid})"/><path d="M${x+2} ${y-6} q4 -4 2 -9 M${x-2} ${y-6} q-3 -3 0 -7" stroke="#ffd84a" stroke-width="1.2" fill="none" opacity=".8"/>`; })() : '';
+  const pearl = stage >= 6 ? (() => { const pid = puid(), x = s1.x + 22, y = s1.y + 16; return `<defs><radialGradient id="${pid}" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a0"/><stop offset="1" stop-color="#e0a92a"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="9" fill="#ffd84a" opacity=".25"/><circle cx="${x}" cy="${y}" r="5.4" fill="url(#${pid})"/><path d="M${x+2} ${y-6} q4 -4 2 -9 M${x-2} ${y-6} q-3 -3 0 -7" stroke="#ffd84a" stroke-width="1.2" fill="none" opacity=".8"/>`; })() : '';
   /* 頭（右向き） */
   const rot = mood === 'sad' ? 14 : mood === 'limp' ? 30 : mood === 'happy' ? -10 : 0;
   const jaw = mood === 'happy' ? 'rotate(22 2 2)' : mood === 'limp' ? 'rotate(6 2 2)' : mood === 'normal' ? 'rotate(7 2 2)' : '';
@@ -1145,7 +1142,7 @@ function petDragon(v, mood, stage = 5){
   }
   const fire = mood === 'happy' ? `<path d="M34 1 Q42 -4 48 0 Q44 2 50 5 Q43 6 46 10 Q39 8 34 5 Z" fill="#ff8a2a"/><path d="M35 2 Q40 0 43 2 Q40 4 42 6 Q38 5 35 4 Z" fill="#ffe27a"/>`
     : mood === 'sad' || mood === 'limp' ? `<g fill="#b9b9c6" opacity=".7"><circle cx="38" cy="0" r="2.2"/><circle cx="42" cy="-4" r="1.6"/><circle cx="45" cy="-8" r="1.1"/></g>` : '';
-  const head = `<g transform="translate(${N[0]} ${N[1]}) scale(1) rotate(${rot} 0 0)">
+  const head = `<g transform="translate(${N[0]} ${N[1]}) scale(.98) rotate(${rot - 14} 0 0)">
       <path d="M2 -8 C-6 -14 -12 -14 -20 -24 C-14 -12 -8 -8 -1 -3 Z M0 -4 C-9 -8 -16 -6 -26 -12 C-18 -3 -10 -1 -1 1 Z M1 0 C-8 1 -15 5 -24 3 C-16 9 -8 8 1 5 Z M2 4 C-5 8 -9 14 -16 18 C-8 17 -3 12 4 8 Z M4 6 C0 11 -1 16 -5 22 C1 18 4 13 7 8 Z" fill="${C}"/><path d="M-2 -7 C-8 -11 -12 -12 -16 -18 M-3 -3 C-10 -5 -15 -5 -20 -9 M-3 2 C-10 3 -14 5 -19 4" fill="none" stroke="${L}" stroke-width=".55" opacity=".7"/>
       
       <path d="M6 -9 C2 -16 -4 -22 -12 -28 C-6 -20 -2 -14 2 -7 Z M-2 -18 C0 -24 4 -27 8 -30 C2 -24 0 -20 1 -16 Z" fill="${stage >= 7 ? '#f3c74a' : C}"/>
@@ -1160,13 +1157,13 @@ function petDragon(v, mood, stage = 5){
       <path d="M35 -7 C43 -10 46 -18 41 -25 C39 -28 42 -31 45 -30 M30 -2 C41 2 44 12 37 18 C35 20 37 23 40 22" fill="none" stroke="${C}" stroke-width="1.3" stroke-linecap="round"/>
       ${fire}</g>`;
   const fx = mood === 'happy' ? twinkle(106, 18, 4.5, '#f6c453') + twinkle(18, 26, 3.2, '#f6c453') : '';
-  return `<path d="${tailF}" fill="${C}"/>
+  return `<g transform="translate(124 34) scale(-.88 .88)"><path d="${tailF}" fill="${C}"/>
     <path d="${spikes}" fill="${C}"/>
     ${legs}
     <path d="${body}" fill="${C}"/>
     <path d="${cuts}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/><path d="${inner}" fill="none" stroke="${L}" stroke-width=".55" opacity=".85" stroke-linecap="round"/>
     <path d="${belly}" fill="none" stroke="${L}" stroke-width=".7" opacity=".8"/>
-    ${pearl}${head}${fx}`;
+    ${pearl}${head}</g>${fx}`;
 }
 
 /* ゆるかわ系の飾り（成長ごと） */
