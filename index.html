@@ -274,8 +274,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '2.19.0';
 const CHANGELOG = [
+  ['2.19.0','2026-12-03','練習・ダブル・トリプルそれぞれに1日の目標数を設定できるように（設定→長文問題、初期値は各1）。練習も今日の目標に入る。「今日の練習を始める」で練習→ダブル→トリプルの順に出題。'],
   ['2.18.0','2026-12-03','練習モードを追加（練習・ダブル・トリプルの3クラス）。練習は文書1→文書2→2つをつなぐ問題の順に、文書ごとに区切って解く。練習問題30セット（P001〜P030・90問）。解答後に復習のしかた（精読の手順）を表示。本文と日本語訳を1段落ずつ交互に表示し、「精読モード」では訳をぼかしてタップで1段落ずつ確認できる。'],
   ['2.17.0','2026-12-03','長文問題を40セット追加（ダブル D011〜D030・トリプル T011〜T030）。全60セット300問に。新しいセットも解説・重要語句・本文の日本語訳つき。'],
   ['2.16.1','2026-12-03','単語：スペルミスのあと打ち直して正解したら正解扱い（今日の学習数に数える）。4回間違えたら不正解扱い。'],
@@ -453,7 +454,7 @@ function home(){
         <div class="stat"><b>${s.timeRatio!=null?Math.round(s.timeRatio*100)+'%':'—'}</b><span>解答時間 / 目標（直近5回）</span></div>
       </div>
       <div class="go">
-        <button class="btn red" id="goRec" ${P.nd + P.nt ? '' : 'disabled'}>${sessionLabel()}</button>
+        <button class="btn red" id="goRec" ${MPN() ? '' : 'disabled'}>${sessionLabel()}</button>
         <button class="btn ghost" id="goPrac">練習（文書ごと）</button>
         <button class="btn ghost" id="setsBtn">問題セット</button>
         <button class="btn ghost" id="mpSet">⚙ 設定</button>
@@ -1687,7 +1688,7 @@ const APP_URL = 'https://nagaten555.github.io/toeic-multipassage-dojo/';
 let G = Object.assign({days:{}, tro:{}, goal:'both', pet:'', rem:'20:00', named:false, sp:'dog', v:0, reset:'', album:[], theme:'ai'}, load(KEY_G, {}) || {});
 if (!G.named) G.pet = '';
 G.album = G.album || [];
-let P = Object.assign({nd:1, nt:1}, load(KEY_P, {}) || {});
+let P = Object.assign({np:1, nd:1, nt:1}, load(KEY_P, {}) || {});
 const saveG = () => save(KEY_G, G), saveP = () => save(KEY_P, P);
 const MILES = [3, 7, 14, 30, 90, 180, 365];
 const MNAME = {3:'3日', 7:'1週間', 14:'2週間', 30:'1か月', 90:'3か月', 180:'6か月', 365:'1年'};
@@ -1696,7 +1697,8 @@ const mileName = n => MNAME[n] || (n % 365 === 0 ? `${n/365}年` : `${n}日`);
 const isMile = n => MILES.includes(n) || (n > 365 && n % 365 === 0);
 const SEC_PER_WORD = 70 * 60 / 220; // 220語で約70分（毎日の実績）
 const fmtMin = sec => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
-const estMP = () => pickSets('double', P.nd).concat(pickSets('triple', P.nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0);
+const MPN = () => P.np + P.nd + P.nt;
+const estMP = () => pickSets('practice', P.np).concat(pickSets('double', P.nd)).concat(pickSets('triple', P.nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0);
 const estV = (n = V.set.count) => n * SEC_PER_WORD;
 
 /* 配色テーマ */
@@ -1784,12 +1786,12 @@ function checkIdleReset(){
 }
 const petNow = () => ({sp: G.sp, v: G.v});
 function goalStatus(){
-  const k = today(); let d = 0, t = 0;
-  records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st || st.kind === 'practice') return; st.kind === 'triple' ? t++ : d++; });
+  const k = today(); let p = 0, d = 0, t = 0;
+  records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'practice' ? p++ : st.kind === 'triple' ? t++ : d++; });
   const lg = V.log[k] || {nw:0, rv:0}; const vn = (lg.nw||0) + (lg.rv||0);
-  const mpDone = d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
+  const mpDone = p >= P.np && d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
   const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : (mpDone && vcDone);
-  return {d, t, vn, mpDone, vcDone, done};
+  return {p, d, t, vn, mpDone, vcDone, done};
 }
 function checkGoal(){
   const k = today(); if (G.days[k]) return; const g = goalStatus();
@@ -1812,7 +1814,7 @@ function checkGoal(){
 }
 function goalRows(g){
   const rows = [];
-  if (G.goal !== 'vocab' && P.nd + P.nt) rows.push(['長文', Math.min(g.d,P.nd) + Math.min(g.t,P.nt), P.nd + P.nt, `${Math.min(g.d,P.nd) + Math.min(g.t,P.nt)}/${P.nd + P.nt}セット`]);
+  if (G.goal !== 'vocab' && MPN()){ const a = Math.min(g.p,P.np) + Math.min(g.d,P.nd) + Math.min(g.t,P.nt); rows.push(['長文', a, MPN(), `${a}/${MPN()}セット`]); }
   if (G.goal !== 'mp') rows.push(['単語', Math.min(g.vn, V.set.count), V.set.count, `${Math.min(g.vn, V.set.count)}/${V.set.count}語`]);
   return rows.map(([n,a,b,t]) => `<div><span>${n}</span><div class="track"><div class="fill" style="width:${Math.min(100, a/Math.max(1,b)*100)}%"></div></div><span>${t}</span></div>`).join('');
 }
@@ -1928,7 +1930,7 @@ function onboard(){
   draw(); document.body.appendChild(el);
 }
 
-/* 今日の練習（ダブル→トリプルの順に複数セット） */
+/* 今日の練習（練習→ダブル→トリプルの順に複数セット） */
 function pickSets(kind, n){
   const last = {}; records.forEach(r => last[r.id] = r);
   const sets = allSets().filter(x => x.kind === kind);
@@ -1937,12 +1939,12 @@ function pickSets(kind, n){
   return fresh.concat(done).slice(0, n).map(x => x.id);
 }
 function sessionLabel(){
-  const g = goalStatus(); const t = `ダブル${P.nd}・トリプル${P.nt}`;
-  if (!(P.nd + P.nt)) return '設定で出題数を選んでください';
+  const g = goalStatus(); const t = `練習${P.np}・ダブル${P.nd}・トリプル${P.nt}`;
+  if (!MPN()) return '設定で出題数を選んでください';
   return `${g.mpDone ? 'もう一度練習する' : '今日の練習を始める'}（${t}・目安${fmtMin(estMP())}）`;
 }
 function startSession(){
-  const q = pickSets('double', P.nd).concat(pickSets('triple', P.nt)); if (!q.length) return;
+  const q = pickSets('practice', P.np).concat(pickSets('double', P.nd)).concat(pickSets('triple', P.nt)); if (!q.length) return;
   sess = {q, i: 1}; start(q[0], true);
 }
 function setsPage(){
@@ -1954,7 +1956,7 @@ function setsPage(){
   <main class="wrap" style="padding-block:16px 60px">
     <div class="tabs">${[['all','すべて'],['practice','練習'],['double','ダブル'],['triple','トリプル'],['new','未挑戦'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
     <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':x.kind==='practice'?'p':'d'}">${KNAME(x.kind)}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
-    <p class="muted" style="margin-top:14px">ここから選んだセットは1セットだけ解きます。今日の練習（設定した数のダブル・トリプル）はホームの赤いボタンから始めてください。「練習」は文書ごとに区切って解くセットです（今日の目標の数には入りません）。</p>
+    <p class="muted" style="margin-top:14px">ここから選んだセットは1セットだけ解きます。今日の練習（設定した数の練習・ダブル・トリプル）はホームの赤いボタンから始めてください。「練習」は文書ごとに区切って解くセットです。</p>
   </main>`;
   $('#sback').onclick = () => { window.scrollTo(0,0); home(); };
   document.querySelectorAll('.set').forEach(b => b.onclick = () => start(b.dataset.id));
@@ -1965,7 +1967,7 @@ function setsPage(){
 function nextAt(){ const [h, m] = (G.rem || '20:00').split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate()+1); return d; }
 const p2 = n => String(n).padStart(2,'0');
 const calLocal = d => `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
-function remText(){ const parts = []; if (G.goal !== 'vocab' && P.nd + P.nt) parts.push(`長文 ダブル${P.nd}・トリプル${P.nt}`); if (G.goal !== 'mp') parts.push(`単語 ${V.set.count}語`); return `今日の目標：${parts.join('、')}\n${APP_URL}`; }
+function remText(){ const parts = []; if (G.goal !== 'vocab' && MPN()) parts.push(`長文 練習${P.np}・ダブル${P.nd}・トリプル${P.nt}`); if (G.goal !== 'mp') parts.push(`単語 ${V.set.count}語`); return `今日の目標：${parts.join('、')}\n${APP_URL}`; }
 function gcalUrl(){
   const d = nextAt(), e = new Date(d.getTime() + 10*MIN); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(_) {}
   const q = new URLSearchParams({action:'TEMPLATE', text:'TOEIC 学習（マルチプルパッセージ）', details: remText(), dates: `${calLocal(d)}/${calLocal(e)}`, recur:'RRULE:FREQ=DAILY'}); if (tz) q.set('ctz', tz);
@@ -1984,9 +1986,9 @@ function settingsPage(from){
   const opt = (n, sel) => `<option value="${n}" ${n==sel?'selected':''}>${n}セット</option>`;
   const mpSec = `<section id="s-mp"><h2>長文問題（マルチプルパッセージ）</h2>
     <div class="field"><span>1回の練習で出題する数</span>
-      <div class="inl"><label>ダブル <select id="nd">${[0,1,2,3,4,5].map(n => opt(n, P.nd)).join('')}</select></label><label>トリプル <select id="nt">${[0,1,2,3,4,5].map(n => opt(n, P.nt)).join('')}</select></label></div>
-      <span class="est" id="estMP">目安の時間：約${fmtMin(estMP())}（TOEIC本番のペース：ダブル約5分・トリプル約6分）</span>
-      <span class="hint">ダブル→トリプルの順に続けて出題します。未挑戦のセット、次に正答率の低いセットから自動で選びます。初期設定はダブル1・トリプル1です。</span></div></section>`;
+      <div class="inl"><label>練習 <select id="np">${[0,1,2,3,4,5].map(n => opt(n, P.np)).join('')}</select></label><label>ダブル <select id="nd">${[0,1,2,3,4,5].map(n => opt(n, P.nd)).join('')}</select></label><label>トリプル <select id="nt">${[0,1,2,3,4,5].map(n => opt(n, P.nt)).join('')}</select></label></div>
+      <span class="est" id="estMP">目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）</span>
+      <span class="hint">練習→ダブル→トリプルの順に続けて出題します。この数が1日の目標になります。未挑戦のセット、次に正答率の低いセットから自動で選びます。初期設定は練習1・ダブル1・トリプル1です。</span></div></section>`;
   const vSec = `<section id="s-vocab"><h2>単語トレーニング</h2>
     <div class="field"><span>1回の出題数</span>
       <div class="inl"><select id="vcsel">${presetC.map(n => `<option value="${n}" ${!isCustom && n==vc?'selected':''}>${n}語</option>`).join('')}<option value="c" ${isCustom?'selected':''}>自分で入力</option></select>
@@ -2021,7 +2023,8 @@ function settingsPage(from){
   $('#setBack').onclick = back;
   $('#stScoreOk').onclick = () => { if (!readScores(document, 'st')) return; saveG(); toast('点数を保存しました'); };
   const refreshCal = () => { $('#gcal').href = gcalUrl(); };
-  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（TOEIC本番のペース：ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}（220語で約70分のペースで計算）`; };
+  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}（220語で約70分のペースで計算）`; };
+  $('#np').onchange = e => { P.np = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nt').onchange = e => { P.nt = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   const ratioTxt = () => { const r = V.set.ratio, c = V.set.count, rv = Math.round(c*r/100); $('#vrtxt').textContent = `復習 ${r}%・新語 ${100-r}%（${c}語なら 復習${rv}語・新語${c-rv}語）。どちらかが足りないときは、もう一方で補います。`; document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r)); };
