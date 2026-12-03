@@ -2222,3 +2222,829 @@ well-known|形|有名な|She is a {well-known} designer.|彼女は有名なデ�
 worn|形|すり減った|The carpet is {worn} and needs replacing.|じゅうたんがすり減っていて交換が必要だ。|形:すり減った、使い古した
 worthy|形|値する|The plan is {worthy} of consideration.|その計画は検討に値する。|形:値する、ふさわしい
 `.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+abandon|動|断念する|The firm {abandoned} plans for a new factory.|その会社は新工場の計画を断念した。|動:断念する;動:見捨てる
+abstain|動|棄権する|Two members {abstained} from the vote.|2人の会員が投票を棄権した。|動:棄権する、控える
+achieve|動|達成する|We {achieved} record sales this year.|今年は記録的な売上を達成した。|動:達成する
+adapt|動|適応させる|We {adapted} the product for the Asian market.|製品をアジア市場向けに改良した。|動:適応させる、改作する;動:適応する
+address|動|対処する|We must {address} customer complaints quickly.|顧客の苦情に迅速に対処しなければならない。|動:対処する、取り組む;動:演説する;名:住所;名:演説
+admit|動|認める|He {admitted} that he made a mistake.|彼は間違いをしたことを認めた。|動:認める;動:入場を許す
+advise|動|助言する、知らせる|Passengers are {advised} to arrive early.|乗客は早めに到着するよう勧められている。|動:助言する、勧める;動:知らせる
+affirm|動|断言する|The CEO {affirmed} the company's commitment to quality.|CEOは品質への取り組みを明言した。|動:断言する、肯定する
+aggravate|動|悪化させる|The rain {aggravated} the traffic problem.|雨が交通問題を悪化させた。|動:悪化させる;動:いらだたせる
+align|動|一致させる|Our goals are {aligned} with the client's.|当社の目標は顧客の目標と一致している。|動:一致させる、合わせる;動:整列させる
+allot|動|割り当てる|Each speaker is {allotted} ten minutes.|講演者にはそれぞれ10分が割り当てられる。|動:割り当てる
+arrange|動|手配する|Can you {arrange} a meeting with the client?|顧客との会議を手配してもらえるか。|動:手配する;動:並べる
+aspire|動|熱望する|She {aspires} to become a manager.|彼女は管理職になることを目指している。|動:熱望する、目指す
+assert|動|主張する|The report {asserts} that prices will rise.|報告書は価格が上がると主張している。|動:主張する、断言する
+authenticate|動|本物と証明する|Experts {authenticated} the painting.|専門家がその絵を本物と証明した。|動:本物と証明する;動:認証する
+award|動|授与する|She was {awarded} a prize for her design.|彼女はデザインで賞を授与された。|動:授与する;動:（契約を）与える;名:賞
+bear|動|負担する|The buyer will {bear} the shipping costs.|送料は買い手が負担する。|動:負担する、負う;動:耐える;動:（bear in mindで）心に留める
+boast|動|誇る|The hotel {boasts} a rooftop pool.|そのホテルは屋上プールを誇っている。|動:（自慢できるものを）持つ、誇る;動:自慢する
+cherish|動|大切にする|We {cherish} our long relationship with you.|貴社との長いお付き合いを大切にしています。|動:大切にする
+commit|動|専念する、約束する|We are {committed} to customer satisfaction.|当社は顧客満足に全力を注いでいる。|動:（be committed toで）専念する;動:約束する;動:（罪を）犯す
+compete|動|競争する|We {compete} with larger firms.|当社はより大きな企業と競争している。|動:競争する
+compose|動|構成する、作成する|The committee is {composed} of five members.|委員会は5人で構成されている。|動:構成する;動:（文章を）作成する;動:作曲する
+comprehend|動|理解する|The manual is hard to {comprehend}.|そのマニュアルは理解しにくい。|動:理解する
+compromise|動|妥協する|Both sides agreed to {compromise}.|双方が妥協することに同意した。|動:妥協する;動:損なう;名:妥協
+conceal|動|隠す|The cables are {concealed} behind the wall.|ケーブルは壁の後ろに隠されている。|動:隠す
+conceive|動|考え出す|She {conceived} the idea for the app.|彼女がそのアプリのアイデアを考え出した。|動:考え出す、思いつく
+contemplate|動|検討する|The firm is {contemplating} a move to Osaka.|その会社は大阪への移転を検討している。|動:検討する、熟考する
+contradict|動|矛盾する|The two reports {contradict} each other.|2つの報告は互いに矛盾している。|動:矛盾する、反論する
+cultivate|動|育てる|We work to {cultivate} long-term relationships.|長期的な関係を築くよう努めている。|動:（関係を）育てる;動:耕す、栽培する
+deliberate|動|熟考する|The jury {deliberated} for two days.|審査団は2日間熟考した。|動:熟考する、審議する;形:意図的な
+denote|動|示す|The red dots {denote} new stores.|赤い点は新店舗を示す。|動:示す、表す
+derive|動|得る|The firm {derives} most of its income from exports.|その会社は収入の大半を輸出から得ている。|動:得る、引き出す;動:（derive fromで）由来する
+deter|動|思いとどまらせる|High prices may {deter} customers.|高い価格は客を遠ざけるかもしれない。|動:思いとどまらせる、阻止する
+differentiate|動|差別化する|Quality {differentiates} us from our rivals.|品質が当社を競合他社と差別化している。|動:差別化する、区別する
+discourage|動|思いとどまらせる|The rules {discourage} late payments.|その規則は支払いの遅れを防ぐ。|動:思いとどまらせる;動:落胆させる
+disregard|動|無視する|Please {disregard} the previous notice.|先の通知は無視してください。|動:無視する;名:無視
+dissolve|動|解散する|The partnership was {dissolved} last year.|その提携は昨年解消された。|動:解散する、解消する;動:溶かす
+divert|動|迂回させる|Traffic will be {diverted} during the parade.|パレード中は交通が迂回させられる。|動:迂回させる、そらす;動:（資金を）転用する
+dominate|動|支配する|Two companies {dominate} the market.|2社が市場を支配している。|動:支配する、優位を占める
+downgrade|動|格下げする|The room was {downgraded} to a standard room.|部屋は通常の部屋に格下げされた。|動:格下げする
+ease|動|和らげる|The new road will {ease} traffic.|新しい道路で交通が緩和される。|動:和らげる、緩和する;名:容易さ
+elect|動|選出する|She was {elected} chair of the committee.|彼女は委員長に選ばれた。|動:選出する;動:（elect toで）～することを選ぶ
+elicit|動|引き出す|The survey {elicited} useful responses.|その調査で有益な回答が得られた。|動:引き出す
+embrace|動|受け入れる|The staff {embraced} the new system.|社員は新しいシステムを受け入れた。|動:受け入れる;動:抱擁する
+empower|動|権限を与える|We {empower} staff to solve problems.|社員に問題解決の権限を与えている。|動:権限を与える、力を与える
+endure|動|耐える|The bridge has {endured} many storms.|その橋は多くの嵐に耐えてきた。|動:耐える;動:持続する
+enlist|動|協力を得る|We {enlisted} the help of volunteers.|ボランティアの協力を得た。|動:（協力を）得る;動:入隊する
+ensue|動|続いて起こる|A long discussion {ensued}.|その後長い議論が続いた。|動:続いて起こる
+evolve|動|発展する|The company has {evolved} over the years.|その会社は年月を経て発展してきた。|動:発展する、進化する
+exaggerate|動|誇張する|The ad {exaggerated} the product's benefits.|その広告は製品の利点を誇張していた。|動:誇張する
+excel|動|秀でる|She {excels} at negotiating.|彼女は交渉に秀でている。|動:秀でる、優れている
+exploit|動|活用する|We should {exploit} this new market.|この新市場を活用すべきだ。|動:活用する、利用する;動:搾取する
+extract|動|抽出する|The software {extracts} data from invoices.|そのソフトは請求書からデータを抽出する。|動:抽出する、取り出す;名:抜粋
+fade|動|色あせる|The colors will not {fade} in the sun.|日光で色あせることはない。|動:色あせる、薄れる
+fascinate|動|魅了する|The exhibit {fascinated} visitors.|その展示は来場者を魅了した。|動:魅了する
+forfeit|動|失う|You will {forfeit} your deposit if you cancel.|キャンセルすると手付金を失う。|動:（権利などを）失う、没収される
+forgo|動|見送る|Staff agreed to {forgo} bonuses this year.|社員は今年のボーナスを見送ることに同意した。|動:見送る、なしで済ませる
+grasp|動|把握する|It took time to {grasp} the new rules.|新しい規則を把握するのに時間がかかった。|動:把握する、理解する;名:理解
+halve|動|半分にする|The new machine {halved} production time.|新しい機械で生産時間が半分になった。|動:半分にする
+harness|動|活用する|We {harness} solar power for the building.|建物に太陽光発電を利用している。|動:活用する、利用する
+heed|動|注意を払う|Please {heed} the safety warnings.|安全上の警告に注意してください。|動:注意を払う、従う
+illuminate|動|照らす|Lights {illuminate} the walkway at night.|夜は照明が歩道を照らす。|動:照らす;動:明らかにする
+imply|動|示唆する|The report {implies} that costs will rise.|報告書はコストが上がることを示唆している。|動:示唆する、ほのめかす
+improvise|動|即興でする|The speaker had to {improvise} when the slides failed.|スライドが動かず講演者は即興で話さなければならなかった。|動:即興でする、間に合わせる
+insist|動|主張する|The client {insisted} on a lower price.|顧客は値下げを強く求めた。|動:主張する、強く求める
+insure|動|保険をかける|The shipment is {insured} for $10,000.|その積荷には1万ドルの保険がかけられている。|動:保険をかける
+intensify|動|強める|Competition has {intensified}.|競争が激しくなった。|動:強める、激化する
+interact|動|交流する|The event lets students {interact} with employers.|そのイベントで学生は雇用主と交流できる。|動:交流する、相互に作用する
+lag|動|遅れる|Our sales {lag} behind those of our rivals.|当社の売上は競合他社に後れを取っている。|動:遅れる;名:遅れ
+lend|動|貸す|The bank will {lend} us the money.|銀行がその資金を貸してくれる。|動:貸す;動:（手を）貸す
+linger|動|長居する|Guests {lingered} after the party.|パーティーの後も客は残っていた。|動:長居する、なかなか消えない
+mobilize|動|動員する|We {mobilized} volunteers for the cleanup.|清掃活動にボランティアを動員した。|動:動員する、結集する
+modernize|動|近代化する|The factory was {modernized} last year.|その工場は昨年近代化された。|動:近代化する
+modify|動|修正する|We {modified} the design slightly.|デザインを少し修正した。|動:修正する、変更する
+mount|動|取り付ける|The TV is {mounted} on the wall.|テレビは壁に取り付けられている。|動:取り付ける;動:増す;動:（展示会などを）開催する
+navigate|動|操作する、進む|The website is easy to {navigate}.|そのウェブサイトは操作しやすい。|動:（サイトを）操作する、進む;動:うまく切り抜ける
+neglect|動|怠る|Do not {neglect} regular maintenance.|定期整備を怠らないでください。|動:怠る、放置する;名:怠慢
+obstruct|動|ふさぐ|Do not {obstruct} the emergency exits.|非常口をふさがないでください。|動:ふさぐ、妨げる
+occur|動|起こる|The error {occurred} during the update.|そのエラーは更新中に起きた。|動:起こる;動:（occur toで）思い浮かぶ
+outperform|動|上回る|Our new model {outperformed} its rivals.|新モデルは競合製品を上回る性能を示した。|動:上回る、しのぐ
+overcome|動|克服する|We {overcame} many challenges this year.|今年は多くの困難を克服した。|動:克服する、乗り越える
+overestimate|動|過大評価する|We {overestimated} demand for the product.|製品の需要を多く見積もりすぎた。|動:過大評価する、多く見積もりすぎる
+overlap|動|重なる|The two meetings {overlap}.|2つの会議の時間が重なっている。|動:重なる;名:重複
+override|動|優先する|Safety {overrides} all other concerns.|安全が他のすべてに優先する。|動:優先する;動:（決定を）覆す
+overrule|動|却下する|The director {overruled} the decision.|部長はその決定を覆した。|動:却下する、覆す
+overtake|動|追い抜く|The company {overtook} its main rival.|その会社は主要な競合を追い抜いた。|動:追い抜く
+pave|動|舗装する|The parking lot will be {paved} next week.|駐車場は来週舗装される。|動:舗装する;動:（pave the wayで）道を開く
+persist|動|続く|If the problem {persists}, call us.|問題が続く場合はご連絡ください。|動:続く、持続する;動:固執する
+plunge|動|急落する|Profits {plunged} by 40%.|利益が40%急落した。|動:急落する;名:急落
+praise|動|称賛する|The manager {praised} the team.|部長はチームを称賛した。|動:称賛する;名:称賛
+preclude|動|妨げる|The weather {precluded} an outdoor event.|天候のため屋外イベントはできなかった。|動:妨げる、不可能にする
+presume|動|推定する|I {presume} you have read the report.|報告書は読んでいると思います。|動:推定する、思う
+prioritize|動|優先する|Please {prioritize} urgent orders.|急ぎの注文を優先してください。|動:優先する、優先順位をつける
+proclaim|動|宣言する|The city {proclaimed} May 1 a holiday.|市は5月1日を休日と宣言した。|動:宣言する
+project|動|予測する|Sales are {projected} to rise by 5%.|売上は5%伸びると予測されている。|動:予測する、見積もる;動:映写する;名:計画
+propel|動|推進する|Online sales {propelled} the firm's growth.|オンライン販売が会社の成長を推進した。|動:推進する、押し進める
+protect|動|保護する|The case {protects} your phone.|そのケースは電話を保護する。|動:保護する、守る
+provoke|動|引き起こす|The price increase {provoked} complaints.|値上げが苦情を引き起こした。|動:引き起こす、誘発する
+quantify|動|数値化する|It is hard to {quantify} the benefits.|その利点を数値化するのは難しい。|動:数値化する
+reassign|動|配置転換する|She was {reassigned} to the Tokyo office.|彼女は東京支社に配置転換された。|動:配置転換する、再び割り当てる
+rebuild|動|再建する|The town {rebuilt} the library after the fire.|町は火事の後図書館を再建した。|動:再建する
+redirect|動|転送する|Calls will be {redirected} to our new office.|電話は新しい事務所に転送される。|動:転送する、向け直す
+reevaluate|動|再評価する|We need to {reevaluate} our strategy.|戦略を再評価する必要がある。|動:再評価する
+regain|動|取り戻す|The company {regained} its market share.|その会社は市場シェアを取り戻した。|動:取り戻す
+regulate|動|規制する|The government {regulates} food safety.|政府は食品の安全を規制している。|動:規制する;動:調整する
+relay|動|伝える|Please {relay} the message to your manager.|上司にメッセージを伝えてください。|動:伝える、中継する;名:リレー
+remit|動|送金する|Please {remit} payment within 30 days.|30日以内にご送金ください。|動:送金する
+reorganize|動|再編成する|The department will be {reorganized}.|その部署は再編成される。|動:再編成する
+repay|動|返済する|The loan must be {repaid} within five years.|融資は5年以内に返済しなければならない。|動:返済する;動:報いる
+revive|動|復活させる|The new menu {revived} the restaurant.|新しいメニューがレストランを復活させた。|動:復活させる、回復させる
+revoke|動|取り消す|Your access may be {revoked} if you share your password.|パスワードを共有すると利用権が取り消されることがある。|動:取り消す、無効にする
+safeguard|動|保護する|We {safeguard} your personal information.|個人情報を保護しています。|動:保護する;名:保護手段
+salvage|動|救う|They tried to {salvage} the deal.|彼らは取引を救おうとした。|動:救う、回収する;名:救助
+screen|動|審査する|All applicants are carefully {screened}.|応募者は全員慎重に審査される。|動:審査する、選別する;動:上映する;名:画面
+seal|動|封をする|Please {seal} the envelope.|封筒に封をしてください。|動:封をする、密閉する;名:印、封印
+shrink|動|縮小する|The market has {shrunk} in recent years.|市場はここ数年で縮小した。|動:縮小する、縮む
+skyrocket|動|急騰する|Rents have {skyrocketed} downtown.|中心街の家賃が急騰した。|動:急騰する
+speculate|動|推測する|Analysts {speculate} that the firm will be sold.|アナリストはその会社が売却されると推測している。|動:推測する;動:投機する
+stabilize|動|安定させる|Prices have {stabilized}.|価格は安定した。|動:安定させる、安定する
+stimulate|動|刺激する|Lower taxes may {stimulate} spending.|減税は消費を刺激するかもしれない。|動:刺激する、活性化する
+strive|動|努力する|We {strive} to exceed expectations.|期待を超えるよう努めている。|動:努力する、励む
+swap|動|交換する|Can we {swap} shifts on Friday?|金曜日のシフトを交換できるか。|動:交換する;名:交換
+tolerate|動|容認する|We do not {tolerate} rude behavior.|無礼な行為は容認しない。|動:容認する、耐える
+trace|動|突き止める|We {traced} the problem to a faulty cable.|問題の原因が不良ケーブルだと突き止めた。|動:突き止める、追跡する;名:跡
+undermine|動|損なう|Late deliveries {undermine} customer trust.|配送の遅れは顧客の信頼を損なう。|動:損なう、弱める
+unpack|動|荷ほどきする|Please {unpack} the boxes in the storeroom.|倉庫で箱の荷をほどいてください。|動:荷ほどきする
+withhold|動|差し控える|The company {withheld} payment until the work was done.|その会社は作業完了まで支払いを保留した。|動:差し控える、保留する
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+abbreviation|名|略語|"Dept." is an {abbreviation} for "department."|「Dept.」は「department」の略語だ。|名:略語、省略
+accessibility|名|利用しやすさ|The building was redesigned to improve {accessibility}.|その建物は利用しやすさを高めるために設計し直された。|名:利用しやすさ、アクセスのしやすさ
+accord|名|協定|The two firms signed a trade {accord}.|2社は貿易協定に署名した。|名:協定、一致;動:一致する
+acquaintance|名|知人|She is a business {acquaintance} of mine.|彼女は仕事上の知り合いだ。|名:知人;名:知識
+adaptation|名|改作|The film is an {adaptation} of a novel.|その映画は小説を映画化したものだ。|名:改作、脚色;名:適応
+adherence|名|遵守|Strict {adherence} to the rules is required.|規則の厳守が求められる。|名:遵守、固守
+adversity|名|逆境|The team stayed positive in the face of {adversity}.|チームは逆境の中でも前向きだった。|名:逆境
+affiliation|名|所属|Please state your company {affiliation}.|所属会社を記入してください。|名:所属、提携
+agency|名|代理店|She works for an advertising {agency}.|彼女は広告代理店で働いている。|名:代理店;名:（政府の）機関
+aid|名|援助|The town received financial {aid} after the flood.|町は洪水後に資金援助を受けた。|名:援助、補助;動:援助する
+ambition|名|大志|Her {ambition} is to start her own firm.|彼女の夢は自分の会社を始めることだ。|名:大志、野心
+anticipation|名|期待|There is great {anticipation} for the new model.|新モデルへの期待が大きい。|名:期待、予想;名:（in anticipation ofで）～を見越して
+apparel|名|衣料品|The store sells outdoor {apparel}.|その店はアウトドア衣料を売っている。|名:衣料品
+applause|名|拍手|The speech received loud {applause}.|そのスピーチは大きな拍手を受けた。|名:拍手、称賛
+apprenticeship|名|見習い期間|He served a four-year {apprenticeship}.|彼は4年間見習いとして働いた。|名:見習い期間、徒弟制度
+aspiration|名|願望|We support the career {aspirations} of our staff.|社員のキャリアの希望を支援している。|名:願望、抱負
+assumption|名|仮定|The budget is based on several {assumptions}.|予算はいくつかの仮定に基づいている。|名:仮定、想定;名:（職務の）引き受け
+atmosphere|名|雰囲気|The café has a relaxed {atmosphere}.|そのカフェはくつろいだ雰囲気だ。|名:雰囲気;名:大気
+autonomy|名|自主性|Staff have a high degree of {autonomy}.|社員には高い自主性が認められている。|名:自主性、自治
+backing|名|支援|The project has the {backing} of the board.|そのプロジェクトは取締役会の支援を受けている。|名:支援、後援
+barrier|名|障壁|Language can be a {barrier} to business.|言語はビジネスの障壁になりうる。|名:障壁、柵
+baseline|名|基準|Last year's sales will serve as a {baseline}.|昨年の売上が基準となる。|名:基準、基準値
+bias|名|偏り|The survey was designed to avoid {bias}.|その調査は偏りを避けるように作られた。|名:偏り、偏見
+bidder|名|入札者|The contract went to the lowest {bidder}.|契約は最低価格の入札者に渡った。|名:入札者
+blend|名|混合|This coffee is a {blend} of three beans.|このコーヒーは3種類の豆のブレンドだ。|名:混合、ブレンド;動:混ぜる
+boundary|名|境界|The fence marks the property {boundary}.|その柵が敷地の境界を示している。|名:境界、限界
+breach|名|違反|Sharing the data would be a {breach} of contract.|そのデータを共有すると契約違反になる。|名:違反;名:（データの）漏洩;動:違反する
+breakdown|名|内訳|Please send a {breakdown} of the costs.|費用の内訳を送ってください。|名:内訳;名:故障;名:決裂
+bureau|名|事務局|Contact the visitors {bureau} for maps.|地図は観光案内所にお問い合わせください。|名:事務局、局
+caption|名|説明文|Each photo has a short {caption}.|各写真には短い説明文がついている。|名:説明文、キャプション
+cardholder|名|カード所有者|Only the {cardholder} may use this card.|このカードはカード所有者本人のみ使用できる。|名:カード所有者、会員
+carpool|名|相乗り|Several staff members use a {carpool}.|数人の社員が車の相乗りをしている。|名:相乗り;動:相乗りする
+checklist|名|確認リスト|Please go through the safety {checklist}.|安全確認リストを1つずつ確認してください。|名:確認リスト、チェックリスト
+chore|名|雑用|Filing is a daily {chore}.|書類整理は毎日の雑用だ。|名:雑用、家事
+classification|名|分類|The {classification} of documents takes time.|書類の分類には時間がかかる。|名:分類
+coalition|名|連合|A {coalition} of local businesses opposed the plan.|地元企業の連合がその計画に反対した。|名:連合、提携
+collision|名|衝突|No one was hurt in the {collision}.|その衝突事故でけが人はいなかった。|名:衝突
+commodity|名|商品|Oil is a valuable {commodity}.|石油は価値ある商品だ。|名:商品、産物
+compatibility|名|互換性|Check the {compatibility} of the software.|ソフトの互換性を確認してください。|名:互換性、適合性
+concession|名|譲歩|Both sides made {concessions}.|双方が譲歩した。|名:譲歩;名:（concessionsで）売店、営業権
+confidentiality|名|機密性|All staff must sign a {confidentiality} agreement.|全社員は秘密保持契約に署名しなければならない。|名:機密性、守秘
+configuration|名|構成|The {configuration} of the network was changed.|ネットワークの構成が変更された。|名:構成、設定
+consent|名|同意|We need your written {consent}.|書面による同意が必要だ。|名:同意、承諾;動:同意する
+conservation|名|保護|The group works on energy {conservation}.|そのグループは省エネに取り組んでいる。|名:保護、保存;名:節約
+consortium|名|共同事業体|A {consortium} of banks funded the project.|銀行の共同事業体がその計画に資金を出した。|名:共同事業体、コンソーシアム
+consultancy|名|コンサルタント会社|She founded a small {consultancy}.|彼女は小さなコンサルタント会社を設立した。|名:コンサルタント会社、相談業務
+continuity|名|継続性|We want to ensure {continuity} of service.|サービスの継続性を確保したい。|名:継続性、連続性
+controversy|名|論争|The decision caused {controversy}.|その決定は論争を引き起こした。|名:論争、物議
+coordination|名|調整|The event requires careful {coordination}.|そのイベントには綿密な調整が必要だ。|名:調整、連携
+cornerstone|名|基礎|Quality is the {cornerstone} of our business.|品質が当社の事業の礎だ。|名:基礎、礎石
+counterfeit|形|偽造の|Be careful of {counterfeit} goods.|偽造品にご注意ください。|形:偽造の;名:偽造品
+craftsmanship|名|職人技|The furniture shows fine {craftsmanship}.|その家具はすばらしい職人技を示している。|名:職人技
+critique|名|批評|She wrote a {critique} of the plan.|彼女はその計画の批評を書いた。|名:批評、評論
+curator|名|学芸員|The museum {curator} gave us a tour.|美術館の学芸員が案内してくれた。|名:学芸員
+curriculum|名|教育課程|The {curriculum} includes business English.|その教育課程にはビジネス英語が含まれる。|名:教育課程、カリキュラム
+cutback|名|削減|The firm announced {cutbacks} in staff.|その会社は人員削減を発表した。|名:削減
+debut|名|初登場|The car made its {debut} at the auto show.|その車はモーターショーで初公開された。|名:初登場、デビュー;動:デビューする
+decor|名|装飾|The hotel's {decor} is modern.|そのホテルの内装は現代的だ。|名:装飾、内装
+deliberation|名|審議|After much {deliberation}, the board approved the plan.|十分な審議の後、取締役会はその計画を承認した。|名:審議、熟考
+delicacy|名|珍味|Oysters are a local {delicacy}.|牡蠣は地元の珍味だ。|名:珍味、ごちそう;名:繊細さ
+designation|名|指定|The area received a historic {designation}.|その地域は歴史地区に指定された。|名:指定、名称
+determination|名|決意|She showed great {determination}.|彼女は強い決意を示した。|名:決意;名:決定
+detour|名|迂回路|Please follow the {detour} signs.|迂回路の標識に従ってください。|名:迂回路;動:迂回する
+diligence|名|勤勉|Her {diligence} was rewarded with a promotion.|彼女の勤勉さは昇進で報われた。|名:勤勉;名:（due diligenceで）適正評価
+discipline|名|規律、分野|The team works with great {discipline}.|チームは高い規律をもって働いている。|名:規律;名:（学問の）分野
+disclaimer|名|免責事項|Please read the {disclaimer} on our website.|ウェブサイトの免責事項をお読みください。|名:免責事項、但し書き
+distinction|名|区別、栄誉|She graduated with {distinction}.|彼女は優秀な成績で卒業した。|名:区別;名:栄誉、優秀さ
+diversification|名|多角化|{Diversification} reduced the company's risk.|多角化で会社のリスクが減った。|名:多角化、多様化
+domain|名|領域|Marketing is outside my {domain}.|マーケティングは私の専門外だ。|名:領域、分野;名:（ネットの）ドメイン
+dwelling|名|住居|The area has many new {dwellings}.|その地域には新しい住居が多い。|名:住居、住まい
+elevation|名|標高|The town is at an {elevation} of 1,000 meters.|その町は標高1,000メートルにある。|名:標高、高さ;名:昇進
+eligibility|名|資格|Check your {eligibility} for the program.|そのプログラムの参加資格を確認してください。|名:資格、適格性
+embargo|名|禁輸|The country lifted its trade {embargo}.|その国は貿易禁止措置を解除した。|名:禁輸、禁止;名:（報道の）解禁時刻
+enclosure|名|同封物|Please see the {enclosure} for details.|詳細は同封物をご覧ください。|名:同封物;名:囲い
+endowment|名|寄付金|The university has a large {endowment}.|その大学には多額の寄付基金がある。|名:寄付金、基金
+enforcement|名|施行|{Enforcement} of the new rule begins in May.|新しい規則の施行は5月に始まる。|名:施行、執行
+entity|名|組織体|The two firms will merge into a single {entity}.|2社は合併して1つの組織になる。|名:組織体、実体
+entrepreneurship|名|起業家精神|The program encourages {entrepreneurship}.|そのプログラムは起業家精神を奨励する。|名:起業家精神、起業
+erosion|名|浸食、低下|The firm faces an {erosion} of market share.|その会社は市場シェアの低下に直面している。|名:浸食;名:（徐々の）低下
+excerpt|名|抜粋|Here is an {excerpt} from the report.|これは報告書からの抜粋だ。|名:抜粋、引用
+exception|名|例外|There are no {exceptions} to this rule.|この規則に例外はない。|名:例外
+expedition|名|遠征|The team went on a research {expedition}.|チームは調査旅行に出かけた。|名:遠征、探検
+exposure|名|露出|The event gave our brand a lot of {exposure}.|そのイベントで当社のブランドが大いに露出した。|名:露出、宣伝;名:さらされること
+facade|名|正面|The building's {facade} was restored.|建物の正面が修復された。|名:（建物の）正面;名:見せかけ
+footage|名|映像|The news showed {footage} of the opening.|ニュースは開業の映像を流した。|名:映像
+footprint|名|影響、規模|We are reducing our carbon {footprint}.|二酸化炭素排出量を減らしている。|名:（環境への）影響、排出量;名:足跡;名:（事業の）拠点規模
+formality|名|形式的な手続き|The interview is just a {formality}.|面接は形式的な手続きにすぎない。|名:形式的な手続き;名:堅苦しさ
+format|名|形式|Please submit the file in PDF {format}.|ファイルはPDF形式で提出してください。|名:形式、書式;動:書式を整える
+framework|名|枠組み|The plan provides a {framework} for growth.|その計画は成長の枠組みを示している。|名:枠組み、体制
+frequency|名|頻度|The {frequency} of buses will increase.|バスの運行頻度が増える。|名:頻度;名:周波数
+fulfillment|名|（注文の）処理|The warehouse handles order {fulfillment}.|倉庫が注文の処理を担っている。|名:（注文の）処理、遂行;名:達成感
+gathering|名|集まり|The company holds a {gathering} every spring.|その会社は毎年春に集まりを開いている。|名:集まり、会合
+glitch|名|不具合|A software {glitch} delayed the launch.|ソフトの不具合で発売が遅れた。|名:不具合、ちょっとした故障
+grievance|名|苦情|Staff may file a {grievance} with HR.|社員は人事部に苦情を申し立てることができる。|名:苦情、不満
+hardship|名|苦難|Many families faced financial {hardship}.|多くの家庭が経済的困難に直面した。|名:苦難、困窮
+heritage|名|遺産|The town is proud of its cultural {heritage}.|その町は文化遺産を誇りにしている。|名:遺産、伝統
+hierarchy|名|階層|The company has a flat {hierarchy}.|その会社は階層が少ない組織だ。|名:階層、序列
+hub|名|拠点|The city is a major transport {hub}.|その都市は主要な交通の拠点だ。|名:拠点、中心
+implementation|名|実施|The {implementation} of the plan starts in May.|計画の実施は5月に始まる。|名:実施、実行
+implication|名|影響|We discussed the {implications} of the new law.|新しい法律の影響について話し合った。|名:影響、結果;名:含意
+inception|名|発足|The firm has grown since its {inception}.|その会社は創業以来成長している。|名:発足、始まり
+inclusion|名|包含|We support diversity and {inclusion}.|多様性と包摂を支援している。|名:包含、包摂;名:含まれること
+inconsistency|名|矛盾|There are some {inconsistencies} in the data.|データにいくつか矛盾がある。|名:矛盾、不一致
+increment|名|増加分|Salaries rise in yearly {increments}.|給与は毎年少しずつ上がる。|名:増加分、昇給
+integrity|名|誠実さ|We do business with {integrity}.|誠実に事業を行っている。|名:誠実さ;名:完全性
+intake|名|受け入れ数|The school increased its student {intake}.|その学校は受け入れ学生数を増やした。|名:受け入れ数;名:摂取量
+intermission|名|休憩時間|There will be a 15-minute {intermission}.|15分間の休憩がある。|名:休憩時間、幕間
+interruption|名|中断|We apologize for the {interruption} in service.|サービスの中断をお詫びします。|名:中断、妨害
+irregularity|名|不正、不規則|The audit found some {irregularities}.|監査でいくつかの不正が見つかった。|名:不正、不規則
+jurisdiction|名|管轄|This matter is outside our {jurisdiction}.|この件は当方の管轄外だ。|名:管轄、権限
+juncture|名|時点|At this {juncture}, we cannot comment.|現時点ではコメントできない。|名:（重大な）時点、局面
+kickoff|名|開始|The {kickoff} meeting is on Monday.|立ち上げ会議は月曜日だ。|名:開始、キックオフ
+landfill|名|埋め立て地|We want to reduce waste sent to {landfill}.|埋め立て地に送るごみを減らしたい。|名:埋め立て地、ごみ埋め立て
+legacy|名|遺産|The founder left a lasting {legacy}.|創業者は永く残る遺産を残した。|名:遺産;形:旧式の
+likelihood|名|可能性|There is a high {likelihood} of delays.|遅延の可能性が高い。|名:可能性、見込み
+limitation|名|制限|The software has some {limitations}.|そのソフトにはいくつか制限がある。|名:制限、限界
+longevity|名|長寿、長持ち|The brand is known for the {longevity} of its products.|そのブランドは製品が長持ちすることで知られている。|名:長寿、長持ち;名:長く続くこと
+makeover|名|改装|The store got a complete {makeover}.|その店は全面的に改装された。|名:改装、イメージチェンジ
+manpower|名|人手|We lack the {manpower} to finish on time.|期限内に終えるための人手が足りない。|名:人手、労働力
+maturity|名|満期|The bond reaches {maturity} in 2030.|その債券は2030年に満期を迎える。|名:満期;名:成熟
+memento|名|記念品|Each guest received a small {memento}.|各招待客は小さな記念品を受け取った。|名:記念品、形見
+mindset|名|考え方|We need to change our {mindset}.|考え方を変える必要がある。|名:考え方、心構え
+misconception|名|誤解|It is a common {misconception} that the job is easy.|その仕事が簡単だというのはよくある誤解だ。|名:誤解
+moderation|名|節度|Please drink in {moderation}.|飲酒はほどほどにしてください。|名:節度、適度;名:司会
+motive|名|動機|What was the {motive} behind the decision?|その決定の動機は何だったか。|名:動機
+newcomer|名|新人|The {newcomer} quickly learned the job.|新人はすぐに仕事を覚えた。|名:新人、新参者
+nominee|名|候補者|She is a {nominee} for the award.|彼女はその賞の候補者だ。|名:候補者、指名された人
+objection|名|異議|Does anyone have any {objections}?|異議のある方はいますか。|名:異議、反対
+onset|名|始まり|Prices rise at the {onset} of winter.|冬の始まりに価格が上がる。|名:始まり、開始
+opposition|名|反対|The plan met strong {opposition}.|その計画は強い反対にあった。|名:反対、抵抗
+optimism|名|楽観|There is growing {optimism} about the economy.|経済に対する楽観が広がっている。|名:楽観
+overload|名|過重|There was an {overload} of work this month.|今月は仕事が多すぎた。|名:過重、過負荷;動:負担をかけすぎる
+overrun|名|超過|The project had a cost {overrun}.|そのプロジェクトは費用超過になった。|名:超過;動:超過する、はびこる
+parameter|名|条件、範囲|We must work within these {parameters}.|この条件の範囲内で作業しなければならない。|名:条件、範囲;名:媒介変数
+pastime|名|趣味|Golf is a popular {pastime} among executives.|ゴルフは重役の間で人気の娯楽だ。|名:趣味、娯楽
+peer|名|同僚、仲間|Staff are reviewed by their {peers}.|社員は同僚によって評価される。|名:同僚、仲間;動:じっと見る
+perception|名|認識|Customer {perception} of the brand has improved.|そのブランドに対する顧客の認識が改善した。|名:認識、印象;名:知覚
+perk|名|特典|Free lunch is one of the {perks} of the job.|無料の昼食はその仕事の特典の1つだ。|名:特典、役得
+permission|名|許可|You need {permission} to use this room.|この部屋を使うには許可が必要だ。|名:許可
+perspective|名|視点|Try to see it from the customer's {perspective}.|顧客の視点から見るようにしてください。|名:視点、見方;名:遠近法
+pitfall|名|落とし穴|The guide explains common {pitfalls} to avoid.|そのガイドは避けるべきよくある落とし穴を説明している。|名:落とし穴、隠れた危険
+possession|名|所有物|Please keep your {possessions} with you.|所持品は身につけておいてください。|名:所有物、所持品;名:所有
+practitioner|名|開業医、実務家|She is a medical {practitioner}.|彼女は開業医だ。|名:開業医、実務家
+predicament|名|苦境|The firm is in a difficult {predicament}.|その会社は苦境に立たされている。|名:苦境、窮地
+prediction|名|予測|The {prediction} turned out to be correct.|その予測は正しかったとわかった。|名:予測
+principle|名|原則|We follow the {principle} of fair pricing.|公正な価格設定の原則に従っている。|名:原則、主義
+privilege|名|特権|It is a {privilege} to work with you.|ご一緒できて光栄です。|名:特権、光栄
+probability|名|確率|There is a high {probability} of rain.|雨の確率が高い。|名:確率、見込み
+prominence|名|名声|The firm rose to {prominence} in the 1990s.|その会社は1990年代に有名になった。|名:名声、目立つこと
+proximity|名|近さ|The hotel is popular for its {proximity} to the airport.|そのホテルは空港に近いことで人気がある。|名:近さ、近接
+readership|名|読者層|The magazine has a large {readership}.|その雑誌は読者が多い。|名:読者層、読者数
+realization|名|実現、認識|The new factory is the {realization} of a long-term plan.|新工場は長期計画の実現だ。|名:実現;名:認識、悟り
+recurrence|名|再発|We took steps to prevent a {recurrence} of the problem.|問題の再発を防ぐ手を打った。|名:再発
+refinement|名|改良|The design went through several {refinements}.|そのデザインは何度か改良された。|名:改良;名:洗練
+reliance|名|依存|The firm's {reliance} on one client is risky.|その会社が1社の顧客に依存しているのは危険だ。|名:依存、信頼
+repercussion|名|影響|The decision had serious {repercussions}.|その決定は深刻な影響を及ぼした。|名:（よくない）影響、反響
+replica|名|複製|The museum sells {replicas} of famous statues.|その美術館は有名な像の複製を売っている。|名:複製、レプリカ
+repository|名|保管場所|The library is a {repository} of local history.|その図書館は郷土史の宝庫だ。|名:保管場所、宝庫
+reservoir|名|貯水池|The city's {reservoir} is nearly full.|市の貯水池はほぼ満水だ。|名:貯水池;名:蓄え
+resolution|名|解決|We hope for a quick {resolution} to the dispute.|紛争の早期解決を望む。|名:解決;名:決議;名:解像度
+restoration|名|修復|The {restoration} of the theater took two years.|その劇場の修復には2年かかった。|名:修復、復元
+restructuring|名|再編|The {restructuring} led to job cuts.|再編により人員が削減された。|名:再編、リストラ
+retrospective|名|回顧展|The museum is holding a {retrospective} of her work.|その美術館は彼女の作品の回顧展を開いている。|名:回顧展;形:回顧的な
+reversal|名|逆転|There was a sudden {reversal} in sales.|売上が突然反転した。|名:逆転、反転
+rivalry|名|競争|There is a strong {rivalry} between the two firms.|その2社の間には激しい競争がある。|名:競争、対抗意識
+roster|名|名簿|Check the duty {roster} for your shifts.|勤務表で自分のシフトを確認してください。|名:名簿、勤務表
+sanction|名|制裁、承認|The plan has the {sanction} of the board.|その計画は取締役会の承認を得ている。|名:承認;名:制裁;動:承認する
+sanitation|名|衛生|The restaurant passed its {sanitation} inspection.|そのレストランは衛生検査に合格した。|名:衛生、衛生設備
+scheme|名|計画|The city launched a new recycling {scheme}.|市は新しいリサイクル計画を始めた。|名:計画、制度;名:たくらみ
+scrutiny|名|精査|The proposal came under close {scrutiny}.|その提案は綿密に精査された。|名:精査、厳しい監視
+setback|名|挫折|The delay was a minor {setback}.|その遅れはちょっとしたつまずきだった。|名:挫折、つまずき
+shortcoming|名|欠点|The report points out several {shortcomings}.|報告書はいくつかの欠点を指摘している。|名:欠点、短所
+showcase|名|発表の場|The fair is a {showcase} for new products.|その見本市は新製品の発表の場だ。|名:発表の場、ショーケース;動:披露する
+signage|名|標識類|New {signage} will help visitors find their way.|新しい標識で来場者が道に迷わなくなる。|名:標識類、案内表示
+simulation|名|模擬実験|Pilots train using flight {simulations}.|パイロットは飛行シミュレーションで訓練する。|名:模擬実験、シミュレーション
+skepticism|名|懐疑|The plan was met with {skepticism}.|その計画は懐疑的に受け止められた。|名:懐疑、疑念
+specimen|名|見本|Please provide a {specimen} of your signature.|署名の見本を提出してください。|名:見本、標本
+spectrum|名|範囲|The store serves a wide {spectrum} of customers.|その店は幅広い客層に対応している。|名:範囲、領域;名:スペクトル
+stall|名|屋台|The market has over 100 food {stalls}.|その市場には100以上の食べ物の屋台がある。|名:屋台、売店;動:失速する、行き詰まる
+standpoint|名|観点|From a cost {standpoint}, the plan makes sense.|費用の観点からはその計画は理にかなっている。|名:観点、立場
+stipend|名|手当|Interns receive a monthly {stipend}.|インターンは毎月手当を受け取る。|名:手当、給付金
+storefront|名|店頭|The {storefront} was repainted.|店頭が塗り直された。|名:店頭、店構え;名:（ネットの）店舗
+strain|名|負担|Long hours put a {strain} on staff.|長時間労働は社員に負担をかける。|名:負担、重圧;動:負担をかける
+substance|名|物質、中身|The report lacks {substance}.|その報告書は中身に乏しい。|名:物質;名:中身、実質
+succession|名|継承、連続|We had a {succession} of good years.|好調な年が続いた。|名:連続;名:継承、相続
+surcharge|名|追加料金|A fuel {surcharge} will be added.|燃油サーチャージが加算される。|名:追加料金、割増料金
+surveillance|名|監視|The building is under video {surveillance}.|その建物はビデオで監視されている。|名:監視
+suspension|名|一時停止|The {suspension} of service lasted one day.|サービスの一時停止は1日続いた。|名:一時停止、停職;名:（車の）サスペンション
+symposium|名|シンポジウム|She spoke at a medical {symposium}.|彼女は医学シンポジウムで講演した。|名:シンポジウム、討論会
+synergy|名|相乗効果|The merger will create {synergy}.|合併により相乗効果が生まれる。|名:相乗効果
+tally|名|集計|The final {tally} showed 300 votes.|最終集計は300票だった。|名:集計、記録;動:集計する;動:一致する
+testimony|名|証言|Her {testimony} helped settle the case.|彼女の証言が事件の解決に役立った。|名:証言、証拠
+timeframe|名|期間|What is the {timeframe} for the project?|プロジェクトの期間はどのくらいか。|名:期間、時間枠
+token|名|しるし|Please accept this gift as a {token} of our thanks.|感謝のしるしとしてこの贈り物をお受け取りください。|名:しるし、記念品;名:代用硬貨
+tolerance|名|許容範囲|Parts must be made to strict {tolerances}.|部品は厳しい許容誤差で作らなければならない。|名:許容範囲、許容誤差;名:寛容
+transcript|名|記録、成績証明書|Please attach your college {transcript}.|大学の成績証明書を添付してください。|名:成績証明書;名:（発言の）記録
+transparency|名|透明性|Investors want more {transparency}.|投資家はさらなる透明性を求めている。|名:透明性
+turnout|名|参加者数|The {turnout} for the event was high.|そのイベントの参加者数は多かった。|名:参加者数、投票率
+upswing|名|上昇|The economy is on an {upswing}.|経済は上向いている。|名:上昇、好転
+utilization|名|利用|We improved the {utilization} of our office space.|事務所スペースの利用効率を改善した。|名:利用、活用
+validity|名|有効性|The ticket's {validity} is one year.|チケットの有効期間は1年だ。|名:有効性、有効期間;名:妥当性
+verdict|名|評決、判断|The {verdict} from customers was positive.|顧客の評価は好意的だった。|名:評決;名:判断、意見
+viewpoint|名|観点|Please share your {viewpoint}.|ご意見をお聞かせください。|名:観点、見解
+vitality|名|活力|The new park brought {vitality} to the area.|新しい公園が地域に活気をもたらした。|名:活力、活気
+walkthrough|名|説明、下見|The trainer gave us a {walkthrough} of the software.|講師がソフトの使い方を一通り説明してくれた。|名:（手順の）説明、下見
+whereabouts|名|所在|The {whereabouts} of the package are unknown.|荷物の所在は不明だ。|名:所在、居場所
+workflow|名|作業の流れ|The new software improved our {workflow}.|新しいソフトで作業の流れが改善した。|名:作業の流れ、ワークフロー
+workspace|名|作業スペース|Each employee has a private {workspace}.|各社員は専用の作業スペースを持っている。|名:作業スペース
+workstation|名|作業場所|Please keep your {workstation} clean.|作業場所をきれいにしておいてください。|名:作業場所、ワークステーション
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+barcode|名|バーコード|Scan the {barcode} at the register.|レジでバーコードを読み取ってください。|名:バーコード
+boutique|名|ブティック|She runs a small {boutique} downtown.|彼女は中心街で小さなブティックを経営している。|名:ブティック、専門店
+shopping cart|名|ショッピングカート|Please return your {shopping cart} after use.|使用後はショッピングカートを戻してください。|名:ショッピングカート;名:（ネットの）買い物かご
+display case|名|陳列ケース|The rings are in the {display case}.|指輪は陳列ケースの中にある。|名:陳列ケース、ショーケース
+fitting room|名|試着室|The {fitting room} is at the back of the store.|試着室は店の奥にある。|名:試着室
+gift wrap|動|ギフト包装する|Would you like this item {gift wrapped}?|この商品をギフト包装しますか。|動:ギフト包装する;名:ギフト包装
+in stock|形|在庫がある|The blue shirt is {in stock}.|青いシャツは在庫がある。|形:在庫がある
+markdown|名|値下げ|There are big {markdowns} on winter coats.|冬物のコートが大幅に値下げされている。|名:値下げ（額）
+out of stock|形|在庫切れの|That model is {out of stock}.|そのモデルは在庫切れだ。|形:在庫切れの
+price tag|名|値札|The {price tag} is missing.|値札がついていない。|名:値札
+purchase order|名|発注書|Please send us a {purchase order}.|発注書をお送りください。|名:発注書
+return policy|名|返品規定|Our {return policy} allows 30 days.|当店の返品規定では30日以内となっている。|名:返品規定
+shopper|名|買い物客|The mall was full of holiday {shoppers}.|モールは休日の買い物客でいっぱいだった。|名:買い物客
+storewide|形|全店の|We are having a {storewide} sale.|全品セールを開催中だ。|形:全店の、全品の
+binder|名|バインダー|The handouts are in the blue {binder}.|配布資料は青いバインダーに入っている。|名:バインダー、とじ込み表紙
+bulletin board|名|掲示板|The notice was posted on the {bulletin board}.|そのお知らせは掲示板に貼られた。|名:掲示板
+clipboard|名|クリップボード|The inspector carried a {clipboard}.|検査官はクリップボードを持っていた。|名:クリップボード、紙挟み
+conference call|名|電話会議|We have a {conference call} with Tokyo at nine.|9時に東京と電話会議がある。|名:電話会議
+cubicle|名|仕切られた作業スペース|Her {cubicle} is near the window.|彼女の仕切りのある席は窓の近くだ。|名:仕切られた作業スペース
+file cabinet|名|書類整理棚|The contracts are in the {file cabinet}.|契約書は書類整理棚にある。|名:書類整理棚
+folder|名|フォルダー|Save the file in the shared {folder}.|共有フォルダーにファイルを保存してください。|名:フォルダー、紙挟み
+highlighter|名|蛍光ペン|Mark the key points with a {highlighter}.|要点を蛍光ペンで印をつけてください。|名:蛍光ペン
+ink cartridge|名|インクカートリッジ|The printer needs a new {ink cartridge}.|プリンターに新しいインクカートリッジが必要だ。|名:インクカートリッジ
+intercom|名|インターホン|Please call the front desk on the {intercom}.|インターホンで受付に連絡してください。|名:インターホン、内線電話
+laminate|動|ラミネート加工する|Please {laminate} the safety signs.|安全標識をラミネート加工してください。|動:ラミネート加工する
+mailroom|名|郵便室|Packages are delivered to the {mailroom}.|小包は郵便室に届けられる。|名:郵便室
+notepad|名|メモ帳|There is a {notepad} by the phone.|電話のそばにメモ帳がある。|名:メモ帳
+office supplies|名|事務用品|We order {office supplies} every month.|毎月事務用品を注文している。|名:事務用品
+paper jam|名|紙詰まり|There is a {paper jam} in the copier.|コピー機で紙詰まりが起きている。|名:紙詰まり
+photocopier|名|コピー機|The {photocopier} on the third floor is broken.|3階のコピー機が故障している。|名:コピー機
+printout|名|印刷物|Please bring a {printout} of the slides.|スライドの印刷物を持ってきてください。|名:印刷物、プリントアウト
+shredder|名|シュレッダー|Put old documents in the {shredder}.|古い書類はシュレッダーにかけてください。|名:シュレッダー
+stapler|名|ホチキス|Can I borrow your {stapler}?|ホチキスを借りてもいいか。|名:ホチキス
+whiteboard|名|ホワイトボード|She wrote the plan on the {whiteboard}.|彼女はホワイトボードに計画を書いた。|名:ホワイトボード
+crosswalk|名|横断歩道|Please use the {crosswalk}.|横断歩道を利用してください。|名:横断歩道
+freeway|名|高速道路|Traffic on the {freeway} is heavy.|高速道路は混んでいる。|名:高速道路
+motorist|名|運転者|{Motorists} should expect delays.|運転者は遅れを見込んでおくべきだ。|名:（自動車の）運転者
+overpass|名|陸橋|The {overpass} will be closed for repairs.|陸橋は修理のため閉鎖される。|名:陸橋、高架道路
+parking garage|名|立体駐車場|The {parking garage} is next to the hotel.|立体駐車場はホテルの隣にある。|名:立体駐車場
+parking permit|名|駐車許可証|Display your {parking permit} on the dashboard.|駐車許可証をダッシュボードに置いてください。|名:駐車許可証
+public transit|名|公共交通機関|Many staff use {public transit}.|多くの社員が公共交通機関を使っている。|名:公共交通機関
+ridership|名|利用者数|Bus {ridership} has increased.|バスの利用者数が増えた。|名:（交通機関の）利用者数
+road work|名|道路工事|{Road work} will cause delays on Main Street.|道路工事でメイン通りに遅れが出る。|名:道路工事
+roundabout|名|環状交差点|Turn left at the next {roundabout}.|次の環状交差点で左に曲がってください。|名:環状交差点、ロータリー
+traffic jam|名|交通渋滞|I was stuck in a {traffic jam}.|交通渋滞に巻き込まれた。|名:交通渋滞
+tram|名|路面電車|Take the {tram} to the city center.|市の中心部まで路面電車に乗ってください。|名:路面電車
+transit pass|名|定期券|Employees receive a free {transit pass}.|社員は無料の定期券を受け取る。|名:定期券、交通パス
+biodegradable|形|生分解性の|The bags are {biodegradable}.|その袋は生分解性だ。|形:生分解性の
+compost|名|堆肥|Food waste is turned into {compost}.|生ごみは堆肥にされる。|名:堆肥;動:堆肥にする
+contaminate|動|汚染する|Chemicals {contaminated} the water.|化学物質が水を汚染した。|動:汚染する
+ecosystem|名|生態系|The project protects the local {ecosystem}.|そのプロジェクトは地域の生態系を守る。|名:生態系
+endangered|形|絶滅危惧の|The park protects {endangered} species.|その公園は絶滅危惧種を保護している。|形:絶滅危惧の
+habitat|名|生息地|The wetland is a {habitat} for many birds.|その湿地は多くの鳥の生息地だ。|名:生息地
+litter|名|ごみ|Please do not leave {litter} in the park.|公園にごみを捨てないでください。|名:（散らかった）ごみ;動:散らかす
+pollutant|名|汚染物質|The factory reduced its {pollutants}.|その工場は汚染物質を減らした。|名:汚染物質
+pollution|名|汚染|Air {pollution} is a concern in the city.|大気汚染がその都市の懸念事項だ。|名:汚染、公害
+recyclable|形|再生利用可能な|All our packaging is {recyclable}.|当社の包装はすべて再利用可能だ。|形:再生利用可能な
+recycle|動|再利用する|Please {recycle} paper and cans.|紙と缶はリサイクルしてください。|動:再利用する、リサイクルする
+renewable|形|再生可能な|The plant runs on {renewable} energy.|その工場は再生可能エネルギーで稼働している。|形:再生可能な;形:更新可能な
+solar panel|名|太陽光パネル|{Solar panels} were installed on the roof.|屋根に太陽光パネルが設置された。|名:太陽光パネル
+sustainability|名|持続可能性|The firm has a strong focus on {sustainability}.|その会社は持続可能性を重視している。|名:持続可能性
+wildlife|名|野生生物|The tour lets you see local {wildlife}.|そのツアーでは地元の野生生物を見ることができる。|名:野生生物
+neighborhood|名|地域|The store is popular in the {neighborhood}.|その店は地域で人気がある。|名:地域、近所
+resident|名|住民|{Residents} are invited to the meeting.|住民はその会議に招待されている。|名:住民、居住者;形:居住している
+municipality|名|自治体|Each {municipality} sets its own rules.|各自治体が独自の規則を定める。|名:自治体、市町村
+council|名|議会|The city {council} approved the budget.|市議会は予算を承認した。|名:議会、評議会
+city hall|名|市役所|The event will be held at {city hall}.|そのイベントは市役所で行われる。|名:市役所
+mayor|名|市長|The {mayor} opened the new library.|市長が新しい図書館を開館した。|名:市長
+public hearing|名|公聴会|A {public hearing} will be held on the plan.|その計画について公聴会が開かれる。|名:公聴会
+nonprofit|名|非営利団体|She works for a {nonprofit} that helps children.|彼女は子どもを支援する非営利団体で働いている。|名:非営利団体;形:非営利の
+donor|名|寄付者|We thank all our generous {donors}.|寛大な寄付者の皆様に感謝します。|名:寄付者、提供者
+customs clearance|名|通関|{Customs clearance} took three days.|通関に3日かかった。|名:通関手続き
+express delivery|名|速達|{Express delivery} costs an extra $10.|速達は追加で10ドルかかる。|名:速達、急送
+handling fee|名|手数料|A small {handling fee} is charged.|少額の手数料がかかる。|名:手数料、取扱料
+overnight delivery|名|翌日配達|We offer {overnight delivery} for urgent orders.|急ぎの注文には翌日配達を提供している。|名:翌日配達
+packing slip|名|納品書|Check the {packing slip} against the items.|納品書と品物を照合してください。|名:納品書、梱包明細
+postmark|名|消印|Entries must have a {postmark} of May 1 or earlier.|応募は5月1日以前の消印が必要だ。|名:消印;動:消印を押す
+sender|名|差出人|The package was returned to the {sender}.|荷物は差出人に返送された。|名:差出人、送り主
+shipping label|名|配送ラベル|Print the {shipping label} and attach it to the box.|配送ラベルを印刷して箱に貼ってください。|名:配送ラベル
+tracking number|名|追跡番号|Your {tracking number} is in the e-mail.|追跡番号はメールに記載されている。|名:（荷物の）追跡番号
+transit time|名|輸送時間|The {transit time} is about five days.|輸送にかかる時間は約5日だ。|名:輸送時間
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+awning|名|日よけ|The café has a green {awning}.|そのカフェには緑の日よけがある。|名:（店先の）日よけ
+armchair|名|ひじ掛けいす|A man is sitting in an {armchair}.|男性がひじ掛けいすに座っている。|名:ひじ掛けいす
+artisan|名|職人|The market sells goods made by local {artisans}.|その市場は地元の職人が作った品を売っている。|名:職人;形:職人の手による
+artwork|名|芸術作品|{Artwork} is displayed in the lobby.|ロビーに芸術作品が展示されている。|名:芸術作品、挿絵
+aviation|名|航空|She works in the {aviation} industry.|彼女は航空業界で働いている。|名:航空、航空機産業
+bench|名|ベンチ|Some people are resting on a {bench}.|何人かがベンチで休んでいる。|名:ベンチ;名:作業台
+bookcase|名|本棚|The {bookcase} is filled with files.|本棚はファイルでいっぱいだ。|名:本棚
+bouquet|名|花束|She received a {bouquet} of roses.|彼女はバラの花束を受け取った。|名:花束
+breakroom|名|休憩室|Coffee is available in the {breakroom}.|休憩室でコーヒーが飲める。|名:休憩室
+brick|名|れんが|The building is made of red {brick}.|その建物は赤れんが造りだ。|名:れんが
+bucket|名|バケツ|A worker is carrying a {bucket}.|作業員がバケツを運んでいる。|名:バケツ
+bundle|名|束|A {bundle} of newspapers is on the doorstep.|新聞の束が玄関先にある。|名:束、包み;名:（商品の）セット;動:まとめる
+canopy|名|天蓋|A {canopy} covers the outdoor tables.|屋外のテーブルを天蓋が覆っている。|名:天蓋、ひさし
+cardboard|名|段ボール|The items were packed in {cardboard} boxes.|品物は段ボール箱に詰められた。|名:段ボール、厚紙
+cash register|名|レジ|The clerk is standing at the {cash register}.|店員がレジのところに立っている。|名:レジ
+chandelier|名|シャンデリア|A {chandelier} hangs from the ceiling.|天井からシャンデリアが下がっている。|名:シャンデリア
+cleanup|名|清掃|Volunteers joined the beach {cleanup}.|ボランティアが海岸清掃に参加した。|名:清掃、片付け
+coastline|名|海岸線|The hotel overlooks the {coastline}.|ホテルから海岸線が見渡せる。|名:海岸線
+countertop|名|調理台|Items are arranged on the {countertop}.|品物が調理台の上に並べられている。|名:調理台、カウンターの天板
+courtyard|名|中庭|Lunch will be served in the {courtyard}.|昼食は中庭で出される。|名:中庭
+crate|名|木箱|Workers are loading {crates} onto a truck.|作業員がトラックに木箱を積み込んでいる。|名:木箱、枠箱
+cupboard|名|戸棚|The cups are in the {cupboard}.|カップは戸棚の中にある。|名:戸棚、食器棚
+curtain|名|カーテン|The {curtains} have been pulled open.|カーテンが開けられている。|名:カーテン、幕
+cutlery|名|食器類|The {cutlery} is placed beside the plates.|ナイフやフォークが皿の横に置かれている。|名:（ナイフ・フォークなどの）食器類
+dashboard|名|ダッシュボード|Check the sales {dashboard} each morning.|毎朝売上ダッシュボードを確認してください。|名:ダッシュボード、（車の）計器盤
+doorway|名|戸口|A woman is standing in the {doorway}.|女性が戸口に立っている。|名:戸口、出入り口
+driveway|名|私道|A car is parked in the {driveway}.|車が私道に停められている。|名:（家の前の）私道
+easel|名|イーゼル|A painting is resting on an {easel}.|絵がイーゼルに立てかけられている。|名:イーゼル、画架
+entryway|名|入口|Plants line the {entryway}.|入口に植物が並んでいる。|名:入口、通路
+errand|名|用事|I have to run an {errand} at lunch.|昼休みに用事を済ませなければならない。|名:用事、使い走り
+faucet|名|蛇口|The {faucet} in the kitchen is leaking.|台所の蛇口が水漏れしている。|名:蛇口
+fence|名|柵|A {fence} surrounds the parking lot.|駐車場を柵が囲んでいる。|名:柵、塀
+fireplace|名|暖炉|The lounge has a stone {fireplace}.|ラウンジには石造りの暖炉がある。|名:暖炉
+flooring|名|床材|New {flooring} was installed in the lobby.|ロビーに新しい床材が敷かれた。|名:床材、床張り
+florist|名|花屋|The {florist} will deliver the flowers.|花屋が花を届ける。|名:花屋
+footwear|名|履物|The store sells sports {footwear}.|その店はスポーツシューズを売っている。|名:履物
+fountain|名|噴水|There is a {fountain} in the plaza.|広場に噴水がある。|名:噴水
+frame|名|額縁|The picture is in a wooden {frame}.|その絵は木製の額縁に入っている。|名:額縁、枠;動:額に入れる
+gardener|名|庭師|A {gardener} is trimming the bushes.|庭師が低木を刈り込んでいる。|名:庭師
+glassware|名|ガラス器|The shop sells fine {glassware}.|その店は上質なガラス器を売っている。|名:ガラス器
+greenhouse|名|温室|Vegetables are grown in a {greenhouse}.|野菜は温室で育てられている。|名:温室
+groundskeeper|名|用地管理人|The {groundskeeper} is mowing the lawn.|用地管理人が芝を刈っている。|名:（公園・競技場の）用地管理人
+guardrail|名|ガードレール|A {guardrail} runs along the road.|道路沿いにガードレールがある。|名:ガードレール、手すり
+hanger|名|ハンガー|Shirts are hanging on {hangers}.|シャツがハンガーに掛かっている。|名:ハンガー
+harvest|名|収穫|The apple {harvest} was good this year.|今年はリンゴの収穫が良かった。|名:収穫;動:収穫する
+hedge|名|生け垣|The {hedge} needs trimming.|生け垣の刈り込みが必要だ。|名:生け垣;動:（リスクを）回避する
+helmet|名|ヘルメット|Workers must wear a {helmet}.|作業員はヘルメットを着用しなければならない。|名:ヘルメット
+hose|名|ホース|A man is watering the plants with a {hose}.|男性がホースで植物に水をやっている。|名:ホース
+kiosk|名|売店、端末|Buy tickets at the {kiosk}.|チケットは売店で買ってください。|名:売店;名:（セルフサービスの）端末
+lamppost|名|街灯柱|A bicycle is leaning against a {lamppost}.|自転車が街灯柱に立てかけられている。|名:街灯柱
+lawnmower|名|芝刈り機|The {lawnmower} needs repair.|芝刈り機は修理が必要だ。|名:芝刈り機
+lid|名|ふた|Put the {lid} back on the container.|容器のふたを元に戻してください。|名:ふた
+lighthouse|名|灯台|The {lighthouse} is open to visitors.|その灯台は一般公開されている。|名:灯台
+linen|名|リネン類|The hotel changes the {linens} daily.|ホテルは毎日リネン類を交換する。|名:リネン類（シーツ・タオルなど）;名:亜麻布
+loading dock|名|荷積み場|Trucks are waiting at the {loading dock}.|トラックが荷積み場で待っている。|名:荷積み場
+mailbox|名|郵便受け|I checked the {mailbox} this morning.|今朝郵便受けを確認した。|名:郵便受け、ポスト
+mannequin|名|マネキン|The {mannequin} is wearing a coat.|マネキンがコートを着ている。|名:マネキン
+mop|動|モップがけする|A worker is {mopping} the floor.|作業員が床をモップがけしている。|動:モップがけする;名:モップ
+mural|名|壁画|A {mural} covers the side of the building.|建物の側面に壁画が描かれている。|名:壁画
+orchard|名|果樹園|We visited an apple {orchard}.|リンゴ園を訪れた。|名:果樹園
+pantry|名|食料品室|Snacks are stored in the {pantry}.|お菓子は食料品室にしまってある。|名:食料品室、パントリー
+pavement|名|舗装道路|Leaves are scattered on the {pavement}.|舗装道路に葉が散らばっている。|名:舗装道路、歩道
+pier|名|桟橋|Boats are docked at the {pier}.|船が桟橋に停泊している。|名:桟橋、埠頭
+pillar|名|柱|The roof is supported by stone {pillars}.|屋根は石の柱で支えられている。|名:柱;名:中心人物
+pitcher|名|水差し|There is a {pitcher} of water on the table.|テーブルの上に水差しがある。|名:水差し
+plank|名|厚板|Workers are carrying wooden {planks}.|作業員が木の厚板を運んでいる。|名:厚板
+planter|名|プランター|Flowers are growing in {planters}.|花がプランターで育っている。|名:プランター、植木鉢
+porch|名|玄関ポーチ|Chairs have been placed on the {porch}.|玄関ポーチにいすが置かれている。|名:玄関ポーチ、ベランダ
+potted plant|名|鉢植えの植物|A {potted plant} is on the windowsill.|窓台に鉢植えの植物がある。|名:鉢植えの植物
+railing|名|手すり|A woman is leaning on a {railing}.|女性が手すりにもたれている。|名:手すり、柵
+rake|動|熊手でかき集める|A man is {raking} leaves.|男性が熊手で葉をかき集めている。|動:熊手でかき集める;名:熊手
+ramp|名|スロープ|There is a wheelchair {ramp} at the entrance.|入口に車いす用のスロープがある。|名:スロープ、傾斜路
+rug|名|敷物|A {rug} has been placed on the floor.|床に敷物が敷かれている。|名:敷物、ラグ
+shelving|名|棚|New {shelving} was put up in the storeroom.|倉庫に新しい棚が取り付けられた。|名:棚（類）
+shovel|名|シャベル|A worker is holding a {shovel}.|作業員がシャベルを持っている。|名:シャベル;動:すくう
+skyscraper|名|超高層ビル|The firm's offices are in a {skyscraper}.|その会社の事務所は超高層ビルにある。|名:超高層ビル
+staircase|名|階段|A {staircase} leads to the second floor.|階段が2階へ通じている。|名:階段
+stool|名|スツール|Some {stools} are lined up at the counter.|カウンターにスツールが並んでいる。|名:（背もたれのない）いす
+stroller|名|ベビーカー|A woman is pushing a {stroller}.|女性がベビーカーを押している。|名:ベビーカー
+sweep|動|掃く|A man is {sweeping} the sidewalk.|男性が歩道を掃いている。|動:掃く;動:（地域に）広がる
+tablecloth|名|テーブルクロス|The table is covered with a {tablecloth}.|テーブルはテーブルクロスで覆われている。|名:テーブルクロス
+tile|名|タイル|Workers are laying {tiles}.|作業員がタイルを張っている。|名:タイル;動:タイルを張る
+toolbox|名|道具箱|He opened his {toolbox}.|彼は道具箱を開けた。|名:道具箱
+trolley|名|手押し車|Luggage is being loaded onto a {trolley}.|荷物が手押し車に載せられているところだ。|名:手押し車、カート;名:路面電車
+vase|名|花瓶|Flowers have been put in a {vase}.|花が花瓶に生けられている。|名:花瓶
+vending machine|名|自動販売機|There is a {vending machine} in the lobby.|ロビーに自動販売機がある。|名:自動販売機
+wheelbarrow|名|手押し車|A man is pushing a {wheelbarrow}.|男性が手押し車を押している。|名:（一輪の）手押し車
+windowsill|名|窓台|Plants are lined up on the {windowsill}.|窓台に植物が並んでいる。|名:窓台
+wrench|名|レンチ|The mechanic is using a {wrench}.|整備士がレンチを使っている。|名:レンチ、スパナ
+lean|動|もたれる|A ladder is {leaning} against the wall.|はしごが壁に立てかけられている。|動:もたれる、立てかける;形:無駄のない
+pile|動|積み重ねる|Boxes have been {piled} in the corner.|箱が隅に積み重ねられている。|動:積み重ねる;名:山、積み重ね
+kneel|動|ひざまずく|A woman is {kneeling} in the garden.|女性が庭でひざまずいている。|動:ひざまずく
+pour|動|注ぐ|A waiter is {pouring} water into a glass.|ウェイターがグラスに水を注いでいる。|動:注ぐ;動:（雨が）激しく降る
+wipe|動|拭く|A man is {wiping} the counter.|男性がカウンターを拭いている。|動:拭く
+fold|動|たたむ|She is {folding} towels.|彼女はタオルをたたんでいる。|動:たたむ、折る
+hang|動|掛ける|Pictures are {hanging} on the wall.|絵が壁に掛かっている。|動:掛ける、つるす
+prop|動|立てかける|The door has been {propped} open.|ドアは開けたまま押さえられている。|動:（支えて）立てかける、押さえる;名:支え;名:小道具
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+accountancy|名|会計業務|She studied {accountancy} at university.|彼女は大学で会計学を学んだ。|名:会計業務、会計学
+ad hoc|形|臨時の|An {ad hoc} committee was formed.|臨時の委員会が作られた。|形:臨時の、その場限りの
+agreement|名|契約|Both parties signed the {agreement}.|両者は契約書に署名した。|名:契約、協定;名:同意
+arbitrate|動|仲裁する|An expert was hired to {arbitrate} the dispute.|紛争を仲裁するために専門家が雇われた。|動:仲裁する
+backer|名|出資者|The film found several {backers}.|その映画にはいくつか出資者がついた。|名:出資者、支援者
+bilateral|形|二国間の|The two countries signed a {bilateral} agreement.|両国は二国間協定に署名した。|形:二国間の、双方の
+billboard|名|広告板|The company put up a {billboard} near the highway.|その会社は高速道路の近くに広告板を立てた。|名:広告板、看板
+bookkeeper|名|簿記係|The {bookkeeper} records all payments.|簿記係がすべての支払いを記録する。|名:簿記係、経理担当者
+bottom line|名|最終損益|The new policy will improve our {bottom line}.|新しい方針で最終利益が改善する。|名:最終損益、純利益;名:要点、肝心な点
+brainstorming|名|ブレインストーミング|We held a {brainstorming} session.|ブレインストーミングの会を開いた。|名:ブレインストーミング、アイデア出し
+brokerage|名|仲介業|She works at a real estate {brokerage}.|彼女は不動産仲介会社で働いている。|名:仲介業、仲介手数料
+capital investment|名|設備投資|The firm made a large {capital investment}.|その会社は大規模な設備投資を行った。|名:設備投資、資本投資
+chairman|名|会長|The {chairman} opened the meeting.|会長が会議を開いた。|名:会長、議長
+claimant|名|請求者|Each {claimant} must provide receipts.|各請求者は領収書を提出しなければならない。|名:請求者、申請者
+closing|名|閉鎖、締めくくり|The {closing} of the plant affected 200 workers.|工場閉鎖は200人の労働者に影響した。|名:閉鎖;名:（取引の）完了;形:最後の
+co-founder|名|共同創業者|She is a {co-founder} of the startup.|彼女はその新興企業の共同創業者だ。|名:共同創業者
+commercialize|動|商品化する|The firm plans to {commercialize} the technology.|その会社はその技術を商品化する予定だ。|動:商品化する、商業化する
+conglomerate|名|複合企業|The {conglomerate} owns hotels and banks.|その複合企業はホテルや銀行を所有している。|名:複合企業、コングロマリット
+corporation|名|企業|She works for a large {corporation}.|彼女は大企業で働いている。|名:企業、法人
+cost-effective|形|費用対効果の高い|E-mail is a {cost-effective} way to reach customers.|メールは顧客に届く費用対効果の高い方法だ。|形:費用対効果の高い
+creditor|名|債権者|The company owes money to several {creditors}.|その会社は数社の債権者に借金がある。|名:債権者
+crowdfunding|名|クラウドファンディング|The project was funded through {crowdfunding}.|そのプロジェクトはクラウドファンディングで資金を得た。|名:クラウドファンディング
+customer base|名|顧客基盤|We want to expand our {customer base}.|顧客基盤を広げたい。|名:顧客基盤
+debtor|名|債務者|The bank contacted the {debtor}.|銀行は債務者に連絡した。|名:債務者
+delinquent|形|延滞している|The account is {delinquent}.|その口座は支払いが延滞している。|形:延滞している、滞納の
+deregulation|名|規制緩和|{Deregulation} opened the market to new firms.|規制緩和で新しい企業が市場に参入できるようになった。|名:規制緩和
+disbursement|名|支出|All {disbursements} must be approved.|すべての支出には承認が必要だ。|名:支出、支払い
+downsizing|名|人員削減|The {downsizing} affected many departments.|人員削減は多くの部署に影響した。|名:人員削減、縮小
+due date|名|支払期日|The {due date} for payment is June 1.|支払期日は6月1日だ。|名:支払期日、締め切り
+e-commerce|名|電子商取引|{E-commerce} now makes up half of our sales.|今や電子商取引が売上の半分を占める。|名:電子商取引、ネット通販
+economist|名|経済学者|{Economists} expect growth to slow.|経済学者は成長の鈍化を予想している。|名:経済学者、エコノミスト
+exchange rate|名|為替レート|The {exchange rate} affects our profits.|為替レートは当社の利益に影響する。|名:為替レート
+financier|名|資本家|A wealthy {financier} backed the project.|裕福な資本家がそのプロジェクトを支援した。|名:資本家、出資者
+flagship|名|旗艦店|The brand opened a {flagship} store in Paris.|そのブランドはパリに旗艦店を開いた。|名:旗艦店、主力商品;形:主力の
+franchisee|名|加盟店|Each {franchisee} pays a monthly fee.|各加盟店は毎月の料金を支払う。|名:フランチャイズ加盟店
+freelancer|名|フリーランス|We hired a {freelancer} to design the logo.|ロゴのデザインのためにフリーランスを雇った。|名:フリーランス、自由契約者
+frontline|形|第一線の|{Frontline} staff deal directly with customers.|第一線の社員は顧客に直接対応する。|形:第一線の、最前線の
+fundraising|名|資金集め|The {fundraising} campaign raised $1 million.|資金集めの運動で100万ドルが集まった。|名:資金集め、募金
+globalization|名|グローバル化|{Globalization} has changed the industry.|グローバル化はその業界を変えた。|名:グローバル化
+goodwill|名|好意、のれん|The free event built {goodwill} in the community.|無料のイベントは地域の好意を得た。|名:好意、親善;名:（会計の）のれん
+governance|名|統治|The board improved corporate {governance}.|取締役会は企業統治を改善した。|名:統治、管理
+growth rate|名|成長率|The {growth rate} was 3% last year.|昨年の成長率は3%だった。|名:成長率
+guarantor|名|保証人|You need a {guarantor} to rent the apartment.|そのアパートを借りるには保証人が必要だ。|名:保証人
+headcount|名|人員数|We plan to increase our {headcount}.|人員を増やす予定だ。|名:人員数、頭数
+holding company|名|持株会社|The {holding company} owns five firms.|その持株会社は5社を所有している。|名:持株会社
+insolvency|名|支払不能|The company is facing {insolvency}.|その会社は支払不能に直面している。|名:支払不能、破産
+interest rate|名|金利|The bank raised its {interest rate}.|銀行は金利を引き上げた。|名:金利
+intermediary|名|仲介者|The agent acts as an {intermediary}.|その代理人は仲介者として動く。|名:仲介者;形:仲介の
+joint venture|名|合弁事業|The firms formed a {joint venture} in India.|その会社はインドで合弁事業を立ち上げた。|名:合弁事業
+licensing|名|ライセンス供与|The firm earns money from {licensing} its designs.|その会社はデザインのライセンス供与で収入を得ている。|名:ライセンス供与、許認可
+liquidity|名|流動性|The bank has enough {liquidity}.|その銀行は十分な流動性を持っている。|名:流動性、換金性
+markup|名|値上げ幅|The store adds a 30% {markup}.|その店は30%の利幅を上乗せしている。|名:値上げ幅、利幅
+middleman|名|仲買人|Buying direct cuts out the {middleman}.|直接買えば仲買人を省ける。|名:仲買人、仲介業者
+negotiator|名|交渉者|She is a skilled {negotiator}.|彼女は熟練した交渉者だ。|名:交渉者
+net income|名|純利益|{Net income} rose by 12%.|純利益は12%増えた。|名:純利益、手取り収入
+offshore|形|海外の|The company has {offshore} accounts.|その会社は海外口座を持っている。|形:海外の;形:沖合の
+operating cost|名|運営費|We need to lower our {operating costs}.|運営費を下げる必要がある。|名:運営費、営業費用
+payout|名|支払金|Shareholders received a large {payout}.|株主は多額の配当を受け取った。|名:支払金、配当
+petty cash|名|小口現金|Small purchases are paid from {petty cash}.|少額の購入は小口現金から支払われる。|名:小口現金
+profitability|名|収益性|The new store improved {profitability}.|新店舗で収益性が向上した。|名:収益性
+proprietary|形|独自の|The firm uses {proprietary} software.|その会社は独自のソフトを使っている。|形:独自の、専有の、特許の
+proxy|名|代理|You may vote by {proxy}.|代理人による投票ができる。|名:代理、代理人
+receivable|形|受け取るべき|The firm has $2 million in {receivable} payments.|その会社には200万ドルの未収金がある。|形:受け取るべき、未収の;名:（receivablesで）売掛金
+refinance|動|借り換える|They {refinanced} their mortgage at a lower rate.|彼らは低い金利で住宅ローンを借り換えた。|動:借り換える
+royalty|名|印税|The author receives a {royalty} on each book sold.|著者は本が1冊売れるごとに印税を受け取る。|名:印税、使用料;名:王族
+startup|名|新興企業|She works for a tech {startup}.|彼女はIT系の新興企業で働いている。|名:新興企業、スタートアップ;名:立ち上げ
+stock option|名|ストックオプション|Executives receive {stock options}.|重役はストックオプションを受け取る。|名:ストックオプション（自社株購入権）
+subcontractor|名|下請け業者|The work was done by a {subcontractor}.|その作業は下請け業者が行った。|名:下請け業者
+tax deduction|名|税控除|Donations qualify for a {tax deduction}.|寄付は税控除の対象になる。|名:税控除
+tender|名|入札|The city invited {tenders} for the project.|市はその事業の入札を募った。|名:入札;動:提出する、差し出す;形:柔らかい
+trade deficit|名|貿易赤字|The country's {trade deficit} grew.|その国の貿易赤字が拡大した。|名:貿易赤字
+treasurer|名|会計係|The club {treasurer} manages the funds.|クラブの会計係が資金を管理している。|名:会計係、財務担当者
+underwrite|動|引き受ける|The bank agreed to {underwrite} the loan.|銀行はその融資の引き受けに同意した。|動:（保険・費用を）引き受ける、保証する
+upturn|名|好転|There has been an {upturn} in demand.|需要が上向いている。|名:好転、上昇
+venture capital|名|ベンチャー資本|The startup raised {venture capital}.|その新興企業はベンチャー資金を調達した。|名:ベンチャー資本
+write-off|名|帳消し|The bad debt was treated as a {write-off}.|その貸し倒れは帳消しとして処理された。|名:帳消し、損失処理
+adjoining|形|隣接した|We booked two {adjoining} rooms.|隣り合った部屋を2室予約した。|形:隣接した、隣り合った
+admittance|名|入場|No {admittance} without a pass.|通行証のない方は入場できません。|名:入場、入場許可
+advisor|名|顧問|She is a financial {advisor}.|彼女は財務顧問だ。|名:顧問、助言者
+affix|動|貼り付ける|Please {affix} a stamp to the envelope.|封筒に切手を貼ってください。|動:貼り付ける、添付する
+alumni|名|卒業生|The university invited its {alumni} to the event.|大学はそのイベントに卒業生を招いた。|名:卒業生（alumnusの複数形）
+amid|前|～のさなかに|Prices rose {amid} high demand.|需要が高まる中で価格が上がった。|前:～のさなかに、～の中で
+apprise|動|知らせる|Please keep me {apprised} of any changes.|変更があれば随時お知らせください。|動:知らせる、通知する
+appropriately|副|適切に|Please dress {appropriately}.|適切な服装をしてください。|副:適切に
+arrears|名|滞納金|The tenant is two months in {arrears}.|その入居者は2か月分家賃を滞納している。|名:滞納金、（in arrearsで）滞納して
+associated|形|関連した|There are costs {associated} with the move.|移転には関連する費用がかかる。|形:関連した、付随する
+attentively|副|注意深く|The audience listened {attentively}.|聴衆は注意深く聞いた。|副:注意深く
+audiovisual|形|視聴覚の|The room has {audiovisual} equipment.|その部屋には視聴覚機器がある。|形:視聴覚の
+autobiography|名|自伝|The CEO published her {autobiography}.|CEOは自伝を出版した。|名:自伝
+ballot|名|投票用紙|Please return your {ballot} by Friday.|金曜日までに投票用紙を返送してください。|名:投票用紙、投票
+brand-new|形|新品の|The office has {brand-new} furniture.|事務所には新品の家具がある。|形:新品の、真新しい
+brew|動|淹れる|The café {brews} its own coffee.|そのカフェは自家製のコーヒーを淹れている。|動:（コーヒーなどを）淹れる、醸造する
+carve|動|彫る|The sign was {carved} from wood.|その看板は木を彫って作られた。|動:彫る、刻む;動:切り分ける
+ceramic|形|陶製の|The shop sells {ceramic} bowls.|その店は陶器の鉢を売っている。|形:陶製の;名:陶磁器
+checkpoint|名|検問所|Show your ID at the security {checkpoint}.|保安検査場で身分証を見せてください。|名:検問所、検査場
+clipping|名|切り抜き|She keeps {clippings} of articles about the company.|彼女は会社に関する記事の切り抜きを保管している。|名:（新聞などの）切り抜き
+collaborative|形|共同の|It was a {collaborative} project.|それは共同プロジェクトだった。|形:共同の、協力的な
+collectible|名|収集品|The shop sells rare {collectibles}.|その店は珍しい収集品を売っている。|名:収集品;形:収集価値のある
+confectionery|名|菓子類|The company makes {confectionery}.|その会社は菓子を製造している。|名:菓子類、菓子店
+consulate|名|領事館|Apply for a visa at the {consulate}.|領事館で査証を申請してください。|名:領事館
+contractual|形|契約上の|We have a {contractual} obligation to deliver.|納品する契約上の義務がある。|形:契約上の
+cordially|副|心から|You are {cordially} invited to our opening.|当店の開店に謹んでご招待いたします。|副:心から、謹んで
+cottage|名|小さな家|They rented a {cottage} by the lake.|彼らは湖のそばの小さな家を借りた。|名:（田舎の）小さな家、別荘
+discreet|形|慎重な|Please be {discreet} about the merger.|合併については慎重に扱ってください。|形:慎重な、口の堅い
+embroider|動|刺繍する|The logo is {embroidered} on the shirts.|ロゴはシャツに刺繍されている。|動:刺繍する
+expressway|名|高速道路|Take the {expressway} to the airport.|空港へは高速道路を使ってください。|名:高速道路
+janitorial|形|清掃の|{Janitorial} staff clean the office at night.|清掃スタッフが夜に事務所を掃除する。|形:清掃の、管理人の
+pedestal|名|台座|The statue stands on a {pedestal}.|像は台座の上に立っている。|名:台座
+plaza|名|広場|The market is held in the {plaza}.|市場は広場で開かれる。|名:広場;名:ショッピングセンター
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+abruptly|副|突然|The meeting ended {abruptly}.|会議は突然終わった。|副:突然、不意に;副:ぶっきらぼうに
+accommodating|形|親切な|The hotel staff were very {accommodating}.|ホテルのスタッフはとても親切だった。|形:親切な、融通のきく
+accordance|名|一致|All work is done in {accordance} with safety rules.|すべての作業は安全規則に従って行われる。|名:（in accordance withで）～に従って、一致
+activation|名|有効化|Card {activation} takes a few minutes.|カードの有効化には数分かかる。|名:有効化、起動
+adequately|副|十分に|The staff were not {adequately} trained.|社員は十分に研修を受けていなかった。|副:十分に、適切に
+admiration|名|称賛|She earned the {admiration} of her peers.|彼女は同僚の称賛を得た。|名:称賛、感嘆
+adoption|名|採用|The {adoption} of the new system took months.|新システムの導入には数か月かかった。|名:採用、導入;名:養子縁組
+aerospace|名|航空宇宙産業|He works in the {aerospace} industry.|彼は航空宇宙産業で働いている。|名:航空宇宙産業;形:航空宇宙の
+affordability|名|手頃さ|Customers like the {affordability} of our plans.|顧客は当社のプランの手頃さを気に入っている。|名:手頃さ、購入しやすさ
+aggressively|副|積極的に|The firm is {aggressively} expanding abroad.|その会社は積極的に海外展開している。|副:積極的に、強引に
+agriculture|名|農業|The region depends on {agriculture}.|その地域は農業に依存している。|名:農業
+allergic|形|アレルギーの|Are you {allergic} to any foods?|アレルギーのある食べ物はありますか。|形:アレルギーの、（allergic toで）～にアレルギーがある
+ambassador|名|大使|The brand chose a famous chef as its {ambassador}.|そのブランドは有名なシェフを広告大使に選んだ。|名:大使;名:（ブランドの）広告大使
+analytical|形|分析的な|The job requires strong {analytical} skills.|その仕事には高い分析力が必要だ。|形:分析的な
+appetizing|形|おいしそうな|The dishes looked very {appetizing}.|料理はとてもおいしそうに見えた。|形:おいしそうな、食欲をそそる
+architecture|名|建築|The city is famous for its {architecture}.|その都市は建築で有名だ。|名:建築、建築様式;名:構造
+aroma|名|香り|The {aroma} of coffee filled the room.|コーヒーの香りが部屋に満ちた。|名:香り
+assessor|名|査定人|An insurance {assessor} inspected the damage.|保険の査定人が損害を調べた。|名:査定人、評価人
+astonishing|形|驚くべき|The results were {astonishing}.|結果は驚くべきものだった。|形:驚くべき
+authoritative|形|権威のある|The guide is the most {authoritative} source.|そのガイドが最も権威のある情報源だ。|形:権威のある、信頼できる
+avail|動|利用する|Guests may {avail} themselves of the pool.|宿泊客はプールを利用できる。|動:（avail oneself ofで）利用する;名:（to no availで）無駄に
+awkward|形|気まずい|There was an {awkward} silence.|気まずい沈黙があった。|形:気まずい;形:扱いにくい
+biannual|形|年2回の|The company holds a {biannual} sale.|その会社は年2回セールを開く。|形:年2回の
+biweekly|形|隔週の|We publish a {biweekly} newsletter.|隔週で社報を発行している。|形:隔週の;形:週2回の
+botanical|形|植物の|We visited the {botanical} garden.|植物園を訪れた。|形:植物の
+celebrated|形|有名な|The hotel was designed by a {celebrated} architect.|そのホテルは有名な建築家によって設計された。|形:有名な、名高い
+civic|形|市民の|The {civic} center hosts many events.|市民センターでは多くの催しが開かれる。|形:市民の、市の
+coastal|形|沿岸の|The resort is in a quiet {coastal} town.|そのリゾートは静かな海辺の町にある。|形:沿岸の、海岸の
+commencement|名|開始|The {commencement} of work is set for May.|作業の開始は5月に予定されている。|名:開始;名:卒業式
+commissioner|名|委員|The health {commissioner} spoke at the event.|保健委員がそのイベントで話した。|名:委員、長官
+competence|名|能力|She showed great {competence} in the role.|彼女はその役職で高い能力を示した。|名:能力、適性
+complexity|名|複雑さ|The {complexity} of the task surprised us.|その作業の複雑さに驚いた。|名:複雑さ
+conscious|形|意識している|We are {conscious} of the need to cut costs.|コスト削減の必要性を意識している。|形:意識している、気づいている
+conservative|形|控えめな|This is a {conservative} estimate.|これは控えめな見積もりだ。|形:控えめな、慎重な;形:保守的な
+convincing|形|説得力のある|She gave a {convincing} argument.|彼女は説得力のある主張をした。|形:説得力のある
+culminate|動|最高潮に達する|The festival will {culminate} in a fireworks show.|祭りは花火大会で最高潮を迎える。|動:最高潮に達する、ついに～となる
+curiosity|名|好奇心|The ad aroused public {curiosity}.|その広告は人々の好奇心をかき立てた。|名:好奇心
+decorator|名|室内装飾業者|We hired a {decorator} for the new office.|新しい事務所のために室内装飾業者を雇った。|名:室内装飾業者
+definitive|形|決定的な|The book is the {definitive} guide to the city.|その本はその都市の決定版ガイドだ。|形:決定的な、最終的な
+delighted|形|喜んでいる|We are {delighted} to welcome you.|皆様をお迎えできて光栄です。|形:喜んでいる
+dependability|名|信頼性|Customers value the {dependability} of our service.|顧客は当社のサービスの信頼性を評価している。|名:信頼性
+deputy|名|副責任者|She is the {deputy} director.|彼女は副部長だ。|名:副責任者、代理;形:副…
+dignitary|名|要人|Several {dignitaries} attended the ceremony.|数人の要人が式典に出席した。|名:要人、高官
+diplomatic|形|外交的な|She handled the complaint in a {diplomatic} way.|彼女はその苦情を如才なく処理した。|形:外交的な、如才ない;形:外交の
+disability|名|障害|The building is accessible to people with {disabilities}.|その建物は障害のある人も利用しやすい。|名:障害
+discounted|形|割引された|Students can buy {discounted} tickets.|学生は割引チケットを買える。|形:割引された
+disembark|動|降りる|Passengers may {disembark} now.|乗客は降機していただけます。|動:（船・飛行機から）降りる
+distinguished|形|著名な|We welcome our {distinguished} guests.|著名なお客様をお迎えします。|形:著名な、優れた
+documentary|名|ドキュメンタリー|She directed a {documentary} about farmers.|彼女は農家についてのドキュメンタリーを監督した。|名:ドキュメンタリー;形:文書の
+downward|形|下向きの|Prices are on a {downward} trend.|価格は下降傾向にある。|形:下向きの;副:下方へ
+dramatically|副|劇的に|Sales increased {dramatically}.|売上が劇的に伸びた。|副:劇的に
+duly|副|正式に、確かに|Your request has been {duly} noted.|ご要望は確かに承りました。|副:正式に、確かに;副:予定どおりに
+duty-free|形|免税の|You can buy {duty-free} goods at the airport.|空港で免税品が買える。|形:免税の
+eagerly|副|熱心に|We are {eagerly} awaiting your reply.|お返事を心待ちにしております。|副:熱心に、心待ちに
+electrical|形|電気の|The fire was caused by an {electrical} fault.|火事は電気系統の故障が原因だった。|形:電気の
+eminent|形|著名な|An {eminent} scientist will speak.|著名な科学者が講演する。|形:著名な、卓越した
+encouraging|形|励みになる|The early results are {encouraging}.|初期の結果は励みになる。|形:励みになる、有望な
+enlightening|形|啓発的な|The lecture was very {enlightening}.|その講義はとても啓発的だった。|形:啓発的な、ためになる
+ensemble|名|合奏団|A jazz {ensemble} played at the party.|ジャズの合奏団がパーティーで演奏した。|名:合奏団、アンサンブル;名:全体
+entertaining|形|面白い|The speech was both useful and {entertaining}.|そのスピーチは有益で面白かった。|形:面白い、楽しい
+enthusiastically|副|熱心に|The audience applauded {enthusiastically}.|聴衆は熱狂的に拍手した。|副:熱心に、熱狂的に
+equipped|形|備えた|The kitchen is fully {equipped}.|台所は設備が完備している。|形:備えた、装備された
+ergonomic|形|人間工学に基づいた|We bought {ergonomic} chairs for all staff.|全社員に人間工学に基づいたいすを購入した。|形:人間工学に基づいた
+exceedingly|副|非常に|The tour was {exceedingly} popular.|そのツアーは非常に人気があった。|副:非常に、極めて
+exhilarating|形|爽快な|The boat ride was {exhilarating}.|ボートに乗るのは爽快だった。|形:爽快な、気分を浮き立たせる
+expedited|形|迅速な|{Expedited} shipping is available for an extra fee.|追加料金で速達配送が利用できる。|形:迅速な、急送の
+exquisite|形|精巧な|The hotel serves {exquisite} food.|そのホテルは極上の料理を出す。|形:精巧な、極上の
+facilitator|名|進行役|A {facilitator} will lead the workshop.|進行役が研修会を進める。|名:進行役、まとめ役
+filmmaker|名|映画製作者|The {filmmaker} won an award.|その映画製作者は賞を取った。|名:映画製作者
+finalist|名|最終候補者|She is one of three {finalists} for the job.|彼女はその職の最終候補者3人のうちの1人だ。|名:最終候補者、決勝進出者
+financially|副|財政的に|The company is {financially} stable.|その会社は財政的に安定している。|副:財政的に、金銭的に
+firmly|副|しっかりと|We {firmly} believe in our product.|当社の製品を固く信じている。|副:しっかりと、断固として
+flourishing|形|繁盛している|The town has a {flourishing} tourism industry.|その町は観光業が栄えている。|形:繁盛している、繁栄している
+forefront|名|最前線|The firm is at the {forefront} of green technology.|その会社は環境技術の最前線にいる。|名:最前線、先頭
+foreseeable|形|予測できる|Prices will stay high for the {foreseeable} future.|当面は価格が高いままだろう。|形:予測できる、（foreseeable futureで）当面
+fraction|名|ごく一部|The new model costs a {fraction} of the old price.|新モデルは以前の価格のほんの一部で買える。|名:ごく一部、わずか;名:分数
+freshly|副|新しく|The café serves {freshly} baked bread.|そのカフェは焼きたてのパンを出している。|副:新しく、～したての
+fulfilling|形|充実した|She has a {fulfilling} career.|彼女は充実した職業生活を送っている。|形:充実した、満足のいく
+gear|名|用具|Bring your own camping {gear}.|キャンプ用品はご持参ください。|名:用具、装備;動:（be geared toで）向けられている
+gifted|形|才能のある|She is a {gifted} designer.|彼女は才能のあるデザイナーだ。|形:才能のある
+gracious|形|親切な|Thank you for your {gracious} hospitality.|手厚いおもてなしに感謝します。|形:親切な、丁重な
+groundwork|名|基礎|The meeting laid the {groundwork} for the deal.|その会議が取引の基礎を築いた。|名:基礎、下準備
+handcrafted|形|手作りの|The shop sells {handcrafted} jewelry.|その店は手作りの宝石を売っている。|形:手作りの
+hassle|名|面倒|Online booking saves you the {hassle} of calling.|オンライン予約なら電話の手間が省ける。|名:面倒、手間;動:悩ませる
+heartily|副|心から|We {heartily} thank all volunteers.|ボランティアの皆様に心から感謝します。|副:心から
+illustrator|名|イラストレーター|The book's {illustrator} won a prize.|その本のイラストレーターが賞を取った。|名:イラストレーター
+imaginative|形|想像力豊かな|The ad campaign was very {imaginative}.|その広告キャンペーンはとても独創的だった。|形:想像力豊かな、独創的な
+impeccable|形|非の打ちどころのない|The hotel provides {impeccable} service.|そのホテルは申し分のないサービスを提供する。|形:非の打ちどころのない、完璧な
+inaugurate|動|開始する|The mayor will {inaugurate} the new bridge.|市長が新しい橋の開通式を行う。|動:開始する、開通させる;動:就任させる
+incidentally|副|ところで|{Incidentally}, the office will close early tomorrow.|ところで、明日は事務所が早く閉まる。|副:ところで、ついでに
+inconvenient|形|不便な|We are sorry if this is {inconvenient}.|ご不便をおかけしたら申し訳ありません。|形:不便な、都合の悪い
+indefinitely|副|無期限に|The project has been postponed {indefinitely}.|そのプロジェクトは無期限に延期された。|副:無期限に
+inhabitant|名|住民|The town has 5,000 {inhabitants}.|その町の住民は5,000人だ。|名:住民
+innovator|名|革新者|She is an {innovator} in fashion.|彼女はファッション界の革新者だ。|名:革新者
+inspirational|形|励みになる|Her story is truly {inspirational}.|彼女の話は本当に励みになる。|形:励みになる、感動を与える
+irreplaceable|形|かけがえのない|Our staff are {irreplaceable}.|当社の社員はかけがえのない存在だ。|形:かけがえのない
+jointly|副|共同で|The event is {jointly} organized by two firms.|そのイベントは2社が共同で企画している。|副:共同で
+lawmaker|名|議員|{Lawmakers} approved the new tax.|議員たちは新しい税を承認した。|名:議員、立法者
+leisurely|形|ゆったりした|We took a {leisurely} walk along the river.|川沿いをゆったり散歩した。|形:ゆったりした;副:ゆっくりと
+lengthen|動|長くする|The store will {lengthen} its hours.|その店は営業時間を延長する。|動:長くする、延長する
+lifelong|形|生涯の|She has a {lifelong} interest in art.|彼女は生涯にわたり芸術に関心を持っている。|形:生涯の
+literacy|名|読み書き能力|The program improves computer {literacy}.|そのプログラムはコンピューターの活用能力を高める。|名:読み書き能力、（分野の）知識・能力
+luxurious|形|豪華な|The suite is very {luxurious}.|そのスイートはとても豪華だ。|形:豪華な、ぜいたくな
+magnificent|形|壮大な|The view from the top is {magnificent}.|頂上からの眺めは壮大だ。|形:壮大な、見事な
+marketable|形|売れる|These skills are highly {marketable}.|これらの技能は需要が高い。|形:売れる、市場性のある
+masterpiece|名|傑作|The painting is considered a {masterpiece}.|その絵は傑作とされている。|名:傑作
+meantime|名|その間|In the {meantime}, please use the side door.|その間は横のドアをお使いください。|名:（in the meantimeで）その間に
+mechanism|名|仕組み|We need a {mechanism} for collecting feedback.|意見を集める仕組みが必要だ。|名:仕組み、機構
+memorabilia|名|記念品|The museum displays sports {memorabilia}.|その博物館はスポーツの記念品を展示している。|名:記念品、思い出の品
+merchandising|名|商品化計画|She works in {merchandising} for a fashion brand.|彼女はファッションブランドの商品企画をしている。|名:商品化計画、販売促進
+meteorologist|名|気象予報士|The {meteorologist} predicted heavy rain.|気象予報士は大雨を予想した。|名:気象予報士、気象学者
+mobility|名|移動性|The new chairs improve {mobility}.|新しいいすで動きやすくなる。|名:移動性、流動性
+modestly|副|控えめに|Prices rose {modestly}.|価格は小幅に上がった。|副:控えめに、適度に
+multilingual|形|多言語の|The hotel has a {multilingual} staff.|そのホテルには多言語を話すスタッフがいる。|形:多言語の
+mutually|副|相互に|We hope to find a {mutually} acceptable solution.|双方が受け入れられる解決策を見つけたい。|副:相互に
+narrowly|副|かろうじて|The proposal {narrowly} passed.|その提案はかろうじて可決された。|副:かろうじて、僅差で
+neatly|副|きちんと|The files are {neatly} arranged.|ファイルはきちんと整理されている。|副:きちんと
+nutritious|形|栄養のある|The cafeteria serves {nutritious} meals.|社員食堂は栄養のある食事を出す。|形:栄養のある
+observatory|名|展望台、観測所|The tower has an {observatory} on the top floor.|そのタワーは最上階に展望台がある。|名:展望台;名:観測所
+originality|名|独創性|The judges praised the {originality} of her design.|審査員は彼女のデザインの独創性を称賛した。|名:独創性
+outspoken|形|率直な|He is an {outspoken} critic of the plan.|彼はその計画を率直に批判している。|形:率直な、遠慮のない
+packed|形|満員の|The hall was {packed} with fans.|ホールはファンで満員だった。|形:満員の、ぎっしり詰まった
+panelist|名|パネリスト|Each {panelist} will speak for ten minutes.|各パネリストが10分ずつ話す。|名:パネリスト、討論者
+personnel|名|人員|Only authorized {personnel} may enter.|権限のある職員だけが立ち入れる。|名:人員、職員;名:人事部
+philanthropist|名|慈善家|A local {philanthropist} funded the new library.|地元の慈善家が新しい図書館に資金を出した。|名:慈善家
+picturesque|形|絵のように美しい|The inn is in a {picturesque} village.|その宿は絵のように美しい村にある。|形:絵のように美しい
+playwright|名|劇作家|The {playwright} attended the opening night.|劇作家が初日の公演に出席した。|名:劇作家
+poised|形|準備ができた|The company is {poised} for growth.|その会社は成長する準備が整っている。|形:準備ができた、～しそうな;形:落ち着いた
+polished|形|洗練された|She gave a {polished} presentation.|彼女は洗練された発表をした。|形:洗練された;形:磨かれた
+portray|動|描く|The film {portrays} life in a small town.|その映画は小さな町の生活を描いている。|動:描く、表現する
+posting|名|掲示、求人広告|I saw the job {posting} online.|オンラインで求人広告を見た。|名:求人広告、掲示;名:配属
+precisely|副|正確に|The train left at {precisely} 9 a.m.|列車は午前9時ちょうどに出発した。|副:正確に、ちょうど
+preferably|副|できれば|Please reply soon, {preferably} by Friday.|早めに、できれば金曜日までにご返信ください。|副:できれば、なるべく
+presumably|副|おそらく|The package will {presumably} arrive tomorrow.|荷物はおそらく明日届くだろう。|副:おそらく
+prevention|名|防止|Fire {prevention} training is required.|防火訓練が義務づけられている。|名:防止、予防
+promising|形|有望な|She is a {promising} young designer.|彼女は有望な若手デザイナーだ。|形:有望な
+proofreader|名|校正者|The {proofreader} found several errors.|校正者がいくつかの誤りを見つけた。|名:校正者
+prosperity|名|繁栄|Tourism brought {prosperity} to the town.|観光が町に繁栄をもたらした。|名:繁栄
+publicist|名|広報担当者|The singer's {publicist} arranged the interview.|その歌手の広報担当者がインタビューを手配した。|名:広報担当者
+punctuality|名|時間厳守|{Punctuality} is important in this job.|この仕事では時間厳守が重要だ。|名:時間厳守
+qualified|形|資格のある|We are looking for {qualified} applicants.|資格のある応募者を探している。|形:資格のある、適任の
+questionable|形|疑わしい|The data is {questionable}.|そのデータは疑わしい。|形:疑わしい、問題のある
+realistic|形|現実的な|Please set {realistic} goals.|現実的な目標を設定してください。|形:現実的な
+regrettably|副|残念ながら|{Regrettably}, the event has been canceled.|残念ながらイベントは中止になった。|副:残念ながら
+rehearse|動|リハーサルする|The speakers {rehearsed} their talks.|講演者たちは講演のリハーサルをした。|動:リハーサルする、下稽古する
+reliably|副|確実に|The system works {reliably}.|そのシステムは確実に動作する。|副:確実に、信頼できる形で
+renown|名|名声|The chef is of international {renown}.|そのシェフは国際的な名声がある。|名:名声
+researcher|名|研究者|A team of {researchers} led the study.|研究者チームがその研究を主導した。|名:研究者
+resourceful|形|機転のきく|She is a {resourceful} problem solver.|彼女は機転のきく問題解決者だ。|形:機転のきく、工夫に富む
+retiree|名|退職者|Many {retirees} volunteer at the museum.|多くの退職者が美術館でボランティアをしている。|名:退職者
+revitalize|動|活性化する|The plan aims to {revitalize} the downtown area.|その計画は中心街の活性化を目指している。|動:活性化する、再生させる
+seasoned|形|経験豊富な|She is a {seasoned} journalist.|彼女は経験豊富な記者だ。|形:経験豊富な、熟練した;形:味付けした
+secondhand|形|中古の|The shop sells {secondhand} furniture.|その店は中古の家具を売っている。|形:中古の;形:間接の
+securely|副|しっかりと|Make sure the box is {securely} closed.|箱がしっかり閉まっていることを確認してください。|副:しっかりと、安全に
+self-explanatory|形|説明不要の|The form is {self-explanatory}.|その用紙は説明不要でわかる。|形:説明不要の、見ればわかる
+sequel|名|続編|The author is writing a {sequel}.|著者は続編を書いている。|名:続編;名:結果
+serene|形|穏やかな|The garden is quiet and {serene}.|庭は静かで穏やかだ。|形:穏やかな、静かな
+skillfully|副|巧みに|She {skillfully} handled the complaint.|彼女はその苦情を巧みに処理した。|副:巧みに
+sociable|形|社交的な|The new manager is very {sociable}.|新しい部長はとても社交的だ。|形:社交的な
+specialist|名|専門家|She is a {specialist} in tax law.|彼女は税法の専門家だ。|名:専門家;名:専門医
+spontaneous|形|自発的な|The audience gave a {spontaneous} round of applause.|聴衆から自然に拍手が起こった。|形:自発的な、自然に起こる
+staffing|名|人員配置|{Staffing} levels are low this week.|今週は人員配置が少ない。|名:人員配置
+stellar|形|すばらしい|The team had a {stellar} year.|チームはすばらしい1年を過ごした。|形:すばらしい、抜群の
+stunning|形|見事な|The hotel has {stunning} views.|そのホテルからの眺めは見事だ。|形:見事な、驚くほど美しい
+stylish|形|おしゃれな|The café has a {stylish} interior.|そのカフェはおしゃれな内装だ。|形:おしゃれな、洗練された
+superintendent|名|管理者|Contact the building {superintendent} about repairs.|修理についてはビルの管理人に連絡してください。|名:管理者、監督者
+surveyor|名|測量士|A {surveyor} measured the land.|測量士が土地を測量した。|名:測量士、調査員
+swiftly|副|迅速に|The problem was {swiftly} resolved.|問題は迅速に解決された。|副:迅速に
+tactful|形|如才ない|She gave a {tactful} reply.|彼女は如才ない返事をした。|形:如才ない、気配りのある
+tasteful|形|趣味のよい|The room has {tasteful} decorations.|その部屋は趣味のよい装飾が施されている。|形:趣味のよい、上品な
+teamwork|名|チームワーク|The project succeeded thanks to {teamwork}.|そのプロジェクトはチームワークのおかげで成功した。|名:チームワーク
+thrilled|形|大喜びの|We are {thrilled} to announce our new store.|新店舗のお知らせができて大変うれしく思います。|形:大喜びの、わくわくした
+tirelessly|副|たゆまず|She worked {tirelessly} on the project.|彼女はそのプロジェクトにたゆまず取り組んだ。|副:たゆまず、精力的に
+tournament|名|大会|The golf {tournament} is held every June.|ゴルフ大会は毎年6月に開かれる。|名:大会、トーナメント
+traditionally|副|伝統的に|The festival is {traditionally} held in spring.|その祭りは伝統的に春に開かれる。|副:伝統的に、従来
+unbeatable|形|他に負けない|We offer {unbeatable} prices.|他店に負けない価格を提供している。|形:他に負けない、無敵の
+undergraduate|名|学部生|The program is open to {undergraduates}.|そのプログラムは学部生も参加できる。|名:学部生;形:学部の
+unfavorable|形|不利な|{Unfavorable} weather delayed the project.|不利な天候でプロジェクトが遅れた。|形:不利な、好ましくない
+unparalleled|形|比類のない|The hotel offers {unparalleled} service.|そのホテルは比類のないサービスを提供する。|形:比類のない
+upholstery|名|布張り|The chairs have leather {upholstery}.|そのいすは革張りだ。|名:（いすなどの）布張り、内装材
+usher|名|案内係|An {usher} showed us to our seats.|案内係が席まで案内してくれた。|名:案内係;動:案内する
+utmost|形|最大限の|Safety is of the {utmost} importance.|安全が最も重要だ。|形:最大限の;名:最大限
+veteran|名|ベテラン|She is a {veteran} of the hotel industry.|彼女はホテル業界のベテランだ。|名:ベテラン;形:経験豊かな
+visionary|形|先見の明のある|The founder was a {visionary} leader.|創業者は先見の明のある指導者だった。|形:先見の明のある;名:先見の明のある人
+vocational|形|職業の|The school offers {vocational} training.|その学校は職業訓練を行っている。|形:職業の、職業訓練の
+waterfront|名|水辺|The restaurant is on the {waterfront}.|そのレストランは水辺にある。|名:水辺、海岸地区
+well-attended|形|参加者の多い|The seminar was {well-attended}.|そのセミナーは参加者が多かった。|形:参加者の多い
+well-being|名|健康、幸福|We care about the {well-being} of our staff.|社員の健康と幸福を大切にしている。|名:健康、幸福
+well-established|形|定評のある|It is a {well-established} brand.|それは定評のあるブランドだ。|形:定評のある、確立した
+wholeheartedly|副|心から|We {wholeheartedly} support the plan.|その計画を心から支持する。|副:心から、全面的に
+widen|動|広げる|The city will {widen} the road.|市はその道路を拡幅する。|動:広げる、広がる
+`.trim().split('\n'));
