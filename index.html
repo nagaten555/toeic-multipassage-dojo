@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.10';
+const APP_VERSION = '2.13.11';
 const CHANGELOG = [
+  ['2.13.11','2026-12-03','出題中の右上の番号を「今日の学習」の単語数とそろえた。'],
   ['2.13.10','2026-12-03','単語の学習数は、間違えずに正解した単語だけを数えるように（右上の番号・今日の学習数・目標とも）。'],
   ['2.13.9','2026-12-03','単語を途中から再開したとき、右上の番号を今日の続きから表示。キーの反応を「音・振動・なし」から選べるように。'],
   ['2.13.8','2026-12-03','単語のキーボードを画面の下端に固定。'],
@@ -621,7 +622,9 @@ const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 /* キーを押したときの反応：sound（音）／vib（振動・Androidのみ）／off。古い設定（音を出さない）は off として扱う */
 const kfb = () => V.set.kfb || (V.set.kclick === false ? 'off' : 'sound');
 /* 今日の学習の通し番号：途中で終了しても、日付が変わるまで（午前3時）続きの番号から数える */
-const dayBase = () => { const lg = V.log[today()]; const n = V.prog ? (V.prog.day === today() ? V.prog.n : 0) : (lg ? (lg.nw||0) + (lg.rv||0) : 0); return n < V.set.count ? n : 0; };
+/* 右上の番号は「今日の学習」の単語数（間違えずに正解した数）と同じにする */
+const dayDone = () => { const lg = V.log[today()]; return lg ? (lg.nw||0) + (lg.rv||0) : 0; };
+const dayBase = () => { const n = dayDone(); return n < V.set.count ? n : 0; };
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
 const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || (Array.isArray(w[5]) ? w[5] : null) || [[w[1], w[2]]];
 /* 効果音（Web Audio で合成）：ok＝ピンポン、ng＝ブッ */
@@ -727,8 +730,8 @@ function vstart(extra){
   // 復習と新語を交互に混ぜる
   const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
   while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
-  const base = dayBase(); V.prog = {day: today(), n: base}; saveV();
-  cur = {vocab: true, q, i: 0, base, res: {first:0, later:0}, wrong: []};
+  const n0 = dayDone(), target = n0 < V.set.count ? V.set.count : n0 + q.length;
+  cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: []};
   window.scrollTo(0,0); vcard();
 }
 /* ---- 入力の判定：スペルミスの箇所表示・似ている語・同じ意味の語 ---- */
@@ -807,9 +810,9 @@ function vcard(){
   const c = cur; if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
-  /* 右上の番号：今日正解した数＋1 / 今日の目標数（間違えた単語は数えない） */
-  const pn = (c.base || 0) + (c.done || 0), pd = Math.max(pn + 1, V.set.count);
-  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${pn+1} / ${pd}</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
+  /* 右上の番号：今日の学習単語数（間違えずに正解した数）/ 今日の目標数 */
+  const pn = dayDone(), pd = Math.max(pn, c.target || V.set.count);
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer" title="今日の学習単語数 / 目標">${pn} / ${pd}語</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
   const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
@@ -919,7 +922,6 @@ function vresult(it){
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
   /* 今日の学習数に数えるのは、間違えず・答えを見ずに正解した単語だけ */
   const counted = !it.miss && !it.revealed;
-  if (counted){ c.done = (c.done || 0) + 1; V.prog = {day: today(), n: (c.base || 0) + c.done}; }
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
   const isNewCard = !V.cards[k];
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
