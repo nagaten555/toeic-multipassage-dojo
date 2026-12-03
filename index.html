@@ -264,8 +264,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.15.0';
+const APP_VERSION = '2.15.1';
 const CHANGELOG = [
+  ['2.15.1','2026-12-03','目標が「長文と単語の両方」のとき、単語だけ・長文だけ達成した時点でも短いお祝いのソングを流す。'],
   ['2.15.0','2026-12-03','1日の目標を達成したら、お祝いのソング（オリジナルの短いファンファーレ）が流れるように。'],
   ['2.14.5','2026-12-03','単語：出題中の意味に答えの単語（on behalf of など）が出ないように伏せ、熟語は答えたあとに解説。'],
   ['2.14.4','2026-12-03','単語：間違えた単語があっても、今日の目標数に届くまで出題が続くように。'],
@@ -672,7 +673,7 @@ function sfx(kind){
   } catch (e) {}
 }
 /* お祝いのソング（このアプリ用のオリジナルの短いファンファーレ、約4秒） */
-function fanfare(){
+function fanfare(short){
   if (V.set.kclick === false) return null;
   try {
     const ac = SFX_AC = SFX_AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -683,6 +684,13 @@ function fanfare(){
       g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + .02); g.gain.setValueAtTime(vol, t0 + at + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur);
       o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .05); };
     /* メロディ（MIDI番号, 開始, 長さ） */
+    if (short){
+      /* 単語だけ・長文だけ達成したときの短いソング（約1.5秒） */
+      [[67,0,.14],[72,.14,.14],[76,.28,.14],[79,.42,1]].forEach(([n, at, d]) => { note(n, at, d, 'triangle', .26); note(n + 12, at, d * .8, 'sine', .05); });
+      [[48,0,.42],[48,.42,1]].forEach(([n, at, d]) => note(n, at, d, 'triangle', .2));
+      [64,67,72].forEach(n => note(n, .42, 1, 'sine', .06)); [96,103].forEach((n, i) => note(n, .5 + i * .07, .22, 'sine', .04));
+      return () => { try { out.gain.setTargetAtTime(0, ac.currentTime, .05); } catch(e) {} };
+    }
     const mel = [[72,0,.16],[76,.16,.16],[79,.32,.16],[84,.48,.42],[81,.96,.16],[77,1.12,.16],[81,1.28,.16],[84,1.44,.3],[86,1.76,.3],[88,2.1,1.5]];
     mel.forEach(([n, at, d]) => { note(n, at, d, 'triangle', .28); note(n + 12, at, d * .8, 'sine', .05); });
     /* 低音と和音 */
@@ -1713,7 +1721,17 @@ function goalStatus(){
   return {d, t, vn, mpDone, vcDone, done};
 }
 function checkGoal(){
-  const k = today(); if (G.days[k]) return; const g = goalStatus(); if (!g.done) return;
+  const k = today(); if (G.days[k]) return; const g = goalStatus();
+  if (!g.done){
+    /* 「長文と単語の両方」が目標のとき、片方だけ達成した時点でも短いソングでお祝いする（それぞれ1日1回） */
+    if (G.goal === 'both'){
+      G.part = (G.part && G.part.d === k) ? G.part : {d: k};
+      const hit = g.vcDone && !G.part.vc ? 'vc' : g.mpDone && !G.part.mp ? 'mp' : '';
+      if (hit){ G.part[hit] = 1; saveG(); fanfare(true);
+        toast(hit === 'vc' ? '🎉 単語の目標を達成！ あとは長文です' : '🎉 長文の目標を達成！ あとは単語です'); }
+    }
+    return;
+  }
   const before = petStage(); G.days[k] = 1;
   const streak = goalStreak(), after = petStage();
   const newT = MILES.filter(m => streak >= m && !G.tro[m]); newT.forEach(m => G.tro[m] = k);
