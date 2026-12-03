@@ -173,6 +173,12 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .blankm{color:var(--red);font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:.9em;background:color-mix(in srgb,var(--red) 10%,transparent);border-bottom:2px solid var(--red);padding:1px 6px;border-radius:4px}
 .vmsg{min-height:1.6em;margin-top:8px;font-weight:700}
 .vmsg.x{color:var(--red)}
+.vmsg.s{color:#1f7a45}
+.vdiff{font:700 1.15em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink,inherit);background:rgba(0,0,0,.05);padding:1px 6px;border-radius:6px}
+.vdiff .dsub,.dleg .dsub{color:#d4302a;text-decoration:underline}
+.vdiff .dext,.dleg .dext{color:#d4302a;opacity:.75}
+.vdiff .dmis,.dleg .dmis{color:#d4302a}
+.dleg{font-size:.8em;font-weight:500;color:var(--muted,#777)}
 .senses{margin:8px 0;padding:0;list-style:none}
 .senses li{padding:5px 0;border-bottom:1px dashed var(--line)}
 .witem{border-bottom:1px solid var(--line)}
@@ -227,7 +233,13 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 .cele.ob .in{margin:auto;background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:460px;width:100%}
 .cele.ob h2{font-size:26px}
 .cele .in{max-height:100%;overflow:auto}
-.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(255,255,255,.6)}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;border:1px solid rgba(0,0,0,.25)}
+.thg{margin:12px 0 4px;font-size:13px;font-weight:700;color:var(--mute)}
+:root[data-scene] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--scene) center bottom/auto min(42vh,60vw) repeat-x;opacity:.55}
+@media(prefers-color-scheme:dark){:root[data-scene]:not([data-theme=light]) body::before{opacity:.14}}
+:root[data-scene][data-theme=dark] body::before{opacity:.14}
+:root[data-scene] .band{position:relative;isolation:isolate;overflow:hidden}
+:root[data-scene] .band::after{content:'';position:absolute;left:0;right:0;bottom:0;height:min(55%,300px);z-index:-1;pointer-events:none;background:var(--scene) center bottom/auto 100% repeat-x;opacity:.3}
 .todo{background:color-mix(in srgb,var(--hl) 35%,var(--card));border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
 
 </style>
@@ -244,8 +256,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 const CHANGELOG = [
+  ['2.11.0','2026-12-03','単語の答え合わせを改善：3文字以内のスペルミスは違う箇所を赤で表示、似ている別の単語は違いを表示、まったく違う場合は「違います」と表示。同じ意味の別の単語を入れたときは正解扱いにして、1文字目のヒントを出します。入力欄の予測変換・自動修正もオフにしました。背景に明るい色・淡い色と、花畑・桜並木・海・川・山の風景を追加。単語の学習数は、答えを見ずに自分で正しく入力できたときだけ数えるように変更。'],
   ['2.10.0','2026-12-03','犬をちびキャラ風に描き直し（大きな丸い頭、口を開けた笑顔、ピンクのほっぺ、ふさふさの尾、首輪）。'],
   ['2.9.0','2026-12-03','犬と竜をもう一度描き直し。犬は太い線のゆるかわな立ち姿（点の目とω口）、竜はゆるい手描き風で、S字に横へうねる胴・ふさふさのたてがみと尾・金の角に。'],
   ['2.8.0','2026-12-03','犬と竜を新しい参考イメージに合わせて描き直し。犬は細い線と淡い色の横向きの立ち姿（柴犬・ラブラドール・ゴールデン・ミニチュアシュナウザー・コーギー）、竜はとぐろを巻くカラーの龍（炎の背びれ・金の角・宝珠）に。'],
@@ -661,42 +674,120 @@ function vstart(extra){
   cur = {vocab: true, q, i: 0, res: {first:0, later:0}, wrong: []};
   window.scrollTo(0,0); vcard();
 }
+/* ---- 入力の判定：スペルミスの箇所表示・似ている語・同じ意味の語 ---- */
+function editOps(a, b){
+  /* a = 入力、b = 正解。入力側から見た操作列を返す（ok / sub / extra / miss） */
+  const n = a.length, m = b.length, D = Array.from({length: n + 1}, (_, i) => Array.from({length: m + 1}, (_, j) => i ? (j ? 0 : i) : j));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    D[i][j] = Math.min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  const ops = []; let i = n, j = m;
+  while (i || j){
+    if (i && j && D[i][j] === D[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)){ ops.unshift([a[i-1] === b[j-1] ? 'ok' : 'sub', a[i-1]]); i--; j--; }
+    else if (i && D[i][j] === D[i-1][j] + 1){ ops.unshift(['extra', a[i-1]]); i--; }
+    else { ops.unshift(['miss', '']); j--; }
+  }
+  return {dist: D[n][m], ops};
+}
+function diffHtml(ops){
+  return '<span class="vdiff">' + ops.map(([t, ch]) => t === 'ok' ? esc(ch) : t === 'sub' ? `<b class="dsub">${esc(ch)}</b>` : t === 'extra' ? `<s class="dext">${esc(ch)}</s>` : '<b class="dmis">_</b>').join('') + '</span>';
+}
+/* 活用形をはずして見出し語の候補にする */
+function lemmas(g){
+  const s = g.toLowerCase(), out = new Set([s]);
+  const add = x => { if (x && x.length > 1) out.add(x); };
+  if (s.endsWith('ies')) add(s.slice(0, -3) + 'y');
+  if (s.endsWith('ied')) add(s.slice(0, -3) + 'y');
+  if (s.endsWith('es')) add(s.slice(0, -2));
+  if (s.endsWith('s')) add(s.slice(0, -1));
+  if (s.endsWith('ed')){ add(s.slice(0, -2)); add(s.slice(0, -1)); if (/(.)\1ed$/.test(s)) add(s.slice(0, -3)); }
+  if (s.endsWith('ing')){ add(s.slice(0, -3)); add(s.slice(0, -3) + 'e'); if (/(.)\1ing$/.test(s)) add(s.slice(0, -4)); }
+  if (s.endsWith('ly')) add(s.slice(0, -2));
+  return [...out];
+}
+/* 意味の語（「、」などで区切った日本語）の集合 */
+const MEAN_STOP = new Set(['する', 'こと', 'もの', '人', 'の', 'な', 'に']);
+function meanSet(w){
+  const set = new Set();
+  sensesOf(w).forEach(([p, m]) => { if (p === '関連') return; String(m).replace(/（[^）]*）|\([^)]*\)|〜|~/g, '').split(/[、,;；・／\/\s]+/).forEach(t => { t = t.trim(); if (t.length >= 2 && !MEAN_STOP.has(t)) set.add(t); }); });
+  return set;
+}
+/* 入力が「同じ意味の別の単語」か（単語リストにある語で、意味が重なるもの） */
+function synonymOf(g, w){
+  const wm = wordMap(), key = w[0].toLowerCase();
+  const target = meanSet(w);
+  for (const lm of lemmas(g)){
+    if (lm === key) return null;
+    const o = wm.get(lm);
+    if (!o) continue;
+    const ms = meanSet(o);
+    for (const t of ms) if (target.has(t)) return o;
+  }
+  return null;
+}
+/* 入力が単語リストにある別の語なら返す */
+function knownWord(g){ const wm = wordMap(); for (const lm of lemmas(g)){ const o = wm.get(lm); if (o) return o; } return null; }
+/* 判定：ok / syn / spell（3文字以内の違い）/ similar（似ているが別の語）/ wrong */
+function judge(g, ans, w){
+  const a = g.toLowerCase(), b = ans.toLowerCase();
+  if (a === b) return {kind: 'ok'};
+  const syn = synonymOf(g, w);
+  if (syn) return {kind: 'syn', syn};
+  const {dist, ops} = editOps(a, b);
+  const lim = Math.min(3, Math.max(1, Math.ceil(b.length / 2)));
+  const other = knownWord(g);
+  if (dist <= lim && !(other && other[0].toLowerCase() !== w[0].toLowerCase() && dist > 1)) return {kind: 'spell', dist, ops};
+  const same = ops.filter(o => o[0] === 'ok').length;
+  if (same / Math.max(a.length, b.length) >= .5) return {kind: 'similar', dist, ops, other};
+  return {kind: 'wrong', other};
+}
 function vcard(){
   const c = cur; if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
-  it.miss = 0; it.revealed = false; it.hints = 0;
+  it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
   const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer">${c.i+1} / ${c.q.length}</span></div><div class="tbar"><i style="width:${c.i/c.q.length*100}%"></i></div></div>`;
   const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
     <p class="vja">${esc(w[4])}</p>
     <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.length}文字）<span id="hintTxt"></span></p>
-    <form id="vf" autocomplete="off"><input id="vin" class="vin" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="答えを入力" placeholder="スペルを入力"><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
+    <form id="vf" autocomplete="off" novalidate><input id="vin" class="vin" type="email" inputmode="email" name="vin-${Date.now()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" aria-label="答えを入力" placeholder="スペルを入力"><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
     <div id="fb"></div>
   </div></main>`;
   const inp = $('#vin'), msg = $('#msg'); setTimeout(() => inp.focus(), 50);
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
   $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
   $('#vf').onsubmit = e => { e.preventDefault(); const g = inp.value.trim().replace(/\s+/g, ' ').replace(/[’‘]/g, "'"); if (!g) { inp.focus(); return; }
-    if (g.toLowerCase() === ans.toLowerCase()) return vresult(it);
+    const r = judge(g, ans, w);
+    if (r.kind === 'ok') return vresult(it);
+    const tail = it.revealed ? `答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `もう一度入力するか、「答えを見る」を押してください。`;
+    if (r.kind === 'syn'){
+      /* 意味は通じる別の語：間違いにはせず、1文字目を見せて正解の語を入れてもらう */
+      it.hints = Math.max(it.hints, 1); it.synHint = true;
+      $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`;
+      msg.className = 'vmsg s';
+      msg.innerHTML = `○ <b>${esc(g)}</b>（${esc(r.syn[2])}）も意味は合っています。ここでは「<b>${esc(ans[0])}</b>」から始まる単語を入れてください。`;
+      inp.value = ''; inp.focus(); return;
+    }
     it.miss++; msg.className = 'vmsg x';
-    msg.innerHTML = it.revealed ? `× スペルが違います。答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `× スペルが違います（${it.miss}回目）。もう一度入力するか、「答えを見る」を押してください。`;
+    if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${r.dist}文字）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤</b>＝違う文字　<s class="dext">取り消し線</s>＝余分な文字　<b class="dmis">_</b>＝足りない文字</span><br>${tail}`;
+    else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤</b>＝違う文字　<s class="dext">取り消し線</s>＝余分な文字　<b class="dmis">_</b>＝足りない文字</span><br>${tail}`;
+    else msg.innerHTML = `× 違います${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
     inp.select(); };
   $('#quit').onclick = () => { if (!confirmQuit()) return; vhome(); };
 }
 function vresult(it){
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
-  const firstTry = !it.miss && !it.revealed && !it.hints;
+  const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
   const isNewCard = !V.cards[k];
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
   let note;
   if (isNewCard){
-    lg.nw++;
+    if (!it.revealed) lg.nw++;
     if (firstTry){ card.s = MONTH_STAGE; card.known = true; note = '初めてで正解！ 次は1か月後に確認します。'; }
     else { card.s = 0; note = '覚えたての単語です。5分後にもう一度出題します。'; }
   } else {
-    lg.rv++;
+    if (!it.revealed) lg.rv++;
     if (firstTry){
       if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
       else { card.s++; note = `正解。次は${LNAME[card.s]}に復習します。`; }
@@ -714,7 +805,7 @@ function vresult(it){
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
-    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}</p>
+    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${it.revealed ? '<br>答えを見てから入力したので、今日の学習数には数えません。' : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   if (V.set.audio) speak(w[3].replace(/[{}]/g, ''));
@@ -1300,8 +1391,53 @@ const estMP = () => pickSets('double', P.nd).concat(pickSets('triple', P.nt)).re
 const estV = (n = V.set.count) => n * SEC_PER_WORD;
 
 /* 配色テーマ */
-const THEMES = {ai:['藍','#1f2a6b','#1a2152'], sakura:['桜','#a8325f','#55203a'], mori:['森','#24613f','#173a27'], yuu:['夕焼け','#b4481f','#5a2412'], umi:['海','#13657a','#0f3c48'], sumi:['墨','#2b2d36','#1b1c22'], fuji:['藤','#5b3d99','#33224f']};
-function applyTheme(){ const t = THEMES[G.theme] || THEMES.ai; document.documentElement.style.setProperty('--band', `light-dark(${t[1]},${t[2]})`); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[1]; }
+/* 画面の色：[名前, 帯の色(ライト), 帯の色(ダーク), 背景(ライト), 風景, グループ] */
+const THEMES = {
+  ai:['藍','#1f2a6b','#1a2152','#ffffff','','c'], sakura:['桜','#a8325f','#55203a','#ffffff','','c'], mori:['森','#24613f','#173a27','#ffffff','','c'],
+  yuu:['夕焼け','#b4481f','#5a2412','#ffffff','','c'], umi:['湖','#13657a','#0f3c48','#ffffff','','c'], sumi:['墨','#2b2d36','#1b1c22','#ffffff','','c'], fuji:['藤','#5b3d99','#33224f','#ffffff','','c'],
+  himawari:['ひまわり','#b45a06','#5a3008','#fff7e3','','b'], wakaba:['若葉','#3d7a1d','#1f3d10','#f1f8e6','','b'], sora:['青空','#1a6aa8','#123a5c','#eaf4ff','','b'], momo:['もも','#c03c66','#5c1f33','#fff0f4','','b'], orange:['オレンジ','#c2410c','#5c240a','#fff4ec','','b'],
+  usuzakura:['うす桜','#a2566f','#4a2834','#fdf2f5','','p'], mizu:['水色','#3a7d97','#1d3d4a','#eef7fb','','p'], mint:['ミント','#2c7c66','#163d33','#ebf8f2','','p'], lavender:['ラベンダー','#69589c','#33294d','#f4f1fb','','p'], cream:['クリーム','#87672f','#43341a','#fbf6ea','','p'],
+  hana:['花畑','#b5426b','#5a2236','#fff6f8','hana','s'], sakuranami:['桜並木','#a8486a','#52233a','#fff5f7','sakura','s'], kaigan:['海','#12668a','#0d3a4f','#eefaff','sea','s'],
+  kawa:['川','#2a6f86','#153a46','#f1faf6','river','s'], yama:['山','#3c5e4a','#1e3326','#f2f6f3','mountain','s']
+};
+const THEME_GROUPS = [['c','こい色'],['b','明るい色'],['p','淡い色'],['s','風景']];
+/* 風景（すべてこのアプリ用のオリジナル。横に並べてもつながる形） */
+function sceneSvg(k){
+  const W = 400, H = 220;
+  let g = '';
+  if (k === 'hana'){
+    g = `<path d="M0 150 C80 120 140 140 200 132 C270 122 330 118 400 150 V220 H0Z" fill="#bfe3a4"/><path d="M0 178 C90 158 170 176 240 166 C310 156 350 160 400 178 V220 H0Z" fill="#9fd286"/>`;
+    const cols = ['#f48fb1','#ffd54f','#f06292','#ffffff','#ce93d8','#ff8a65'];
+    for (let i = 0; i < 46; i++){ const x = (i * 83) % 400 + 6, y = 150 + ((i * 37) % 62), r = 3 + (i % 3), c = cols[i % cols.length];
+      g += `<path d="M${x} ${y+r} v${8 + (i%4)}" stroke="#6aa84f" stroke-width="1.4"/>` + [0,72,144,216,288].map(a => `<circle cx="${(x + Math.cos(a*Math.PI/180)*r).toFixed(1)}" cy="${(y + Math.sin(a*Math.PI/180)*r).toFixed(1)}" r="${r*.7}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r*.5}" fill="#ffe082"/>`; }
+  } else if (k === 'sakura'){
+    g = `<path d="M0 176 C100 168 300 168 400 176 V220 H0Z" fill="#cfe8b8"/><path d="M0 196 H400 V220 H0Z" fill="#e9d9c6"/>`;
+    [40, 200, 360].forEach(x => { g += `<path d="M${x} 178 C${x-2} 150 ${x+4} 130 ${x} 110 M${x} 140 C${x-14} 128 ${x-24} 122 ${x-34} 120 M${x+2} 128 C${x+16} 118 ${x+26} 116 ${x+36} 112" stroke="#8d6e63" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      [[0,-6,34],[-30,6,26],[32,2,26],[-14,-24,22],[16,-26,22]].forEach(([dx,dy,r]) => g += `<circle cx="${x+dx}" cy="${100+dy}" r="${r}" fill="#f8bbd0"/>`);
+      [[-10,-10],[14,-2],[-26,10],[24,14],[0,-28]].forEach(([dx,dy]) => g += `<circle cx="${x+dx}" cy="${100+dy}" r="7" fill="#fce4ec"/>`); });
+    for (let i = 0; i < 22; i++) g += `<ellipse cx="${(i*71)%400}" cy="${30 + (i*53)%150}" rx="3" ry="1.8" fill="#f48fb1" transform="rotate(${i*40} ${(i*71)%400} ${30 + (i*53)%150})"/>`;
+  } else if (k === 'sea'){
+    g = `<circle cx="320" cy="70" r="26" fill="#ffe08a"/><path d="M0 120 H400 V220 H0Z" fill="#7cc7e8"/><path d="M0 150 H400 V220 H0Z" fill="#4fb0dc"/><path d="M0 188 C60 176 120 182 200 190 C280 198 340 182 400 188 V220 H0Z" fill="#f3e1b6"/>`;
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++){ const x = i * 50 + (r % 2) * 25, y = 132 + r * 16; g += `<path d="M${x} ${y} q6 -5 12 0 q6 5 12 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".7"/>`; }
+    g += `<path d="M90 60 q6 -6 12 0 q6 -6 12 0 M140 40 q5 -5 10 0 q5 -5 10 0" stroke="#5b6b7a" stroke-width="1.8" fill="none"/>`;
+  } else if (k === 'river'){
+    g = `<path d="M0 110 C70 96 130 104 200 100 C270 96 330 92 400 110 V220 H0Z" fill="#a9d68f"/><path d="M0 120 C100 118 300 118 400 120 L400 128 C330 140 250 132 210 150 C160 172 120 190 150 220 H60 C40 196 80 168 130 150 C170 136 120 130 0 128 Z" fill="#7fc6e4"/>`;
+    g += `<path d="M120 160 q8 -3 16 0 M160 140 q8 -3 16 0 M90 196 q8 -3 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/>`;
+    [[30,150],[300,170],[350,140],[250,190]].forEach(([x,y]) => g += `<circle cx="${x}" cy="${y-16}" r="14" fill="#6fb36a"/><rect x="${x-2}" y="${y-6}" width="4" height="12" fill="#8d6e63"/>`);
+  } else if (k === 'mountain'){
+    g = `<path d="M0 150 L60 96 L110 130 L190 60 L260 120 L310 88 L400 150 V220 H0Z" fill="#b7cde0"/><path d="M190 60 L172 76 L182 74 L190 82 L198 72 L208 76 Z M60 96 L50 105 L60 104 L68 103 Z" fill="#ffffff"/>`;
+    g += `<path d="M0 170 L50 130 L100 160 L160 118 L230 160 L300 126 L360 158 L400 170 V220 H0Z" fill="#8fbf9a"/><path d="M0 196 C80 180 160 190 220 186 C300 180 340 186 400 196 V220 H0Z" fill="#6aa87a"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
+}
+function applyTheme(){
+  const t = THEMES[G.theme] || THEMES.ai, r = document.documentElement.style;
+  r.setProperty('--band', `light-dark(${t[1]},${t[2]})`);
+  r.setProperty('--bg', `light-dark(${t[3] || '#ffffff'},#12131c)`);
+  if (t[4]){ r.setProperty('--scene', `url("data:image/svg+xml,${encodeURIComponent(sceneSvg(t[4]))}")`); document.documentElement.dataset.scene = t[4]; }
+  else { r.removeProperty('--scene'); delete document.documentElement.dataset.scene; }
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[1];
+}
 
 function goalStreak(){
   let n = 0; const d = new Date(); if (!G.days[dayKey(d)]) d.setDate(d.getDate()-1);
@@ -1527,7 +1663,7 @@ function settingsPage(from){
   const pSec = `<section><h2>ペット</h2><div class="field"><span>名前</span><b>${esc(G.pet || '（未設定）')}</b><span class="hint">名前はむかえた日に決めたもので、変更できません。</span></div>
     <div class="field"><span>ペットの種類を変える</span><div class="spgrid">${Object.entries(SPECIES).map(([k, s]) => `<button class="spb" data-sp="${k}" aria-pressed="${k===G.sp}"><span class="pv">${petSvgOf({sp:k, v:0}, 5, 'happy', 1, s.name)}</span>${s.name}</button>`).join('')}</div>
       <span class="hint">種類を変えると、育てた日数はそのままで、新しい子（5種類からランダム）に変わります。2回続けて押すと変更します。</span></div></section>`;
-  const tSec = `<section><h2>画面の色</h2><div class="tabs">${Object.entries(THEMES).map(([k, t]) => `<button class="tab themeb" data-th="${k}" aria-pressed="${G.theme===k}"><i class="sw" style="background:${t[1]}"></i>${t[0]}</button>`).join('')}</div></section>`;
+  const tSec = `<section><h2>画面の色と背景</h2>${THEME_GROUPS.map(([gk, gn]) => `<p class="thg">${gn}</p><div class="tabs">${Object.entries(THEMES).filter(([, t]) => t[5] === gk).map(([k, t]) => `<button class="tab themeb" data-th="${k}" aria-pressed="${G.theme===k}"><i class="sw" style="background:${t[4] ? `linear-gradient(${t[3]} 45%, ${t[1]} 45%)` : `linear-gradient(135deg, ${t[1]} 50%, ${t[3]} 50%)`}"></i>${t[0]}</button>`).join('')}</div>`).join('')}<p class="hint">風景の背景は画面のいちばん下にうすく表示されます。</p></section>`;
   $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="setBack">← 戻る</button><span class="ttl">設定</span></div></div>
     <main class="wrap setpage" style="padding-bottom:60px">${from === 'vocab' ? vSec + mpSec : mpSec + vSec}${gSec}${rSec}${pSec}${tSec}</main>`;
   const back = () => { window.scrollTo(0,0); from === 'vocab' ? vhome() : home(); };
