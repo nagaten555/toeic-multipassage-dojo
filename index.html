@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.6';
+const APP_VERSION = '2.13.7';
 const CHANGELOG = [
+  ['2.13.7','2026-12-03','キーの音を1音に統一し、不正解の「ブッ」を軽く短い音に。'],
   ['2.13.6','2026-12-03','キーボードの音を、馬が走る「パカパカ」のような軽い木の音に変更。'],
   ['2.13.5','2026-12-03','正解の「ピンポン」のあとに例文全体を読み上げるように戻しました（答えを見たあとに正しく入力した場合も読み上げます）。途中で「終了」しても記録を保存するように。単語は、それまでに正解した単語の学習数・復習予定に加え、答える前に間違えた・答えを見た単語も復習に回します。長文問題は途中までの回答を保存し、同じセットを開くと続きから解けます。'],
   ['2.13.4','2026-12-03','「答える」を押したとき、正解なら「ピンポン」、間違いなら「ブッ」と鳴るように。'],
@@ -627,10 +628,10 @@ function sfx(kind){
     if (kind === 'ok'){ tone(1318.5, 0, .32, 'sine', .35); tone(2637, 0, .12, 'sine', .06); tone(1046.5, .17, .55, 'sine', .35); tone(2093, .17, .15, 'sine', .06); }
     else {
       const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o2.type = 'square'; o2.frequency.setValueAtTime(65, t);
-      lp.type = 'lowpass'; lp.frequency.value = 900;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .015); g.gain.setValueAtTime(.3, t + .22); g.gain.exponentialRampToValueAtTime(.001, t + .3);
-      o.connect(lp); o2.connect(lp); lp.connect(g).connect(ac.destination); o.start(t); o2.start(t); o.stop(t + .32); o2.stop(t + .32);
+      o.type = 'square'; o.frequency.setValueAtTime(220, t); o2.type = 'triangle'; o2.frequency.setValueAtTime(110, t);
+      lp.type = 'lowpass'; lp.frequency.value = 1200;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.setValueAtTime(.12, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + .15);
+      o.connect(lp); o2.connect(lp); lp.connect(g).connect(ac.destination); o.start(t); o2.start(t); o.stop(t + .17); o2.stop(t + .17);
     }
   } catch (e) {}
 }
@@ -834,9 +835,8 @@ function vcard(){
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)();
         if (ac.state === 'suspended') ac.resume();
-        /* パカパカ：木を軽く叩くような柔らかい短い音。高さを2音交互にする */
-        ac.alt = !ac.alt;
-        const t = ac.currentTime + .005, f = (ac.alt ? 820 : 640) * (.98 + Math.random() * .04);
+        /* パカパカ：木を軽く叩くような柔らかい短い音（1音に統一） */
+        const t = ac.currentTime + .005, f = 820 * (.99 + Math.random() * .02);
         const hit = (freq, vol, dur) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(freq * 1.08, t); o.frequency.exponentialRampToValueAtTime(freq, t + .015);
           g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .01); };
         hit(f, .22, .07); hit(f * 2.71, .035, .03);
