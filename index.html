@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.11';
+const APP_VERSION = '2.14.0';
 const CHANGELOG = [
+  ['2.14.0','2026-12-03','最初の設定でReadingの現在の点数・目標点（と総合の目標）を入力。設定画面でも変更できるように。'],
   ['2.13.11','2026-12-03','出題中の右上の番号を「今日の学習」の単語数とそろえた。'],
   ['2.13.10','2026-12-03','単語の学習数は、間違えずに正解した単語だけを数えるように（右上の番号・今日の学習数・目標とも）。'],
   ['2.13.9','2026-12-03','単語を途中から再開したとき、右上の番号を今日の続きから表示。キーの反応を「音・振動・なし」から選べるように。'],
@@ -307,7 +308,10 @@ let mode = 'mp';
 function navHtml(){ return `<nav class="mnav"><div class="wrap"><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button></div></nav>`; }
 function bindNav(){ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; save('mpdojo.mode', mode); window.scrollTo(0,0); mode === 'vocab' ? vhome() : home(); }); }
 function verHtml(){ return `<details class="ver"><summary>バージョン ${APP_VERSION}（更新履歴）</summary>${CHANGELOG.map(([v,d,t]) => `<p><b>${v}</b>（${d}）${esc(t)}</p>`).join('')}<p>更新しても学習記録はそのまま引き継がれます。</p></details>`; }
-const GOAL = {total:750, rNow:240, rGoal:350, acc:75}; // 目標スコアと、このアプリでの目標正答率
+/* 目標スコア：最初の設定（と設定画面）で入力した値を使う。未入力のときは初期値 */
+const GOAL = {get total(){ return (typeof G !== 'undefined' && G.total) || 750; }, get rNow(){ return (typeof G !== 'undefined' && G.rNow) || 240; }, get rGoal(){ return (typeof G !== 'undefined' && G.rGoal) || 350; }, acc:75};
+/* TOEICの点数として正しいか（5点刻み） */
+const okScore = (n, lo, hi) => Number.isFinite(n) && n >= lo && n <= hi && n % 5 === 0;
 const QT = {purpose:'目的・主題', detail:'詳細', inference:'推測', not:'NOT問題', vocab:'同義語'};
 const L = ['A','B','C','D'];
 const $ = s => document.querySelector(s);
@@ -1663,7 +1667,7 @@ function petCard(){
 function bindPet(){
   const p = $('#pet'); if (!p) return;
   if (G.resetNote){ G.resetNote = 0; saveG(); }
-  const lines = ['えへへ', 'がんばってるね！', `${goalStreak()}日連続だよ`, '毎日えらい！', 'Reading 350点めざそう！'];
+  const lines = ['えへへ', 'がんばってるね！', `${goalStreak()}日連続だよ`, '毎日えらい！', `Reading ${GOAL.rGoal}点めざそう！`];
   p.onclick = () => { toast(`${G.pet || 'ペット'}：${lines[Math.floor(Math.random()*lines.length)]}`); p.animate?.([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}], {duration:400}); };
   const ab = $('#albumBtn'); if (ab) ab.onclick = () => albumPage(mode);
 }
@@ -1708,7 +1712,33 @@ function albumPage(from){
   document.querySelectorAll('.album .photo').forEach(b => b.onclick = () => savePhoto(G.album[+b.dataset.i]));
 }
 /* 初日：ペットの種類と名前を決める（名前はあとから変更できない） */
+/* 点数の入力欄（最初の設定・設定画面・点数だけを聞く画面で共通） */
+function scoreFields(px){
+  const v = k => G[k] ? G[k] : '';
+  return `<div class="field" style="text-align:left"><span>TOEICの点数</span>
+    <div class="inl"><label>Reading 現在 <input type="number" id="${px}RNow" min="5" max="495" step="5" inputmode="numeric" placeholder="例：240" value="${v('rNow')}"> 点</label>
+    <label>Reading 目標 <input type="number" id="${px}RGoal" min="5" max="495" step="5" inputmode="numeric" placeholder="例：350" value="${v('rGoal')}"> 点</label>
+    <label>総合 目標 <input type="number" id="${px}Total" min="10" max="990" step="5" inputmode="numeric" placeholder="例：750" value="${v('total')}"> 点</label></div>
+    <span class="hint">Readingは5〜495点、総合は10〜990点（5点きざみ）。あとから設定画面で変更できます。</span></div>`;
+}
+function readScores(root, px){
+  const g = id => +root.querySelector('#' + px + id).value, rn = g('RNow'), rg = g('RGoal'), tt = g('Total');
+  if (!okScore(rn, 5, 495)){ toast('Readingの現在の点数を5〜495点（5点きざみ）で入力してください'); root.querySelector('#' + px + 'RNow').focus(); return false; }
+  if (!okScore(rg, 5, 495)){ toast('Readingの目標点を5〜495点（5点きざみ）で入力してください'); root.querySelector('#' + px + 'RGoal').focus(); return false; }
+  if (!okScore(tt, 10, 990)){ toast('総合の目標点を10〜990点（5点きざみ）で入力してください'); root.querySelector('#' + px + 'Total').focus(); return false; }
+  G.rNow = rn; G.rGoal = rg; G.total = tt; return true;
+}
+/* すでにペットがいて、点数をまだ入力していない人には点数だけを聞く */
+function askScore(){
+  if (document.querySelector('.cele')) return;
+  const el = document.createElement('div'); el.className = 'cele ob'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '点数の設定');
+  el.innerHTML = `<div class="in"><h2>点数を教えてください</h2><p>Readingの今の点数と目標点を入れると、ホームの目標表示に使います。</p>${scoreFields('as')}
+    <div class="go" style="justify-content:center"><button class="btn red" id="asOk">保存する</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#asOk').onclick = () => { if (!readScores(el, 'as')) return; saveG(); el.remove(); toast('点数を保存しました'); mode === 'vocab' ? vhome() : home(); };
+}
 function onboard(){
+  if (G.named && !G.rNow) return askScore();
   if (G.named || document.querySelector('.cele')) return;
   let sp = G.sp || 'dog';
   const el = document.createElement('div'); el.className = 'cele ob'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'ペットをむかえる');
@@ -1717,9 +1747,11 @@ function onboard(){
       <p>毎日の目標を達成すると、卵がかえって育っていきます。種類を選んでください。どの子が生まれるかは、卵がかえってのお楽しみ（各5種類）。</p>
       <div class="spgrid">${Object.entries(SPECIES).map(([k, s]) => `<button class="spb" data-sp="${k}" aria-pressed="${k===sp}"><span class="pv">${petSvgOf({sp:k, v:0}, 5, 'happy', 1, s.name)}</span>${s.name}</button>`).join('')}</div>
       <label class="field" style="text-align:left"><span>名前（あとから変更できません）</span><input type="text" class="txt" id="obName" maxlength="12" placeholder="例：ぽち" style="width:100%"></label>
-      <div class="go" style="justify-content:center"><button class="btn red" id="obOk">この名前でむかえる</button></div></div>`;
-    el.querySelectorAll('.spb').forEach(b => b.onclick = () => { const nm = el.querySelector('#obName').value; sp = b.dataset.sp; draw(); el.querySelector('#obName').value = nm; });
+      ${scoreFields('ob')}
+      <div class="go" style="justify-content:center"><button class="btn red" id="obOk">この内容ではじめる</button></div></div>`;
+    el.querySelectorAll('.spb').forEach(b => b.onclick = () => { const keep = ['obName','obRNow','obRGoal','obTotal'].map(id => el.querySelector('#' + id).value); sp = b.dataset.sp; draw(); ['obName','obRNow','obRGoal','obTotal'].forEach((id, i) => el.querySelector('#' + id).value = keep[i]); });
     el.querySelector('#obOk').onclick = () => { const nm = el.querySelector('#obName').value.trim(); if (!nm){ toast('名前を入力してください'); el.querySelector('#obName').focus(); return; }
+      if (!readScores(el, 'ob')) return;
       G.sp = sp; G.v = Math.floor(Math.random()*5); G.pet = nm; G.named = true; saveG(); el.remove(); toast(`${nm}の卵をむかえました`); mode === 'vocab' ? vhome() : home(); };
   };
   draw(); document.body.appendChild(el);
@@ -1799,6 +1831,7 @@ function settingsPage(from){
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> 答え合わせの音を出す（ピンポン・ブッ）</label></div>
     <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
       <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
+  const scSec = `<section id="s-score"><h2>TOEICの点数と目標</h2>${scoreFields('st')}<div><button class="btn plain" id="stScoreOk">点数を保存する</button></div></section>`;
   const gSec = `<section><h2>毎日の目標</h2>
     <div class="field"><span>何をしたら「今日は達成」にするか</span>
       ${[['both','長文と単語の両方'],['mp','長文だけ'],['vocab','単語だけ']].map(([k,t]) => `<label class="setrow" style="margin:2px 0"><input type="radio" name="goal" value="${k}" ${G.goal===k?'checked':''}> ${t}</label>`).join('')}
@@ -1812,9 +1845,10 @@ function settingsPage(from){
       <span class="hint">種類を変えると、育てた日数はそのままで、新しい子（5種類からランダム）に変わります。2回続けて押すと変更します。</span></div></section>`;
   const tSec = `<section><h2>画面の色と背景</h2>${THEME_GROUPS.map(([gk, gn]) => `<p class="thg">${gn}</p><div class="tabs">${Object.entries(THEMES).filter(([, t]) => t[5] === gk).map(([k, t]) => `<button class="tab themeb" data-th="${k}" aria-pressed="${G.theme===k}"><i class="sw" style="background:${t[4] ? `linear-gradient(${t[3]} 45%, ${t[1]} 45%)` : `linear-gradient(135deg, ${t[1]} 50%, ${t[3]} 50%)`}"></i>${t[0]}</button>`).join('')}</div>`).join('')}<p class="hint">風景の背景は画面のいちばん下にうすく表示されます。</p></section>`;
   $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="setBack">← 戻る</button><span class="ttl">設定</span></div></div>
-    <main class="wrap setpage" style="padding-bottom:60px">${from === 'vocab' ? vSec + mpSec : mpSec + vSec}${gSec}${rSec}${pSec}${tSec}</main>`;
+    <main class="wrap setpage" style="padding-bottom:60px">${from === 'vocab' ? vSec + mpSec : mpSec + vSec}${scSec}${gSec}${rSec}${pSec}${tSec}</main>`;
   const back = () => { window.scrollTo(0,0); from === 'vocab' ? vhome() : home(); };
   $('#setBack').onclick = back;
+  $('#stScoreOk').onclick = () => { if (!readScores(document, 'st')) return; saveG(); toast('点数を保存しました'); };
   const refreshCal = () => { $('#gcal').href = gcalUrl(); };
   const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（TOEIC本番のペース：ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}（220語で約70分のペースで計算）`; };
   $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); refreshEst(); };
