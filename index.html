@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.3';
+const APP_VERSION = '2.13.4';
 const CHANGELOG = [
+  ['2.13.4','2026-12-03','「答える」を押したとき、正解なら「ピンポン」、間違いなら「ブッ」と鳴るように。'],
   ['2.13.3','2026-12-03','「答えを見る」を押すと、その単語だけを発音します（そのあと例文は読み上げません）。キーの音を少し重いカタカタ音に。'],
   ['2.13.2','2026-12-03','キーボードの音を、カタカタと軽いタイプ音に変更（毎回少しずつ音が変わります）。'],
   ['2.13.1','2026-12-03','1日の区切りをスマホの時刻で午前3時に変更（3時前の学習は前日に数えます）。今日の学習数は途中で終了しても日付が変わるまで残ります。'],
@@ -604,6 +605,25 @@ const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
 const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
 const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || (Array.isArray(w[5]) ? w[5] : null) || [[w[1], w[2]]];
+/* 効果音（Web Audio で合成）：ok＝ピンポン、ng＝ブッ */
+let SFX_AC;
+function sfx(kind){
+  if (V.set.kclick === false) return;
+  try {
+    const ac = SFX_AC = SFX_AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime;
+    const tone = (f, at, dur, type, vol) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + .01); g.gain.exponentialRampToValueAtTime(.001, t + at + dur); o.connect(g).connect(ac.destination); o.start(t + at); o.stop(t + at + dur + .02); };
+    if (kind === 'ok'){ tone(1318.5, 0, .32, 'sine', .35); tone(2637, 0, .12, 'sine', .06); tone(1046.5, .17, .55, 'sine', .35); tone(2093, .17, .15, 'sine', .06); }
+    else {
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o2.type = 'square'; o2.frequency.setValueAtTime(65, t);
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .015); g.gain.setValueAtTime(.3, t + .22); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+      o.connect(lp); o2.connect(lp); lp.connect(g).connect(ac.destination); o.start(t); o2.start(t); o.stop(t + .32); o2.stop(t + .32);
+    }
+  } catch (e) {}
+}
 function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {} }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
@@ -848,7 +868,8 @@ function vcard(){
     if (composing){ inp.blur(); setTimeout(() => { composing = false; $('#vf').requestSubmit ? $('#vf').requestSubmit() : $('#vf').onsubmit(new Event('submit')); }, 60); return; }
     const g = inp.value.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g, '').trim().replace(/\s+/g, ' ').replace(/[’‘`´]/g, "'").replace(/[‐‑–—]/g, '-'); if (!g) { inp.focus(); return; }
     const r = judge(g, ans, w);
-    if (r.kind === 'ok') return vresult(it);
+    if (r.kind === 'ok'){ sfx('ok'); return vresult(it); }
+    sfx(r.kind === 'syn' ? 'ok' : 'ng');
     const tail = it.revealed ? `答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `もう一度入力するか、「答えを見る」を押してください。`;
     if (r.kind === 'syn'){
       /* 意味は通じる別の語：間違いにはせず、1文字目を見せて正解の語を入れてもらう */
@@ -1740,7 +1761,7 @@ function settingsPage(from){
       <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
       <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
-    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> キーボードをタップしたときに音を出す</label></div>
+    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> キーボードと答え合わせの音を出す（カタカタ・ピンポン・ブッ）</label></div>
     <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
       <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
   const gSec = `<section><h2>毎日の目標</h2>
