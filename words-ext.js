@@ -723,3 +723,679 @@ worthwhile|形|価値のある|The training was well {worthwhile}.|その研修�
 wrinkle|名|しわ|This shirt does not {wrinkle} easily.|このシャツはしわになりにくい。|名:しわ;動:しわが寄る、しわを寄せる
 yearly|形|年1回の|The {yearly} fee is $120.|年会費は120ドルだ。|形:年1回の、毎年の;副:毎年
 `.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+accountability|名|説明責任|The new policy improves {accountability} across departments.|新しい方針は部署全体の説明責任を高める。|名:説明責任、責任
+accrue|動|（利子などが）たまる|Interest will {accrue} on any unpaid balance.|未払い残高には利息がつく。|動:（利子などが）生じる、たまる
+acknowledge|動|（受領を）知らせる|Please {acknowledge} receipt of this letter.|この手紙を受け取ったことをお知らせください。|動:認める;動:受領を知らせる;動:感謝を示す
+acquaint|動|精通させる|New hires should {acquaint} themselves with the safety rules.|新入社員は安全規則をよく知っておくべきだ。|動:精通させる、知らせる
+adjustable|形|調整できる|Each desk has an {adjustable} height.|どの机も高さを調整できる。|形:調整できる
+admire|動|称賛する|Many employees {admire} her leadership style.|多くの社員が彼女の指導スタイルを称賛している。|動:称賛する、感心する
+advocate|動|支持する|The committee will {advocate} for longer parental leave.|委員会は育児休暇の延長を支持する。|動:支持する、主張する;名:支持者
+affiliate|名|系列会社|The bank opened an {affiliate} in Singapore.|その銀行はシンガポールに系列会社を開いた。|名:系列会社、関連団体;動:提携させる
+aggressive|形|積極的な|The firm set an {aggressive} sales target.|その会社は意欲的な売上目標を掲げた。|形:積極的な、意欲的な;形:攻撃的な
+alliance|名|提携|The two airlines formed an {alliance} last year.|その2つの航空会社は昨年提携した。|名:提携、同盟
+allowance|名|手当|Staff receive a monthly travel {allowance}.|社員は毎月交通手当を受け取る。|名:手当、支給額;名:許容量
+amend|動|修正する|We need to {amend} the contract before signing.|署名の前に契約書を修正する必要がある。|動:修正する、改正する
+amendment|名|修正|The board approved an {amendment} to the bylaws.|取締役会は規約の修正を承認した。|名:修正、改正
+analyst|名|アナリスト|A financial {analyst} reviewed the report.|財務アナリストが報告書を検討した。|名:アナリスト、分析者
+anticipate|動|予想する|We {anticipate} strong demand this summer.|今年の夏は強い需要を見込んでいる。|動:予想する、見込む;動:期待する
+appoint|動|任命する|The board will {appoint} a new director next month.|取締役会は来月新しい取締役を任命する。|動:任命する;動:（日時を）指定する
+appointment|名|予約|I have a dental {appointment} at three.|3時に歯医者の予約がある。|名:（面会の）予約、約束;名:任命
+appraise|動|査定する|An expert will {appraise} the building next week.|来週専門家がその建物を査定する。|動:査定する、評価する
+approve|動|承認する|The manager must {approve} all expense reports.|経費報告はすべて部長の承認が必要だ。|動:承認する;動:賛成する
+arbitration|名|仲裁|The dispute was settled through {arbitration}.|その紛争は仲裁によって解決された。|名:仲裁
+arrangement|名|手配|Travel {arrangements} have been made for the team.|チームの旅行の手配は済んでいる。|名:手配、準備;名:取り決め;名:配置
+articulate|動|はっきり述べる|She can {articulate} complex ideas clearly.|彼女は複雑な考えをはっきり説明できる。|動:はっきり述べる;形:話し方が明確な
+ascertain|動|確かめる|We need to {ascertain} the cause of the error.|そのエラーの原因を確かめる必要がある。|動:確かめる、突き止める
+assess|動|評価する|The consultant will {assess} our current process.|コンサルタントが現在の工程を評価する。|動:評価する、査定する
+assessment|名|評価|An {assessment} of the risks is required.|リスクの評価が必要だ。|名:評価、査定
+asset|名|資産|Our staff is our greatest {asset}.|社員こそが最大の財産だ。|名:資産、財産;名:強み、貴重な人材
+assign|動|割り当てる|The supervisor will {assign} tasks each morning.|監督者が毎朝仕事を割り当てる。|動:割り当てる;動:配属する
+assist|動|手伝う|Our staff will be happy to {assist} you.|スタッフが喜んでお手伝いします。|動:手伝う、援助する;名:援助
+assistance|名|援助|Please call us if you need {assistance}.|お手伝いが必要な場合はお電話ください。|名:援助、支援
+associate|名|同僚|A sales {associate} will contact you shortly.|販売担当者がまもなくご連絡します。|名:同僚、仲間;動:関連づける;形:準…
+assume|動|引き受ける|Ms. Lee will {assume} the role of manager in May.|リーさんが5月に部長の職を引き継ぐ。|動:（職務を）引き受ける;動:想定する
+attach|動|添付する|Please {attach} your résumé to the e-mail.|メールに履歴書を添付してください。|動:添付する、取り付ける
+attachment|名|添付ファイル|I could not open the {attachment}.|添付ファイルが開けなかった。|名:添付ファイル;名:付属品;名:愛着
+attendance|名|出席者数|{Attendance} at the fair exceeded expectations.|見本市の入場者数は予想を上回った。|名:出席、出席者数
+attract|動|引き付ける|The sale is expected to {attract} many shoppers.|そのセールは多くの買い物客を集めると見込まれる。|動:引き付ける、集める
+attribute|動|（～の）おかげとする|She {attributes} her success to hard work.|彼女は成功を努力のおかげだと考えている。|動:（原因を）帰する;名:特性、属性
+autograph|名|サイン|The author signed {autographs} after the talk.|著者は講演後にサインをした。|名:（有名人の）サイン;動:サインする
+backorder|名|入荷待ちの注文|The item you ordered is on {backorder}.|ご注文の品は入荷待ちです。|名:入荷待ちの注文;動:入荷待ちで注文する
+balance|名|残高|Please pay the remaining {balance} by Friday.|残金は金曜日までにお支払いください。|名:残高、残金;名:釣り合い;動:釣り合わせる
+banner|名|横断幕|A {banner} was hung above the entrance.|入口の上に横断幕が掲げられた。|名:横断幕、旗;名:（ウェブの）バナー
+benchmark|名|基準|These figures will serve as a {benchmark}.|これらの数字が基準となる。|名:基準、指標;動:基準と比べる
+bid|名|入札|Three companies submitted a {bid} for the project.|3社がその事業に入札した。|名:入札、付け値;動:入札する
+billing|名|請求|Contact the {billing} department about your invoice.|請求書については請求担当部署へご連絡ください。|名:請求、請求書作成
+biography|名|伝記|She is writing a {biography} of the company founder.|彼女は創業者の伝記を書いている。|名:伝記、略歴
+board|名|取締役会|The {board} of directors meets every quarter.|取締役会は四半期ごとに開かれる。|名:取締役会、委員会;名:板;動:乗り込む
+bookkeeping|名|簿記|She handles {bookkeeping} for several small firms.|彼女はいくつかの小さな会社の帳簿付けを担当している。|名:簿記、帳簿付け
+boost|動|高める|The ad campaign helped {boost} sales.|広告キャンペーンが売上を押し上げた。|動:高める、押し上げる;名:増加、後押し
+branch|名|支店|The bank has a {branch} near the station.|その銀行は駅の近くに支店がある。|名:支店、支社;名:枝;動:分岐する
+breakthrough|名|大発見|Researchers made a {breakthrough} in battery design.|研究者たちは電池設計で大きな進展を遂げた。|名:大発見、飛躍的進歩;名:突破口
+brief|形|短い|Please keep your speech {brief}.|スピーチは短めにお願いします。|形:短い、簡潔な;動:要点を説明する;名:概要
+briefing|名|説明会|There will be a short {briefing} before the tour.|ツアーの前に短い説明がある。|名:説明会、事前説明
+candidate|名|候補者|We interviewed five {candidates} for the job.|その職に5人の候補者を面接した。|名:候補者、志願者
+capability|名|能力|The new software has advanced search {capabilities}.|新しいソフトには高度な検索機能がある。|名:能力、機能
+capacity|名|収容能力|The hall has a seating {capacity} of 500.|そのホールの座席数は500だ。|名:収容能力、定員;名:生産能力;名:立場、資格
+capital|名|資本|The company raised {capital} to expand overseas.|その会社は海外展開のために資金を調達した。|名:資本、資金;名:首都;名:大文字
+catalog|名|カタログ|Our new {catalog} is available online.|新しいカタログはオンラインでご覧いただけます。|名:カタログ、目録;動:目録に載せる
+category|名|部門|She won an award in the design {category}.|彼女はデザイン部門で賞を取った。|名:部門、区分、カテゴリー
+ceremony|名|式典|The awards {ceremony} begins at seven.|授賞式は7時に始まる。|名:式典、儀式
+chamber|名|会議所|The local {chamber} of commerce hosted the event.|地元の商工会議所がそのイベントを主催した。|名:会議所、議会;名:部屋
+charge|名|料金|There is no {charge} for delivery.|配送料はかからない。|名:料金;名:責任、担当;動:請求する;動:充電する
+charity|名|慈善団体|Proceeds will go to a local {charity}.|収益は地元の慈善団体に寄付される。|名:慈善団体;名:慈善
+circumstance|名|状況|Under no {circumstances} should this door be left open.|どんな状況でもこのドアを開けたままにしてはならない。|名:状況、事情
+claim|名|請求|You can file an insurance {claim} online.|保険金の請求はオンラインでできる。|名:請求、要求;名:主張;動:主張する;動:請求する
+clarification|名|説明|Please ask for {clarification} if anything is unclear.|不明な点があれば説明を求めてください。|名:説明、明確化
+coincide|動|同時に起こる|The sale will {coincide} with the holiday weekend.|セールは連休と重なる。|動:同時に起こる、一致する
+column|名|コラム|He writes a weekly {column} on business.|彼は週に一度ビジネスのコラムを書いている。|名:コラム、欄;名:列;名:柱
+commemorate|動|記念する|The plaque will {commemorate} the opening of the bridge.|その銘板は橋の開通を記念するものだ。|動:記念する、祝う
+commission|名|手数料|Agents earn a {commission} on each sale.|代理人は販売ごとに手数料を受け取る。|名:手数料、歩合;名:委員会;動:依頼する
+commitment|名|約束、献身|We have a strong {commitment} to quality.|当社は品質に強く取り組んでいる。|名:献身、取り組み;名:約束、責任
+committee|名|委員会|The planning {committee} meets on Tuesdays.|企画委員会は火曜日に開かれる。|名:委員会
+competent|形|有能な|We are looking for a {competent} accountant.|有能な会計士を探している。|形:有能な、能力のある
+competitive|形|競争力のある|We offer {competitive} salaries.|当社は他社に負けない給与を提供する。|形:競争力のある、他に負けない;形:競争の激しい
+competitor|名|競合他社|Our main {competitor} lowered its prices.|主な競合他社が値下げした。|名:競合他社、競争相手
+complaint|名|苦情|We received a {complaint} about the noise.|騒音について苦情を受けた。|名:苦情、不満
+component|名|部品|The factory produces electronic {components}.|その工場は電子部品を製造している。|名:部品、構成要素
+comprise|動|構成する|The team {comprises} six engineers.|そのチームは6人の技術者で構成される。|動:構成する、～から成る
+concentrate|動|集中する|It is hard to {concentrate} in a noisy office.|騒がしい職場では集中しにくい。|動:集中する、集める
+concern|名|懸念|Customers raised {concerns} about the price.|顧客は価格について懸念を示した。|名:懸念、心配;名:関心事;動:関係する
+concise|形|簡潔な|Please write a {concise} summary.|簡潔な要約を書いてください。|形:簡潔な
+conclude|動|締めくくる|The meeting will {conclude} at noon.|会議は正午に終わる。|動:終える、締めくくる;動:結論を出す
+conduct|動|実施する|We will {conduct} a survey of our customers.|顧客調査を実施する。|動:実施する、行う;名:行為、振る舞い
+conference|名|会議|The annual {conference} will be held in Osaka.|年次会議は大阪で開かれる。|名:（大規模な）会議、協議会
+confident|形|自信がある|We are {confident} that the plan will succeed.|計画は成功すると確信している。|形:自信がある、確信している
+conflict|名|（予定の）重なり|I have a scheduling {conflict} on Monday.|月曜日は予定が重なっている。|名:対立、衝突;名:（予定の）重なり;動:矛盾する
+confront|動|直面する|The industry {confronts} rising costs.|その業界はコスト上昇に直面している。|動:直面する、立ち向かう
+connection|名|乗り継ぎ便|I missed my {connection} in Chicago.|シカゴで乗り継ぎ便に乗り遅れた。|名:関係、つながり;名:乗り継ぎ（便）;名:接続
+consult|動|相談する|Please {consult} your doctor before exercising.|運動を始める前に医師に相談してください。|動:相談する;動:（資料を）参照する
+consultant|名|コンサルタント|We hired a {consultant} to review our marketing.|マーケティングを見直すためにコンサルタントを雇った。|名:コンサルタント、顧問
+consumer|名|消費者|{Consumer} demand for electric cars is growing.|電気自動車に対する消費者の需要が伸びている。|名:消費者
+contemporary|形|現代の|The museum features {contemporary} art.|その美術館は現代美術を展示している。|形:現代の;形:同時代の;名:同時代の人
+contract|名|契約|Both parties signed the {contract}.|両者は契約書に署名した。|名:契約、契約書;動:契約する;動:縮小する
+contribute|動|貢献する|Everyone {contributed} to the project's success.|全員がプロジェクトの成功に貢献した。|動:貢献する;動:寄付する;動:寄稿する
+contribution|名|貢献|We appreciate your {contribution} to the team.|チームへの貢献に感謝します。|名:貢献;名:寄付;名:寄稿
+convene|動|召集する|The board will {convene} next Thursday.|取締役会は来週木曜日に招集される。|動:召集する、集まる
+convention|名|大会|The sales {convention} attracted 2,000 people.|販売大会には2,000人が集まった。|名:大会、総会;名:慣習
+convince|動|納得させる|She {convinced} the client to extend the contract.|彼女は顧客を説得して契約を延長させた。|動:納得させる、説得する
+corporate|形|企業の|Our {corporate} office is in Tokyo.|本社は東京にある。|形:企業の、法人の
+correspond|動|やり取りする|I {correspond} with clients mainly by e-mail.|顧客とは主にメールでやり取りしている。|動:やり取りする、文通する;動:一致する
+counter|名|カウンター|Please pay at the front {counter}.|正面のカウンターでお支払いください。|名:カウンター、売り台;動:反論する
+crew|名|作業員|A repair {crew} is working on the roof.|修理班が屋根で作業している。|名:作業班、乗組員
+criteria|名|基準|Applicants must meet the following {criteria}.|応募者は次の基準を満たさなければならない。|名:基準（criterionの複数形）
+critic|名|評論家|The film was praised by {critics}.|その映画は評論家から称賛された。|名:評論家、批評家
+critical|形|非常に重要な|Timing is {critical} for this launch.|この発売ではタイミングが非常に重要だ。|形:非常に重要な;形:批判的な
+crucial|形|極めて重要な|Customer feedback is {crucial} to our success.|顧客の意見は当社の成功に極めて重要だ。|形:極めて重要な
+currency|名|通貨|You can exchange {currency} at the airport.|空港で両替できる。|名:通貨
+custom|形|特注の|We make {custom} furniture for offices.|当社はオフィス向けに特注家具を作る。|形:特注の、オーダーメイドの;名:習慣;名:（customsで）税関
+dealer|名|販売店|Contact your local {dealer} for repairs.|修理は最寄りの販売店にご連絡ください。|名:販売店、業者
+debt|名|借金|The company paid off its {debt}.|その会社は借金を完済した。|名:借金、負債
+decline|動|断る|She {declined} the job offer.|彼女はその仕事の申し出を断った。|動:断る;動:減少する;名:減少、衰退
+dedicate|動|捧げる|He {dedicated} his career to research.|彼は研究に生涯を捧げた。|動:捧げる、専念する;動:（建物などを）献呈する
+defeat|動|負かす|The proposal was {defeated} by a narrow vote.|その提案は僅差の投票で否決された。|動:負かす、否決する;名:敗北
+degree|名|学位|She holds a {degree} in economics.|彼女は経済学の学位を持っている。|名:学位;名:程度;名:（温度などの）度
+delay|名|遅れ|We apologize for the {delay}.|遅れをお詫びします。|名:遅れ、延期;動:遅らせる
+delegation|名|代表団|A trade {delegation} visited the factory.|貿易代表団が工場を訪れた。|名:代表団;名:権限の委譲
+deliberately|副|意図的に|The price was {deliberately} kept low.|価格は意図的に低く抑えられた。|副:意図的に;副:慎重に
+demand|名|需要|{Demand} for the product has doubled.|その製品の需要は2倍になった。|名:需要;名:要求;動:要求する
+demonstrate|動|実演する|The sales rep will {demonstrate} the new printer.|営業担当が新しいプリンターを実演する。|動:実演する;動:証明する、示す
+demonstration|名|実演|We watched a {demonstration} of the software.|ソフトの実演を見た。|名:実演;名:デモ
+department|名|部署|She works in the marketing {department}.|彼女はマーケティング部で働いている。|名:部署、部門;名:（デパートの）売り場
+deposit|名|手付金|A {deposit} of $100 is required to book.|予約には100ドルの手付金が必要だ。|名:手付金、保証金;名:預金;動:預ける
+deserve|動|値する|The whole team {deserves} credit.|チーム全員が称賛に値する。|動:値する、受けるに足る
+detach|動|切り離す|Please {detach} and return the form below.|下の用紙を切り取ってご返送ください。|動:切り離す、取り外す
+detect|動|検出する|The sensor can {detect} smoke.|そのセンサーは煙を検知できる。|動:検出する、見つける
+determine|動|決定する|The results will {determine} next year's budget.|結果が来年度の予算を決める。|動:決定する;動:突き止める
+devise|動|考案する|We need to {devise} a new strategy.|新しい戦略を考える必要がある。|動:考案する、工夫する
+devote|動|捧げる|We will {devote} more resources to research.|研究にもっと資源を充てる。|動:捧げる、充てる
+digit|名|（数字の）桁|Enter the last four {digits} of your card number.|カード番号の下4桁を入力してください。|名:（数字の）桁、数字
+diligent|形|勤勉な|He is a {diligent} and careful worker.|彼は勤勉で注意深い社員だ。|形:勤勉な
+dimension|名|寸法|Please check the {dimensions} of the table.|テーブルの寸法を確認してください。|名:寸法、大きさ;名:側面
+diminish|動|減少する|Sales began to {diminish} in the fall.|秋に売上が減り始めた。|動:減少する、減らす
+directive|名|指示|Staff received a {directive} from headquarters.|社員は本社から指示を受けた。|名:指示、命令
+disclose|動|公開する|The company refused to {disclose} the price.|その会社は価格の公開を拒んだ。|動:公開する、明らかにする
+discount|名|割引|Members get a 10% {discount}.|会員は10%割引になる。|名:割引;動:割引する;動:軽視する
+dismiss|動|退ける|The idea was quickly {dismissed}.|その案はすぐに退けられた。|動:退ける、却下する;動:解散させる;動:解雇する
+display|名|陳列|The new models are on {display} in the showroom.|新モデルはショールームに展示されている。|名:陳列、展示;名:画面;動:展示する
+dispute|名|紛争|The two firms settled their {dispute}.|両社は争いを解決した。|名:紛争、論争;動:異議を唱える
+distinguish|動|区別する|It is hard to {distinguish} the two products.|その2つの製品を区別するのは難しい。|動:区別する、見分ける;動:際立たせる
+diverse|形|多様な|We have a {diverse} group of clients.|当社には多様な顧客がいる。|形:多様な、さまざまな
+diversify|動|多様化する|The company plans to {diversify} its products.|その会社は製品を多様化する計画だ。|動:多様化する、多角化する
+division|名|事業部|He was promoted to head of the sales {division}.|彼は販売事業部の部長に昇進した。|名:事業部、部門;名:分割
+draft|名|草案|Please review the first {draft} of the report.|報告書の初稿を確認してください。|名:草案、下書き;動:起草する
+due|形|期日の|The report is {due} on Friday.|報告書の期限は金曜日だ。|形:期日の、支払期日の;形:到着予定の;形:（due toで）～のため
+earn|動|稼ぐ|She {earned} a promotion through hard work.|彼女は努力によって昇進を勝ち取った。|動:稼ぐ;動:（評判などを）得る
+earnings|名|収益|Quarterly {earnings} rose by 8%.|四半期の収益は8%増えた。|名:収益、利益;名:所得
+efficiency|名|効率|The new system improves {efficiency}.|新システムは効率を高める。|名:効率、能率
+elaborate|形|手の込んだ|The hotel served an {elaborate} dinner.|ホテルは手の込んだ夕食を出した。|形:手の込んだ、精巧な;動:詳しく述べる
+emerge|動|現れる|New competitors have {emerged} in Asia.|アジアで新たな競合が現れた。|動:現れる、出てくる
+emphasis|名|重点|The course places {emphasis} on writing skills.|その講座は文章力に重点を置いている。|名:重点、強調
+emphasize|動|強調する|The speaker {emphasized} the need for teamwork.|講演者はチームワークの必要性を強調した。|動:強調する
+employ|動|雇う|The factory {employs} 300 workers.|その工場は300人の労働者を雇っている。|動:雇う;動:使用する
+employer|名|雇用主|Your {employer} will cover the cost of training.|研修費用は雇用主が負担する。|名:雇用主、雇い主
+employment|名|雇用|She found {employment} at a local bank.|彼女は地元の銀行に就職した。|名:雇用、職
+enable|動|可能にする|The app {enables} users to pay by phone.|そのアプリで電話による支払いができる。|動:可能にする
+encounter|動|遭遇する|Call us if you {encounter} any problems.|何か問題があればお電話ください。|動:遭遇する、出くわす;名:出会い
+encourage|動|奨励する|We {encourage} employees to share ideas.|社員にアイデアの共有を勧めている。|動:奨励する、励ます
+endeavor|名|努力|We wish you success in your future {endeavors}.|今後のご活躍をお祈りします。|名:努力、試み;動:努力する
+enhance|動|高める|The update will {enhance} security.|この更新で安全性が高まる。|動:高める、向上させる
+ensure|動|確実にする|Please {ensure} that all doors are locked.|すべてのドアが施錠されているか確認してください。|動:確実にする、保証する
+enterprise|名|企業|Small {enterprises} need flexible loans.|中小企業には柔軟な融資が必要だ。|名:企業、事業;名:進取の気性
+entertain|動|もてなす|We often {entertain} clients at this restaurant.|このレストランでよく顧客をもてなす。|動:もてなす;動:楽しませる;動:（考えを）抱く
+entitle|動|資格を与える|This ticket {entitles} you to a free drink.|このチケットで飲み物が1杯無料になる。|動:資格を与える;動:題名をつける
+entry|名|応募作品|The contest received over 300 {entries}.|コンテストには300以上の応募があった。|名:応募（作品）;名:入場;名:記入事項
+equipment|名|機器|The lab bought new {equipment}.|研究室は新しい機器を購入した。|名:機器、設備
+equivalent|形|同等の|Applicants need a degree or {equivalent} experience.|応募者は学位または同等の経験が必要だ。|形:同等の;名:同等のもの
+essential|形|不可欠な|Good communication is {essential}.|良いコミュニケーションは不可欠だ。|形:不可欠な、必須の;名:（essentialsで）必需品
+establish|動|設立する|The firm was {established} in 1985.|その会社は1985年に設立された。|動:設立する;動:確立する
+evaluate|動|評価する|Managers {evaluate} staff performance each year.|部長は毎年社員の業績を評価する。|動:評価する
+evaluation|名|評価|Please complete the course {evaluation} form.|講座評価用紙にご記入ください。|名:評価
+examine|動|調べる|The inspector {examined} the wiring.|検査官は配線を調べた。|動:調べる、検査する
+exceptionally|副|非常に|The team performed {exceptionally} well.|チームは非常によい成果を上げた。|副:非常に、例外的に
+exchange|動|交換する|You may {exchange} the item within 30 days.|30日以内なら商品を交換できる。|動:交換する;名:交換;名:両替
+execute|動|実行する|The plan was {executed} smoothly.|計画は順調に実行された。|動:実行する;動:（契約書に）署名して発効させる
+executive|名|重役|Several {executives} attended the meeting.|数人の重役が会議に出席した。|名:重役、経営幹部;形:経営の
+exhibit|名|展示品|The {exhibit} will run until March.|その展示は3月まで続く。|名:展示（品）、展覧会;動:展示する
+exhibition|名|展示会|The trade {exhibition} opens tomorrow.|見本市は明日始まる。|名:展示会、展覧会
+expand|動|拡大する|We plan to {expand} into Europe.|欧州へ事業を拡大する予定だ。|動:拡大する、拡張する
+expansion|名|拡張|The {expansion} of the factory is complete.|工場の拡張は完了した。|名:拡張、拡大
+expenditure|名|支出|We must reduce {expenditure} on travel.|出張費の支出を減らさなければならない。|名:支出、経費
+expense|名|費用|Travel {expenses} will be reimbursed.|出張費は払い戻される。|名:費用、経費
+experiment|名|実験|The lab ran an {experiment} on the new material.|研究所は新素材の実験を行った。|名:実験;動:実験する
+expose|動|さらす|Do not {expose} the device to direct sunlight.|機器を直射日光に当てないでください。|動:さらす;動:暴露する
+extend|動|延長する|The store will {extend} its hours in December.|その店は12月に営業時間を延長する。|動:延長する;動:（招待などを）差し出す
+extension|名|内線|Please call me at {extension} 214.|内線214にお電話ください。|名:内線;名:延長;名:増築
+extensive|形|広範囲の|She has {extensive} experience in sales.|彼女は販売の幅広い経験がある。|形:広範囲の、大規模な
+fabricate|動|製作する|The parts are {fabricated} in our own plant.|部品は自社工場で製作されている。|動:製作する、組み立てる;動:でっち上げる
+facility|名|施設|The new {facility} will open in June.|新しい施設は6月に開業する。|名:施設;名:設備、機能
+factor|名|要因|Price is a key {factor} for buyers.|価格は買い手にとって重要な要因だ。|名:要因;動:考慮に入れる
+feature|動|特集する|The magazine will {feature} our new product.|その雑誌は当社の新製品を特集する。|動:特集する、目玉にする;名:特徴;名:特集記事
+fee|名|料金|There is a small {fee} for late returns.|返却が遅れると少額の料金がかかる。|名:料金、手数料
+feedback|名|意見|We welcome your {feedback}.|ご意見をお待ちしています。|名:意見、反応
+figure|名|数字|Sales {figures} will be released next week.|販売数値は来週発表される。|名:数字、数値;名:人物;動:（figure outで）理解する
+file|動|提出する|You must {file} the form by April 15.|4月15日までに書類を提出しなければならない。|動:（書類を）提出する;動:整理保管する;名:ファイル
+finance|名|財務|She works in the {finance} department.|彼女は財務部で働いている。|名:財務、金融;動:資金を出す
+financial|形|財務の|The {financial} report shows a profit.|財務報告は利益を示している。|形:財務の、金融の
+firm|名|会社|She joined a law {firm} in Boston.|彼女はボストンの法律事務所に入った。|名:会社、事務所;形:堅い、確固たる
+flexible|形|柔軟な|We offer {flexible} working hours.|当社は柔軟な勤務時間を提供している。|形:柔軟な、融通がきく
+fluctuation|名|変動|Prices are affected by currency {fluctuations}.|価格は為替変動の影響を受ける。|名:変動
+focus|動|集中する|We will {focus} on customer service this year.|今年は顧客サービスに注力する。|動:集中する、重点を置く;名:焦点、重点
+former|形|以前の|He is a {former} employee of the bank.|彼はその銀行の元社員だ。|形:以前の、元の;名:前者
+fragrance|名|香り|The store sells candles in many {fragrances}.|その店は多くの香りのろうそくを売っている。|名:香り、香水
+fulfill|動|果たす|We could not {fulfill} the order in time.|注文に間に合わせることができなかった。|動:（注文・義務を）果たす;動:満たす
+function|名|宴会|The hotel hosts {functions} of up to 300 guests.|そのホテルは最大300人の宴会を開ける。|名:機能;名:宴会、行事;動:機能する
+fund|名|資金|The museum is raising {funds} for repairs.|美術館は修理の資金を集めている。|名:資金、基金;動:資金を出す
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+gadget|名|小型機器|The store sells the latest {gadgets}.|その店は最新の小型機器を売っている。|名:小型機器、道具
+gain|動|得る|The company {gained} new customers abroad.|その会社は海外で新しい顧客を獲得した。|動:得る、獲得する;動:増す;名:増加、利益
+gala|名|祝賀会|The charity {gala} raised $50,000.|慈善祝賀会で5万ドルが集まった。|名:祝賀会、催し
+gather|動|集める|We need to {gather} more data.|もっとデータを集める必要がある。|動:集める、集まる;動:推測する
+gauge|動|測る|The survey helps us {gauge} customer satisfaction.|その調査で顧客満足度を測ることができる。|動:測る、判断する;名:計器
+generate|動|生み出す|The event {generated} a lot of interest.|そのイベントは多くの関心を集めた。|動:生み出す、発生させる
+gesture|名|気持ちの表れ|The gift was a kind {gesture}.|その贈り物は親切な心遣いだった。|名:意思表示、心遣い;名:身ぶり
+glance|動|ちらっと見る|He {glanced} at his watch.|彼は腕時計をちらっと見た。|動:ちらっと見る;名:一瞥
+globally|副|世界的に|The brand is recognized {globally}.|そのブランドは世界的に知られている。|副:世界的に
+govern|動|規定する|Strict rules {govern} the use of personal data.|個人データの利用は厳しい規則で定められている。|動:規定する、管理する;動:統治する
+grant|名|助成金|The lab received a research {grant}.|研究所は研究助成金を受けた。|名:助成金、補助金;動:与える、許可する
+grateful|形|感謝している|We are {grateful} for your support.|ご支援に感謝しています。|形:感謝している
+greet|動|出迎える|A hostess will {greet} guests at the door.|案内係が入口で客を出迎える。|動:出迎える、あいさつする
+gross|形|総計の|{Gross} sales reached $5 million.|総売上は500万ドルに達した。|形:総計の;動:総収益を上げる
+guarantee|名|保証|All products come with a one-year {guarantee}.|全製品に1年保証がつく。|名:保証;動:保証する
+guideline|名|指針|Please follow the safety {guidelines}.|安全指針に従ってください。|名:指針、ガイドライン
+halt|動|止める|Production was {halted} for two days.|生産は2日間停止した。|動:止める、止まる;名:停止
+handle|動|処理する|Ms. Ito will {handle} all customer inquiries.|伊藤さんがすべての問い合わせに対応する。|動:処理する、扱う;名:取っ手
+handout|名|配布資料|Please take a {handout} as you enter.|入室時に配布資料をお取りください。|名:配布資料
+harbor|名|港|The ship stayed in the {harbor} overnight.|船は一晩港に停泊した。|名:港;動:（感情を）抱く
+headline|名|見出し|The merger made {headlines} around the world.|その合併は世界中で報じられた。|名:見出し、主要ニュース
+heavily|副|大いに|The city relies {heavily} on tourism.|その都市は観光に大きく依存している。|副:大いに、激しく
+heighten|動|高める|The ads {heightened} public awareness.|広告は一般の認識を高めた。|動:高める
+hire|動|雇う|We plan to {hire} ten new staff.|新たに10人を雇う予定だ。|動:雇う;名:新入社員
+honor|動|表彰する|The firm {honored} her for 30 years of service.|会社は30年の勤続について彼女を表彰した。|動:表彰する、たたえる;動:（約束を）守る;名:名誉
+host|動|主催する|The city will {host} the conference next year.|その市が来年会議を主催する。|動:主催する;名:主催者;名:司会者
+household|名|世帯|The survey covered 1,000 {households}.|調査は1,000世帯を対象とした。|名:世帯、家族;形:家庭の
+identical|形|同一の|The two contracts are almost {identical}.|2つの契約書はほとんど同じだ。|形:同一の、まったく同じ
+identify|動|特定する|We must {identify} the source of the problem.|問題の原因を特定しなければならない。|動:特定する、確認する
+illustrate|動|説明する|The chart {illustrates} our growth.|このグラフは当社の成長を示している。|動:（例・図で）説明する;動:挿絵を入れる
+illustration|名|イラスト|The book contains many {illustrations}.|その本にはたくさんの挿絵がある。|名:イラスト、挿絵;名:例
+immediate|形|即座の|The changes take {immediate} effect.|変更は直ちに有効になる。|形:即座の;形:直属の、直接の
+impact|名|影響|The new law had a big {impact} on prices.|新しい法律は価格に大きな影響を与えた。|名:影響;動:影響を与える
+impending|形|差し迫った|Staff were told about the {impending} move.|社員は間近に迫った移転について知らされた。|形:差し迫った
+impose|動|課す|The city will {impose} a new tax on hotels.|市はホテルに新しい税を課す。|動:課す、押し付ける
+impressive|形|印象的な|The results were very {impressive}.|結果は非常に見事だった。|形:印象的な、見事な
+improvement|名|改善|There has been a clear {improvement} in sales.|売上に明らかな改善があった。|名:改善、向上
+inadvertently|副|うっかり|I {inadvertently} deleted the file.|うっかりそのファイルを消してしまった。|副:うっかり、不注意に
+inaugural|形|最初の|The {inaugural} festival was held last year.|第1回の祭りは昨年開かれた。|形:最初の、就任の
+incidental|形|付随的な|{Incidental} expenses are not covered.|付随的な費用は対象外だ。|形:付随的な;名:（incidentalsで）雑費
+incorporate|動|取り入れる|We will {incorporate} your suggestions into the design.|ご提案をデザインに取り入れます。|動:取り入れる、組み込む;動:法人化する
+increasingly|副|ますます|Online shopping is {increasingly} popular.|オンラインショッピングはますます人気になっている。|副:ますます
+incumbent|形|現職の|The {incumbent} manager will retire in June.|現職の部長は6月に退職する。|形:現職の;名:現職者
+indicate|動|示す|The survey {indicates} strong interest.|調査は強い関心を示している。|動:示す、指摘する
+industry|名|業界|She has worked in the travel {industry} for ten years.|彼女は旅行業界で10年働いている。|名:業界、産業;名:勤勉
+inform|動|知らせる|Please {inform} us of any changes.|変更があればお知らせください。|動:知らせる
+infrastructure|名|インフラ|The city is investing in its {infrastructure}.|市はインフラに投資している。|名:インフラ、基盤
+inherit|動|引き継ぐ|The new CEO {inherited} several problems.|新CEOはいくつかの問題を引き継いだ。|動:引き継ぐ、相続する
+initial|形|最初の|The {initial} cost is high, but it saves money later.|初期費用は高いが後でお金の節約になる。|形:最初の、初期の;名:頭文字;動:イニシャルで署名する
+initially|副|当初は|The project was {initially} planned for May.|そのプロジェクトは当初5月に予定されていた。|副:当初は、最初は
+innovation|名|革新|The company is known for {innovation}.|その会社は革新性で知られている。|名:革新、新機軸
+input|名|意見|We value your {input}.|ご意見を大切にしています。|名:意見、提供されたもの;名:入力;動:入力する
+insight|名|洞察|The report offers useful {insights} into the market.|報告書は市場についての有益な見識を示している。|名:洞察、見識
+inspire|動|刺激する|Her speech {inspired} the audience.|彼女のスピーチは聴衆を奮い立たせた。|動:刺激する、奮い立たせる
+instance|名|例|For {instance}, you can pay online.|たとえばオンラインで支払うこともできる。|名:例、場合
+instantly|副|即座に|The app updates {instantly}.|そのアプリは即座に更新される。|副:即座に
+institution|名|機関|Several financial {institutions} sponsored the event.|いくつかの金融機関がそのイベントを後援した。|名:機関、施設;名:制度
+instruction|名|指示|Read the {instructions} before use.|使用前に説明書を読んでください。|名:指示、説明（書）;名:教育
+instrument|名|器具|The lab uses precise {instruments}.|研究所は精密な器具を使っている。|名:器具、計器;名:楽器
+insurance|名|保険|The policy includes travel {insurance}.|その契約には旅行保険が含まれる。|名:保険
+intact|形|無傷の|The package arrived {intact}.|荷物は無傷で届いた。|形:無傷の、損なわれていない
+intend|動|～するつもりである|We {intend} to open a new store in spring.|春に新店舗を開くつもりだ。|動:～するつもりである、意図する
+intensive|形|集中的な|She took an {intensive} English course.|彼女は集中英語講座を受けた。|形:集中的な、徹底的な
+interest|名|利息|The loan has a low {interest} rate.|そのローンは金利が低い。|名:利息、利率;名:関心;名:利害
+interim|形|暫定の|Mr. Park is the {interim} director.|パク氏が暫定の部長だ。|形:暫定の、一時の;名:合間
+interpret|動|解釈する|How should we {interpret} these results?|この結果をどう解釈すべきか。|動:解釈する;動:通訳する
+interval|名|間隔|Buses run at 15-minute {intervals}.|バスは15分間隔で運行している。|名:間隔;名:休憩時間
+intervene|動|介入する|The manager had to {intervene} in the dispute.|部長はその争いに介入しなければならなかった。|動:介入する
+introduce|動|導入する|The firm will {introduce} a new product line.|その会社は新しい製品群を導入する。|動:導入する;動:紹介する
+invest|動|投資する|We plan to {invest} in new equipment.|新しい設備に投資する予定だ。|動:投資する
+investigate|動|調査する|We are {investigating} the cause of the delay.|遅延の原因を調査している。|動:調査する
+investment|名|投資|The new system was a good {investment}.|新システムは良い投資だった。|名:投資
+investor|名|投資家|{Investors} reacted well to the news.|投資家はそのニュースに好意的に反応した。|名:投資家
+involve|動|伴う|The job {involves} some travel.|その仕事には出張が伴う。|動:伴う、含む;動:関与させる
+isolate|動|切り離す|Engineers {isolated} the faulty part.|技術者は欠陥のある部品を特定して切り離した。|動:切り離す、隔離する
+issue|名|（雑誌の）号|The article appears in the May {issue}.|その記事は5月号に載っている。|名:問題;名:（雑誌の）号;動:発行する
+jeopardize|動|危うくする|The delay could {jeopardize} the deal.|遅れは取引を危うくしかねない。|動:危うくする
+joint|形|共同の|The two firms launched a {joint} venture.|2社は合弁事業を始めた。|形:共同の;名:関節;名:継ぎ目
+journal|名|専門誌|Her study was published in a medical {journal}.|彼女の研究は医学誌に掲載された。|名:専門誌、雑誌;名:日誌
+judge|名|審査員|The {judges} chose three winners.|審査員は3人の受賞者を選んだ。|名:審査員;名:裁判官;動:判断する、審査する
+justify|動|正当化する|Can you {justify} the extra cost?|追加費用の正当な理由を説明できるか。|動:正当化する、正当な理由を示す
+keen|形|熱心な|She is {keen} to learn new skills.|彼女は新しい技能を学ぶことに熱心だ。|形:熱心な;形:鋭い
+key|形|重要な|She played a {key} role in the project.|彼女はそのプロジェクトで重要な役割を果たした。|形:重要な、主要な;名:鍵;動:入力する
+label|名|ラベル|Check the {label} for washing instructions.|洗濯方法はラベルを確認してください。|名:ラベル、表示;動:ラベルを貼る
+labor|名|労働|{Labor} costs have risen this year.|今年は人件費が上がった。|名:労働、労働力;動:労働する
+laboratory|名|研究所|The samples were sent to a {laboratory}.|サンプルは研究所に送られた。|名:研究所、実験室
+landmark|名|名所|The tower is a famous {landmark}.|その塔は有名な名所だ。|名:名所、目印;形:画期的な
+landscape|名|景観|He designs {landscapes} for parks.|彼は公園の景観を設計している。|名:景観、風景;動:造園する
+lapse|動|失効する|Your membership will {lapse} if not renewed.|更新しないと会員資格は失効する。|動:失効する;名:（時間の）経過;名:過失
+launch|動|発売する|The company will {launch} its new phone in May.|その会社は5月に新しい電話を発売する。|動:発売する、開始する;名:発売、開始
+lawsuit|名|訴訟|The firm settled the {lawsuit} out of court.|その会社は訴訟を示談で解決した。|名:訴訟
+lead|名|手がかり、見込み客|The trade show gave us many new sales {leads}.|展示会で多くの見込み客ができた。|名:見込み客、手がかり;動:導く;名:先頭
+leading|形|一流の|She works for a {leading} law firm.|彼女は一流の法律事務所で働いている。|形:一流の、主要な
+leaflet|名|ちらし|We handed out {leaflets} at the station.|駅でちらしを配った。|名:ちらし、パンフレット
+legal|形|法律の|Please consult our {legal} department.|法務部に相談してください。|形:法律の;形:合法の
+legislation|名|法律|New {legislation} will affect importers.|新しい法律は輸入業者に影響する。|名:法律、立法
+lender|名|貸し手|The {lender} approved the loan.|貸し手はその融資を承認した。|名:貸し手、金融業者
+lessen|動|減らす|The new road will {lessen} traffic in the center.|新しい道路は中心部の交通量を減らす。|動:減らす、軽減する
+license|名|免許|You need a valid driver's {license}.|有効な運転免許証が必要だ。|名:免許、許可証;動:許可する
+limited|形|限られた|Seating is {limited}, so book early.|席に限りがあるので早めに予約を。|形:限られた、有限の
+line|名|製品ライン|The company added a new {line} of shoes.|その会社は靴の新しいシリーズを加えた。|名:製品ライン、商品群;名:列;名:電話回線
+liquidate|動|清算する|The firm was forced to {liquidate} its assets.|その会社は資産の清算を余儀なくされた。|動:清算する、換金する
+loan|名|融資|The bank approved our {loan}.|銀行は融資を承認した。|名:融資、貸付金;動:貸す
+locate|動|位置する|Our office is {located} on the third floor.|当社のオフィスは3階にある。|動:位置する、置く;動:見つける
+location|名|店舗、場所|The chain has 40 {locations} nationwide.|そのチェーンは全国に40店舗ある。|名:場所、所在地;名:店舗
+lodging|名|宿泊|Meals and {lodging} are included in the price.|食事と宿泊が価格に含まれている。|名:宿泊、宿
+long-term|形|長期の|We need a {long-term} plan.|長期計画が必要だ。|形:長期の
+loyal|形|忠実な|We thank our {loyal} customers.|お得意様に感謝します。|形:忠実な、ひいきの
+maintain|動|維持する|It is important to {maintain} good records.|きちんと記録を残すことが大切だ。|動:維持する;動:整備する;動:主張する
+maintenance|名|保守|The elevator is closed for {maintenance}.|エレベーターは保守点検のため停止中だ。|名:保守、整備;名:維持
+major|形|主要な|We have three {major} clients.|主要な顧客が3社ある。|形:主要な、大きな;名:専攻;動:専攻する
+majority|名|大多数|The {majority} of staff voted for the plan.|社員の大多数がその計画に賛成した。|名:大多数、過半数
+manage|動|管理する|She {manages} a team of ten.|彼女は10人のチームを管理している。|動:管理する、運営する;動:なんとか～する
+management|名|経営陣|{Management} announced a new policy.|経営陣が新しい方針を発表した。|名:経営陣;名:管理、経営
+manufacture|動|製造する|The plant {manufactures} car parts.|その工場は自動車部品を製造している。|動:製造する;名:製造
+manufacturer|名|製造業者|Contact the {manufacturer} for repairs.|修理は製造元にご連絡ください。|名:製造業者、メーカー
+margin|名|利益率|Our profit {margins} are improving.|利益率は改善している。|名:利益率、差額;名:余白;名:余裕
+marketing|名|マーケティング|The {marketing} team is planning a campaign.|マーケティングチームがキャンペーンを計画している。|名:マーケティング、販売促進
+material|名|資料|Please read the training {materials} in advance.|研修資料を事前に読んでください。|名:資料;名:材料、素材
+matter|名|問題|We will discuss the {matter} at the next meeting.|その件は次の会議で話し合う。|名:問題、事柄;動:重要である
+measure|名|対策|The city took {measures} to reduce traffic.|市は交通量を減らす対策を取った。|名:対策、手段;動:測る
+mediate|動|仲裁する|An outside expert will {mediate} the talks.|外部の専門家が交渉を仲裁する。|動:仲裁する、調停する
+membership|名|会員資格|Annual {membership} costs $50.|年会費は50ドルだ。|名:会員資格;名:会員数
+mention|動|述べる|As {mentioned} earlier, the store will close at six.|先に述べたように、店は6時に閉まる。|動:述べる、言及する;名:言及
+method|名|方法|We accept several payment {methods}.|いくつかの支払い方法を受け付けている。|名:方法、手段
+milestone|名|節目|The company reached a {milestone} of one million users.|その会社は利用者100万人という節目に達した。|名:節目、画期的出来事
+minimal|形|最小限の|The repairs caused {minimal} disruption.|修理による支障は最小限だった。|形:最小限の、ごくわずかな
+minimum|名|最低限|A {minimum} of three years' experience is required.|最低3年の経験が必要だ。|名:最低限;形:最低限の
+minor|形|小さな|There are a few {minor} errors in the report.|報告書に小さな誤りがいくつかある。|形:小さな、重要でない;名:未成年者
+mission|名|使命|Our {mission} is to provide clean energy.|当社の使命はクリーンなエネルギーを提供することだ。|名:使命;名:派遣団
+moderate|形|適度な|Prices rose at a {moderate} pace.|価格は緩やかなペースで上がった。|形:適度な、穏やかな;動:司会をする
+moderator|名|司会者|The {moderator} introduced each speaker.|司会者は各講演者を紹介した。|名:司会者、調停者
+modest|形|控えめな|The firm reported a {modest} increase in profits.|その会社は利益が小幅に増えたと発表した。|形:控えめな、適度な;形:謙虚な
+monitor|動|監視する|We {monitor} the temperature every hour.|毎時温度を監視している。|動:監視する、観察する;名:モニター
+motivate|動|やる気にさせる|Good managers {motivate} their staff.|良い管理職は部下のやる気を引き出す。|動:やる気にさせる、動機を与える
+motivation|名|意欲|The bonus increased staff {motivation}.|ボーナスで社員の意欲が高まった。|名:意欲、動機
+municipal|形|市の|The {municipal} library is closed on Mondays.|市立図書館は月曜休館だ。|形:市の、地方自治体の
+mutual|形|相互の|The deal is to our {mutual} benefit.|その取引は双方の利益になる。|形:相互の、共通の
+narrow|動|絞り込む|We {narrowed} the list to three candidates.|候補者を3人に絞った。|動:絞り込む、狭める;形:狭い;形:僅差の
+negotiate|動|交渉する|We are {negotiating} a new contract.|新しい契約を交渉中だ。|動:交渉する
+negotiation|名|交渉|{Negotiations} will resume next week.|交渉は来週再開される。|名:交渉
+net|形|正味の|{Net} profit rose by 5%.|純利益は5%増えた。|形:正味の、純…;名:網;動:純益を上げる
+network|名|ネットワーク|The store has a {network} of suppliers.|その店には供給業者のネットワークがある。|名:ネットワーク、網;動:人脈を作る
+nominal|形|わずかな|A {nominal} fee is charged for parking.|駐車には少額の料金がかかる。|形:わずかな;形:名目上の
+norm|名|標準|Working from home is now the {norm}.|在宅勤務は今や当たり前だ。|名:標準、普通のこと
+notable|形|注目すべき|There was a {notable} rise in sales.|売上が顕著に伸びた。|形:注目すべき、著名な
+notice|名|通知|Prices may change without {notice}.|価格は予告なく変更される場合がある。|名:通知、予告;名:掲示;動:気づく
+noticeable|形|目立つ|There was a {noticeable} drop in visitors.|来場者が目に見えて減った。|形:目立つ、顕著な
+notification|名|通知|You will receive a {notification} by e-mail.|メールで通知が届く。|名:通知
+numerous|形|多数の|We received {numerous} applications.|多数の応募があった。|形:多数の
+objective|名|目標|Our main {objective} is to cut costs.|主な目標はコスト削減だ。|名:目標、目的;形:客観的な
+obligation|名|義務|There is no {obligation} to buy.|購入の義務はない。|名:義務
+observe|動|守る|All visitors must {observe} the safety rules.|全来場者は安全規則を守らなければならない。|動:（規則を）守る;動:観察する;動:述べる
+obstacle|名|障害|Cost is the main {obstacle}.|費用が主な障害だ。|名:障害、妨げ
+occasion|名|機会、行事|The dinner was a special {occasion}.|その夕食会は特別な行事だった。|名:機会、行事;名:場合
+occasionally|副|時々|We {occasionally} work on weekends.|時々週末に働く。|副:時々
+occupy|動|占める|The firm {occupies} the top two floors.|その会社は最上階の2フロアを占めている。|動:占める、使用する
+offer|名|申し出|She accepted the job {offer}.|彼女は仕事の申し出を受け入れた。|名:申し出、提供;動:提供する、申し出る
+offering|名|商品|The bakery added new {offerings} to its menu.|そのパン屋はメニューに新商品を加えた。|名:商品、提供物
+offset|動|相殺する|Higher prices {offset} the rise in costs.|値上げがコスト増を相殺した。|動:相殺する、埋め合わせる
+operate|動|操作する|Only trained staff may {operate} this machine.|研修を受けたスタッフだけがこの機械を操作できる。|動:操作する;動:営業する;動:手術する
+operation|名|業務|The new branch began {operations} in July.|新支店は7月に業務を開始した。|名:業務、事業;名:操作;名:手術
+opponent|名|反対者|{Opponents} of the plan cited high costs.|その計画の反対者は高い費用を挙げた。|名:反対者、対戦相手
+opportunity|名|機会|This is a great {opportunity} to meet clients.|顧客と会う絶好の機会だ。|名:機会、好機
+oppose|動|反対する|Several members {opposed} the proposal.|数人の会員がその提案に反対した。|動:反対する
+ordinance|名|条例|A city {ordinance} bans smoking in parks.|市の条例で公園での喫煙が禁止されている。|名:条例
+organization|名|組織|She works for a non-profit {organization}.|彼女は非営利団体で働いている。|名:組織、団体;名:準備、計画
+organize|動|企画する|Who will {organize} the year-end party?|忘年会は誰が企画するのか。|動:企画する、準備する;動:整理する
+originate|動|始まる|The idea {originated} in our design team.|そのアイデアはデザインチームから生まれた。|動:始まる、生じる
+outcome|名|結果|We are waiting for the {outcome} of the meeting.|会議の結果を待っている。|名:結果、成果
+outline|動|概要を述べる|The report {outlines} our plans for next year.|報告書は来年の計画の概要を示している。|動:概要を述べる;名:概要、輪郭
+output|名|生産高|Factory {output} rose by 10%.|工場の生産高は10%増えた。|名:生産高、出力
+outsource|動|外部委託する|We {outsource} our payroll to another firm.|給与計算を他社に外部委託している。|動:外部委託する
+overall|形|全体的な|{Overall} sales were higher than last year.|全体の売上は昨年より多かった。|形:全体的な;副:全体的に
+overseas|形|海外の|She is in charge of {overseas} sales.|彼女は海外販売の担当だ。|形:海外の;副:海外へ
+owe|動|借りがある|How much do I {owe} you?|あなたにいくら払えばいいですか。|動:借りがある、支払う義務がある;動:（成功などを）おかげとする
+ownership|名|所有権|The hotel is under new {ownership}.|そのホテルは経営者が変わった。|名:所有権、所有
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+panel|名|討論者団|A {panel} of experts answered questions.|専門家の討論者団が質問に答えた。|名:討論者団、委員団;名:パネル、板
+participant|名|参加者|Each {participant} will receive a certificate.|参加者全員に修了証が渡される。|名:参加者
+participate|動|参加する|All staff are encouraged to {participate}.|全社員の参加が奨励されている。|動:参加する
+particular|形|特定の|Is there a {particular} date you prefer?|ご希望の特定の日はありますか。|形:特定の;形:好みがうるさい;名:詳細
+partnership|名|提携|We entered into a {partnership} with a local firm.|地元企業と提携した。|名:提携、協力関係
+peak|名|ピーク|Summer is the {peak} season for travel.|夏は旅行のピークシーズンだ。|名:ピーク、頂点;形:最盛期の;動:頂点に達する
+pending|形|未決定の|The deal is {pending} approval.|その取引は承認待ちだ。|形:未決定の、保留中の;前:～まで
+pension|名|年金|He receives a monthly {pension}.|彼は毎月年金を受け取っている。|名:年金
+perceive|動|認識する|Customers {perceive} the brand as reliable.|顧客はそのブランドを信頼できると見なしている。|動:認識する、見なす
+percentage|名|割合|A large {percentage} of sales come from online.|売上の大部分はオンラインからだ。|名:割合、百分率
+perform|動|行う|The technician will {perform} routine checks.|技術者が定期点検を行う。|動:行う、実行する;動:演じる;動:成果を上げる
+performance|名|業績|Bonuses depend on individual {performance}.|ボーナスは個人の業績による。|名:業績、成績;名:公演;名:性能
+permit|名|許可証|You need a {permit} to park here.|ここに駐車するには許可証が必要だ。|名:許可証;動:許可する
+persuade|動|説得する|She {persuaded} the client to sign.|彼女は顧客を説得して署名させた。|動:説得する
+pertinent|形|関連のある|Please include all {pertinent} information.|関連情報をすべて含めてください。|形:関連のある、適切な
+phase|名|段階|The first {phase} of the project is complete.|プロジェクトの第1段階が完了した。|名:段階;動:（phase inで）段階的に導入する
+pioneer|名|先駆者|He was a {pioneer} in online banking.|彼はネット銀行の先駆者だった。|名:先駆者;動:先駆ける
+pitch|名|売り込み|She gave a sales {pitch} to investors.|彼女は投資家に売り込みをした。|名:売り込み;名:音の高さ;動:売り込む
+pledge|動|誓約する|The firm {pledged} to cut emissions by half.|その会社は排出を半減すると誓約した。|動:誓約する;名:誓約
+policy|名|方針|Please read our return {policy}.|返品規定をお読みください。|名:方針、規定;名:保険証券
+poll|名|世論調査|A recent {poll} shows growing support.|最近の調査では支持が増えている。|名:世論調査;動:調査する
+possess|動|所有する|Applicants must {possess} a valid license.|応募者は有効な免許を持っていなければならない。|動:所有する、持つ
+potential|形|潜在的な|We met with several {potential} clients.|数社の見込み客と会った。|形:潜在的な、見込みのある;名:可能性
+practical|形|実用的な|The workshop offers {practical} advice.|ワークショップでは実用的な助言が得られる。|形:実用的な、現実的な
+precaution|名|予防措置|As a {precaution}, please back up your files.|念のためファイルを保存しておいてください。|名:予防措置、用心
+precise|形|正確な|We need {precise} measurements.|正確な寸法が必要だ。|形:正確な、精密な
+predict|動|予測する|Experts {predict} a rise in prices.|専門家は価格の上昇を予測している。|動:予測する
+predecessor|名|前任者|She is more experienced than her {predecessor}.|彼女は前任者より経験豊富だ。|名:前任者;名:前のもの
+preference|名|好み|Please indicate your seating {preference}.|座席の希望をお知らせください。|名:好み、希望;名:優先
+premiere|名|初公開|The film's {premiere} is next Friday.|その映画の初公開は来週金曜日だ。|名:初公開、初演;動:初公開する
+preparation|名|準備|{Preparations} for the event are underway.|イベントの準備が進んでいる。|名:準備
+presence|名|存在感|The company has a strong {presence} in Asia.|その会社はアジアで強い存在感を持つ。|名:存在（感）;名:出席
+preserve|動|保存する|The town works hard to {preserve} old buildings.|その町は古い建物の保存に力を入れている。|動:保存する、守る
+press|名|報道機関|The {press} was invited to the launch.|報道陣が発表会に招かれた。|名:報道機関、報道陣;名:印刷機;動:押す
+prevent|動|防ぐ|Regular checks {prevent} breakdowns.|定期点検が故障を防ぐ。|動:防ぐ
+pricing|名|価格設定|Our {pricing} is very competitive.|当社の価格設定は非常に競争力がある。|名:価格設定
+primarily|副|主に|The product is {primarily} sold online.|その製品は主にオンラインで販売されている。|副:主に
+principal|形|主要な|Our {principal} office is in Seoul.|当社の本社はソウルにある。|形:主要な;名:校長;名:元金
+priority|名|優先事項|Safety is our top {priority}.|安全が最優先事項だ。|名:優先事項、優先
+procedure|名|手順|Please follow the correct {procedure}.|正しい手順に従ってください。|名:手順、手続き
+proceed|動|進む|Please {proceed} to Gate 5.|5番ゲートへお進みください。|動:進む、続ける
+proceeds|名|収益金|All {proceeds} will go to charity.|収益金はすべて慈善団体に寄付される。|名:収益金、売上金
+process|動|処理する|Your order will be {processed} within 24 hours.|ご注文は24時間以内に処理されます。|動:処理する;名:過程、工程
+produce|名|農産物|The market sells fresh {produce}.|その市場は新鮮な農産物を売っている。|名:農産物;動:生産する
+profession|名|職業|She is a nurse by {profession}.|彼女の職業は看護師だ。|名:職業、専門職
+professional|形|専門的な|Please seek {professional} advice.|専門家の助言を求めてください。|形:専門的な、プロの;名:専門家
+profile|名|知名度|The event raised the company's {profile}.|そのイベントで会社の知名度が上がった。|名:知名度、注目度;名:人物紹介;動:紹介する
+profit|名|利益|The store made a small {profit}.|その店はわずかな利益を出した。|名:利益;動:利益を得る
+progress|名|進捗|We are making good {progress} on the report.|報告書は順調に進んでいる。|名:進捗、進歩;動:進む
+promote|動|昇進させる|She was {promoted} to sales manager.|彼女は販売部長に昇進した。|動:昇進させる;動:宣伝する、促進する
+promotion|名|昇進|He received a {promotion} last month.|彼は先月昇進した。|名:昇進;名:販売促進
+proof|名|証明|Please bring {proof} of purchase.|購入の証明をお持ちください。|名:証明、証拠;名:校正刷り
+property|名|不動産|The firm manages rental {properties}.|その会社は賃貸物件を管理している。|名:不動産、物件;名:財産;名:特性
+proportion|名|割合|A large {proportion} of our staff work remotely.|社員の多くが在宅勤務している。|名:割合、比率
+proposal|名|提案|The board approved the {proposal}.|取締役会はその提案を承認した。|名:提案、企画書
+propose|動|提案する|I {propose} that we meet again next week.|来週もう一度会うことを提案します。|動:提案する
+prospect|名|見込み|The {prospects} for growth are good.|成長の見込みは良好だ。|名:見込み、展望;名:見込み客
+prosper|動|繁栄する|Local businesses {prospered} after the new station opened.|新駅の開業後、地元の店は繁盛した。|動:繁栄する、成功する
+prosperous|形|繁栄した|We wish you a {prosperous} new year.|繁栄の新年をお祈りします。|形:繁栄した、裕福な
+provision|名|条項|The contract includes a {provision} for early termination.|契約には早期解約に関する条項がある。|名:条項、規定;名:供給、用意
+publication|名|出版物|The {publication} of the report was delayed.|報告書の発行は遅れた。|名:出版物;名:出版、発表
+publish|動|出版する|The results will be {published} next month.|結果は来月公表される。|動:出版する、公表する
+publisher|名|出版社|She sent her manuscript to a {publisher}.|彼女は原稿を出版社に送った。|名:出版社
+purchase|動|購入する|Tickets can be {purchased} online.|チケットはオンラインで購入できる。|動:購入する;名:購入（品）
+pursue|動|追求する|She left to {pursue} a career in law.|彼女は法律の道を進むために退職した。|動:追求する、続ける
+qualification|名|資格|What {qualifications} do you have?|どのような資格をお持ちですか。|名:資格、能力
+qualify|動|資格を得る|You {qualify} for a discount.|割引の対象になります。|動:資格を得る、資格を与える
+quantity|名|数量|We offer discounts on large {quantities}.|大量注文には割引がある。|名:数量、量
+quarter|名|四半期|Sales rose in the third {quarter}.|第3四半期に売上が伸びた。|名:四半期;名:4分の1;名:（quartersで）宿舎
+radical|形|抜本的な|The plan calls for {radical} changes.|その計画は抜本的な変更を求めている。|形:抜本的な、急進的な
+range|名|範囲|We sell a wide {range} of products.|幅広い製品を販売している。|名:範囲、品ぞろえ;動:（範囲が）及ぶ
+rate|名|料金|The hotel offers special {rates} for groups.|そのホテルは団体向けに特別料金を設けている。|名:料金;名:割合、率;動:評価する
+rating|名|評価|The restaurant has a five-star {rating}.|そのレストランは5つ星の評価を得ている。|名:評価、格付け
+raw|形|未加工の|The cost of {raw} materials has gone up.|原材料費が上がった。|形:未加工の、生の
+reach|動|連絡がつく|You can {reach} me at this number.|この番号で私に連絡がつきます。|動:連絡がつく;動:達する、到着する
+react|動|反応する|How did customers {react} to the price change?|顧客は価格改定にどう反応したか。|動:反応する
+rebound|動|回復する|Sales {rebounded} in the spring.|春に売上が回復した。|動:回復する、持ち直す;名:回復
+recall|動|回収する|The company {recalled} 5,000 heaters.|その会社は5,000台のヒーターを回収した。|動:（欠陥品を）回収する;動:思い出す;名:回収
+recognition|名|表彰|She received {recognition} for her work.|彼女は仕事ぶりを表彰された。|名:表彰、評価;名:認識
+recognize|動|表彰する|We want to {recognize} our top performers.|成績優秀者を表彰したい。|動:表彰する、評価する;動:認める;動:見分ける
+recommendation|名|推薦|She wrote a letter of {recommendation} for me.|彼女は私に推薦状を書いてくれた。|名:推薦;名:勧告
+reconcile|動|一致させる|We must {reconcile} the two sets of figures.|2つの数字を一致させなければならない。|動:一致させる、照合する;動:和解させる
+record|動|記録する|Please {record} all expenses.|経費はすべて記録してください。|動:記録する;名:記録;形:記録的な
+recover|動|回復する|The economy is slowly {recovering}.|経済はゆっくり回復している。|動:回復する;動:取り戻す
+reduction|名|削減|There will be a {reduction} in staff.|人員削減が行われる。|名:削減、減少;名:値下げ
+refer|動|紹介する|My doctor {referred} me to a specialist.|医師は私を専門医に紹介した。|動:紹介する、差し向ける;動:参照する;動:言及する
+reference|名|推薦状|Please provide two {references}.|推薦人を2人挙げてください。|名:推薦状、照会先;名:参照、言及
+reflect|動|反映する|The price {reflects} the high quality.|価格は品質の高さを反映している。|動:反映する;動:よく考える
+regard|名|点、関心|In this {regard}, we agree with you.|この点については同意します。|名:点、関係;名:（regardsで）よろしくとの伝言;動:見なす
+region|名|地域|Sales are strong in the northern {region}.|北部地域で売上が好調だ。|名:地域
+regional|形|地域の|She is the {regional} sales manager.|彼女は地域の販売部長だ。|形:地域の
+register|動|登録する|Please {register} by March 1.|3月1日までに登録してください。|動:登録する;名:レジ;名:登録簿
+regret|動|残念に思う|We {regret} to inform you that the event is canceled.|残念ながらイベントは中止となりました。|動:残念に思う、後悔する;名:残念
+regularly|副|定期的に|The machines are checked {regularly}.|機械は定期的に点検される。|副:定期的に
+reject|動|却下する|The proposal was {rejected}.|その提案は却下された。|動:却下する、拒否する
+release|動|発表する|The company will {release} its results tomorrow.|その会社は明日業績を発表する。|動:発表する、公開する;動:解放する;名:発表、発売
+relevant|形|関連のある|Please send all {relevant} documents.|関連書類をすべて送ってください。|形:関連のある、適切な
+reliable|形|信頼できる|We need a {reliable} supplier.|信頼できる供給業者が必要だ。|形:信頼できる
+rely|動|頼る|Many firms {rely} on our software.|多くの企業が当社のソフトに頼っている。|動:頼る、当てにする
+remark|名|発言|He made a few opening {remarks}.|彼は開会のあいさつを述べた。|名:発言、意見;動:述べる
+remarkable|形|注目すべき|The new model is {remarkable} for its speed.|新モデルはその速さで注目に値する。|形:注目すべき、驚くべき
+remind|動|思い出させる|Please {remind} me to call the client.|顧客に電話するよう私に念を押してください。|動:思い出させる、念を押す
+remote|形|遠隔の|Many staff now do {remote} work.|今は多くの社員が在宅勤務をしている。|形:遠隔の、離れた;形:わずかな
+replace|動|取り替える|We need to {replace} the old printer.|古いプリンターを取り替える必要がある。|動:取り替える;動:後任になる
+report|動|報告する|Please {report} any problems to your supervisor.|問題は上司に報告してください。|動:報告する;動:（report toで）～の直属である;名:報告書
+represent|動|代表する|She will {represent} our company at the fair.|彼女が見本市で当社を代表する。|動:代表する;動:表す
+representative|名|担当者|A customer service {representative} will help you.|カスタマーサービス担当者が対応します。|名:担当者、代表者;形:代表的な
+reputation|名|評判|The hotel has an excellent {reputation}.|そのホテルは評判がとても良い。|名:評判
+request|動|依頼する|Please {request} a copy from the front desk.|受付で写しを依頼してください。|動:依頼する、要請する;名:依頼
+require|動|必要とする|This job {requires} a driver's license.|この仕事には運転免許が必要だ。|動:必要とする、要求する
+requirement|名|要件|Please check the entry {requirements}.|入会要件を確認してください。|名:要件、必要条件
+research|名|研究|The company spends a lot on {research}.|その会社は研究に多額を費やしている。|名:研究、調査;動:研究する
+reserve|動|予約する|I would like to {reserve} a table for four.|4人分の席を予約したい。|動:予約する;動:取っておく;名:蓄え
+resign|動|辞任する|He {resigned} from his position last week.|彼は先週職を辞した。|動:辞任する、辞職する
+resolve|動|解決する|We will {resolve} the issue quickly.|その問題を速やかに解決します。|動:解決する;動:決意する
+resource|名|資源|We lack the {resources} to expand.|拡大するための資源が不足している。|名:資源、資金、人材;名:（human resourcesで）人事部
+respond|動|返答する|Please {respond} within three days.|3日以内にご返答ください。|動:返答する、応じる
+response|名|反応|The {response} to the ad was positive.|広告への反応は好意的だった。|名:反応、返答
+responsibility|名|責任|Training new staff is her {responsibility}.|新人研修は彼女の担当だ。|名:責任、職務
+responsible|形|担当している|Who is {responsible} for the budget?|予算の担当者は誰か。|形:担当している、責任がある
+restore|動|復元する|The old theater was {restored}.|古い劇場は修復された。|動:復元する、回復させる
+restrict|動|制限する|Access to this area is {restricted}.|この区域への立ち入りは制限されている。|動:制限する
+restriction|名|制限|There are no {restrictions} on use.|使用に制限はない。|名:制限
+retail|名|小売|She has ten years of experience in {retail}.|彼女は小売業で10年の経験がある。|名:小売;形:小売の;動:小売する
+retire|動|退職する|He will {retire} at the end of the year.|彼は年末に退職する。|動:退職する、引退する
+retirement|名|退職|We held a party for her {retirement}.|彼女の退職祝いのパーティーを開いた。|名:退職、引退
+reveal|動|明らかにする|The survey {revealed} some surprising facts.|調査で意外な事実が明らかになった。|動:明らかにする
+review|動|見直す|Please {review} the contract carefully.|契約書を注意深く見直してください。|動:見直す、検討する;名:批評、レビュー;名:審査
+revise|動|修正する|We {revised} the schedule.|予定を修正した。|動:修正する、改訂する
+reward|名|報酬|Employees receive {rewards} for good ideas.|社員は良いアイデアに対して報酬を受ける。|名:報酬、褒美;動:報いる
+role|名|役割|She will take on a new {role} in May.|彼女は5月に新しい役割を担う。|名:役割、役
+rotate|動|交代する|Staff {rotate} shifts every week.|社員は毎週シフトを交代する。|動:交代する、回転する
+routine|形|定期的な|The machine is due for {routine} maintenance.|その機械は定期整備の時期だ。|形:定期的な、いつもの;名:日課
+sample|名|試供品|Free {samples} are available at the counter.|カウンターで無料の試供品がもらえる。|名:試供品、見本;動:試食する
+satisfaction|名|満足|Customer {satisfaction} is our goal.|顧客満足が当社の目標だ。|名:満足
+scale|名|規模|The project is large in {scale}.|そのプロジェクトは規模が大きい。|名:規模;名:はかり;名:目盛り;動:（scale backで）縮小する
+schedule|動|予定する|The meeting is {scheduled} for 3 p.m.|会議は午後3時に予定されている。|動:予定する;名:予定（表）
+scope|名|範囲|The {scope} of the project has expanded.|プロジェクトの範囲が広がった。|名:範囲、領域
+secure|動|確保する|We {secured} funding for the project.|プロジェクトの資金を確保した。|動:確保する;動:固定する;形:安全な
+security|名|警備|Please show your pass to {security}.|警備員に通行証を見せてください。|名:警備（員）;名:安全;名:保証
+segment|名|部分、層|This product targets a younger {segment}.|この製品は若年層を対象にしている。|名:部分、区分;名:（顧客の）層
+select|動|選ぶ|She was {selected} to lead the team.|彼女はチームを率いるよう選ばれた。|動:選ぶ;形:えり抜きの
+selection|名|品ぞろえ|The store has a wide {selection} of wines.|その店はワインの品ぞろえが豊富だ。|名:品ぞろえ;名:選択
+sector|名|部門|Jobs in the tech {sector} are growing.|技術部門の仕事が増えている。|名:部門、分野
+sensitive|形|機密の|Please handle {sensitive} data carefully.|機密データは慎重に扱ってください。|形:機密の、取り扱いに注意を要する;形:敏感な
+session|名|会合、セッション|The training {session} lasts two hours.|研修は2時間だ。|名:会合、セッション、講習
+settle|動|解決する|The two firms {settled} the dispute.|両社は紛争を解決した。|動:解決する;動:（勘定を）支払う;動:落ち着く
+setting|名|設定|You can change the {settings} on your phone.|電話の設定を変更できる。|名:設定;名:環境、背景
+shift|名|勤務時間|She works the night {shift}.|彼女は夜勤をしている。|名:（交代制の）勤務時間;名:変化;動:移す
+ship|動|発送する|Your order will {ship} tomorrow.|ご注文の品は明日発送されます。|動:発送する;名:船
+signify|動|示す|This award {signifies} our commitment to quality.|この賞は品質への取り組みを示している。|動:示す、意味する
+significant|形|大きな|There was a {significant} increase in sales.|売上が大幅に伸びた。|形:大きな、重要な
+significantly|副|大幅に|Costs have risen {significantly}.|費用が大幅に上がった。|副:大幅に、著しく
+site|名|現場|Visitors must wear helmets on the construction {site}.|建設現場では訪問者はヘルメットを着用しなければならない。|名:現場、用地;名:ウェブサイト
+skilled|形|熟練した|We are hiring {skilled} workers.|熟練労働者を募集している。|形:熟練した
+sole|形|唯一の|She is the {sole} owner of the business.|彼女はその事業の唯一の所有者だ。|形:唯一の、単独の;名:靴底
+source|名|供給源|Tourism is the main {source} of income.|観光が主な収入源だ。|名:供給源、出所;動:調達する
+spare|形|予備の|Keep a {spare} key in the office.|予備の鍵を事務所に置いておいてください。|形:予備の;動:（時間などを）割く
+specialize|動|専門にする|The firm {specializes} in tax law.|その事務所は税法を専門としている。|動:専門にする
+specific|形|具体的な|Please give a {specific} example.|具体的な例を挙げてください。|形:具体的な;形:特定の
+specify|動|明記する|Please {specify} the size you need.|必要なサイズを明記してください。|動:明記する、指定する
+sponsor|動|後援する|The bank {sponsors} the city marathon.|その銀行は市民マラソンを後援している。|動:後援する、スポンサーになる;名:スポンサー
+stability|名|安定|The firm offers job {stability}.|その会社は雇用の安定を提供している。|名:安定
+staff|動|人員を配置する|The desk is {staffed} 24 hours a day.|受付には24時間人がいる。|動:人員を配置する;名:職員
+standard|名|基準|Our products meet high {standards}.|当社の製品は高い基準を満たしている。|名:基準、水準;形:標準の
+status|名|状況|You can check the {status} of your order online.|ご注文の状況はオンラインで確認できる。|名:状況、状態;名:地位
+stock|名|在庫|The item is out of {stock}.|その商品は在庫切れだ。|名:在庫;名:株;動:在庫を置く
+storage|名|保管|The boxes are kept in {storage}.|箱は倉庫に保管されている。|名:保管、倉庫;名:記憶容量
+strategy|名|戦略|We need a new marketing {strategy}.|新しいマーケティング戦略が必要だ。|名:戦略
+strength|名|強み|Customer service is our main {strength}.|顧客サービスが当社の主な強みだ。|名:強み;名:強さ
+stress|動|強調する|The manager {stressed} the importance of safety.|部長は安全の重要性を強調した。|動:強調する;名:ストレス;名:強調
+substitute|名|代わり|Margarine can be used as a {substitute} for butter.|マーガリンはバターの代わりに使える。|名:代わり、代用品;動:代わりに使う
+succeed|動|後を継ぐ|Ms. Cho will {succeed} Mr. Lee as president.|チョーさんがリー氏の後を継いで社長になる。|動:後を継ぐ;動:成功する
+successor|名|後任者|The board named her {successor}.|取締役会は彼女の後任者を指名した。|名:後任者、後継者
+sufficient|形|十分な|We do not have {sufficient} funds.|十分な資金がない。|形:十分な
+suitable|形|適した|This room is {suitable} for meetings.|この部屋は会議に適している。|形:適した、ふさわしい
+sum|名|金額|A large {sum} was spent on advertising.|広告に多額の金が使われた。|名:金額、合計;動:（sum upで）要約する
+summarize|動|要約する|Please {summarize} the report in one page.|報告書を1ページに要約してください。|動:要約する
+summary|名|要約|A {summary} of the meeting was sent to all staff.|会議の要約が全社員に送られた。|名:要約、概要
+supervision|名|監督|Trainees work under {supervision}.|研修生は監督の下で働く。|名:監督、管理
+supply|名|供給、備品|Office {supplies} are kept in this cabinet.|事務用品はこの棚にある。|名:供給;名:（suppliesで）備品、用品;動:供給する
+support|動|支援する|The city {supports} small businesses.|市は小規模事業を支援している。|動:支援する、支える;名:支援、サポート
+surround|動|囲む|The hotel is {surrounded} by gardens.|ホテルは庭に囲まれている。|動:囲む
+surrounding|形|周辺の|The tour covers the {surrounding} area.|ツアーは周辺地域を回る。|形:周辺の;名:（surroundingsで）環境
+survey|名|調査|Please take a moment to complete this {survey}.|少しお時間をとってこのアンケートにご回答ください。|名:調査、アンケート;動:調査する
+suspend|動|一時停止する|Service will be {suspended} during the repairs.|修理中はサービスを一時停止する。|動:一時停止する;動:つるす
+sustain|動|維持する|It is hard to {sustain} this level of growth.|この成長を維持するのは難しい。|動:維持する;動:（損害を）受ける
+sustainable|形|持続可能な|We use {sustainable} materials.|持続可能な素材を使っている。|形:持続可能な、環境にやさしい
+`.trim().split('\n'));
+window.WORDS_EXT = window.WORDS_EXT.concat(String.raw`
+tackle|動|取り組む|We need to {tackle} the problem now.|今その問題に取り組む必要がある。|動:取り組む、対処する
+target|名|目標|We reached our sales {target}.|販売目標を達成した。|名:目標;名:対象;動:対象とする
+tariff|名|関税|The government raised {tariffs} on steel.|政府は鉄鋼の関税を引き上げた。|名:関税;名:料金表
+tenure|名|在任期間|During her {tenure}, sales doubled.|彼女の在任中に売上は倍増した。|名:在任期間;名:（土地の）保有
+term|名|条件|Please read the {terms} of the contract.|契約条件をお読みください。|名:（termsで）条件;名:期間、任期;名:用語
+testimonial|名|推薦の言葉|Our website features customer {testimonials}.|当社のウェブサイトには顧客の声が載っている。|名:推薦の言葉、お客様の声;名:感謝状
+textile|名|織物|The region is known for its {textiles}.|その地域は織物で知られている。|名:織物、繊維製品
+threshold|名|基準値|Orders above this {threshold} get free shipping.|この金額を超える注文は送料無料になる。|名:基準値、境界;名:入口
+tight|形|厳しい、余裕のない|We are working on a {tight} schedule.|厳しい日程で作業している。|形:（予定・予算が）厳しい;形:きつい
+tour|名|見学|We offer factory {tours} every Friday.|毎週金曜日に工場見学を行っている。|名:見学、ツアー;動:見学する
+track|動|追跡する|You can {track} your package online.|荷物はオンラインで追跡できる。|動:追跡する;名:（on trackで）順調に;名:線路
+trade|名|業界、貿易|She has worked in the hotel {trade} for years.|彼女は長年ホテル業界で働いている。|名:業界;名:貿易、取引;動:取引する
+trade show|名|見本市|We will exhibit at the {trade show} in May.|5月の見本市に出展する。|名:見本市、展示会
+transfer|動|転勤させる|He was {transferred} to the London office.|彼はロンドン支社に転勤になった。|動:転勤させる;動:移す、送金する;動:乗り換える;名:移動、送金
+transform|動|変える|The old factory was {transformed} into a museum.|古い工場は美術館に生まれ変わった。|動:変える、変形させる
+transition|名|移行|The {transition} to the new system went smoothly.|新システムへの移行は順調だった。|名:移行、変化
+transport|動|輸送する|The goods are {transported} by truck.|品物はトラックで輸送される。|動:輸送する;名:輸送
+transportation|名|交通機関|Public {transportation} is convenient here.|ここは公共交通機関が便利だ。|名:交通機関、輸送
+trend|名|傾向|We follow the latest fashion {trends}.|最新の流行を追っている。|名:傾向、流行
+trial|名|試用|Try our software free for a 30-day {trial}.|当社のソフトを30日間無料でお試しください。|名:試用、試験;名:裁判
+tribute|名|賛辞|The event was a {tribute} to her career.|その催しは彼女の経歴に敬意を表するものだった。|名:賛辞、敬意
+trigger|動|引き起こす|The news {triggered} a rise in stock prices.|そのニュースは株価の上昇を引き起こした。|動:引き起こす;名:きっかけ
+trim|動|削減する|We need to {trim} the budget by 5%.|予算を5%削る必要がある。|動:削減する、切り詰める;動:刈り込む
+trustee|名|理事|She serves as a {trustee} of the museum.|彼女は美術館の理事を務めている。|名:理事、受託者
+typically|副|通常|Deliveries {typically} take three days.|配送は通常3日かかる。|副:通常、典型的に
+ultimately|副|最終的に|{Ultimately}, the board rejected the plan.|最終的に取締役会はその計画を却下した。|副:最終的に
+undergo|動|受ける|The building will {undergo} renovation.|その建物は改装される。|動:（変化・検査などを）受ける
+underline|動|強調する|The report {underlines} the need for change.|報告書は変革の必要性を強調している。|動:強調する;動:下線を引く
+understaffed|形|人手不足の|The clinic is {understaffed} this week.|その診療所は今週人手不足だ。|形:人手不足の
+undoubtedly|副|疑いなく|She is {undoubtedly} the best candidate.|彼女は疑いなく最良の候補者だ。|副:疑いなく
+unify|動|統一する|The new logo will {unify} our brands.|新しいロゴで当社のブランドを統一する。|動:統一する
+unique|形|独特の|The hotel has a {unique} design.|そのホテルは独特なデザインだ。|形:独特の、唯一の
+unit|名|装置、1点|Each {unit} costs $200.|1台200ドルだ。|名:1個、1台;名:部隊、部門;名:単位
+unveil|動|発表する|The company {unveiled} its new logo.|その会社は新しいロゴを発表した。|動:発表する、公開する
+update|動|最新にする|Please {update} your contact information.|連絡先を更新してください。|動:最新にする、更新する;名:最新情報
+upscale|形|高級な|The restaurant attracts an {upscale} crowd.|そのレストランには富裕層の客が集まる。|形:高級な、富裕層向けの
+upstairs|副|上の階へ|The meeting room is {upstairs}.|会議室は上の階だ。|副:上の階へ;形:上の階の
+urge|動|強く勧める|We {urge} all staff to attend.|全社員に出席を強くお願いします。|動:強く勧める、促す;名:衝動
+utilize|動|利用する|We must {utilize} our resources better.|資源をもっと有効に利用しなければならない。|動:利用する、活用する
+valuable|形|貴重な|Thank you for your {valuable} advice.|貴重なご助言をありがとうございます。|形:貴重な、価値のある;名:（valuablesで）貴重品
+value|動|大切にする|We {value} your opinion.|ご意見を大切にしています。|動:大切にする、評価する;名:価値
+variety|名|多様性|We offer a {variety} of courses.|さまざまな講座を用意している。|名:多様性、さまざまなもの;名:種類
+various|形|さまざまな|The product comes in {various} colors.|その製品はさまざまな色がある。|形:さまざまな
+vary|動|異なる|Prices {vary} by season.|価格は季節によって異なる。|動:異なる、変わる
+vehicle|名|車両|Please do not leave your {vehicle} unattended.|車両を放置しないでください。|名:車両、乗り物;名:手段
+venture|名|事業|The two companies started a joint {venture}.|2社は合弁事業を始めた。|名:（冒険的な）事業;動:思い切って進む
+version|名|版|Please download the latest {version}.|最新版をダウンロードしてください。|名:版、バージョン
+via|前|～経由で|The documents were sent {via} e-mail.|書類はメールで送られた。|前:～経由で、～によって
+vicinity|名|付近|There are several hotels in the {vicinity}.|付近にホテルがいくつかある。|名:付近、近所
+visible|形|目に見える|The sign should be clearly {visible}.|標識ははっきり見えるべきだ。|形:目に見える、明らかな
+vision|名|展望|The CEO shared her {vision} for the company.|CEOは会社の展望を語った。|名:展望、構想;名:視力
+vital|形|不可欠な|Your support is {vital} to our success.|皆様の支援は当社の成功に不可欠だ。|形:不可欠な、極めて重要な
+volume|名|量|The {volume} of orders has increased.|注文量が増えた。|名:量;名:音量;名:（本の）巻
+volunteer|名|ボランティア|We need {volunteers} for the event.|イベントのボランティアが必要だ。|名:ボランティア;動:自ら申し出る
+vote|名|投票|The {vote} will take place on Friday.|投票は金曜日に行われる。|名:投票;動:投票する
+wage|名|賃金|The minimum {wage} will rise next year.|最低賃金は来年上がる。|名:賃金;動:（運動などを）行う
+weekday|名|平日|The shop is open on {weekdays} only.|その店は平日のみ営業している。|名:平日
+weigh|動|比較検討する|We need to {weigh} the costs and benefits.|費用と利益を比較検討する必要がある。|動:比較検討する;動:重さを量る
+welfare|名|福利|The firm cares about staff {welfare}.|その会社は社員の福利を大切にしている。|名:福利、幸福
+widely|副|広く|The product is {widely} available.|その製品は広く入手できる。|副:広く
+widespread|形|広範囲の|There is {widespread} interest in the new phone.|新しい電話に幅広い関心が寄せられている。|形:広範囲の、広く行き渡った
+withdraw|動|引き出す|You can {withdraw} cash at any ATM.|どのATMでも現金を引き出せる。|動:引き出す;動:撤回する、撤退する
+withstand|動|耐える|The roof can {withstand} strong winds.|屋根は強風に耐えられる。|動:耐える
+workload|名|仕事量|My {workload} has increased this month.|今月は仕事量が増えた。|名:仕事量
+workshop|名|研修会|She led a {workshop} on time management.|彼女は時間管理の研修会を担当した。|名:研修会、ワークショップ;名:作業場
+yield|動|生む|The investment {yielded} a good return.|その投資は良い利益を生んだ。|動:（利益などを）生む;動:譲る;名:収益、産出高
+zone|名|地域|This is a no-parking {zone}.|ここは駐車禁止区域だ。|名:地域、区域
+accommodation|名|宿泊施設|We will arrange {accommodation} for all speakers.|講演者全員の宿泊施設を手配します。|名:宿泊施設;名:便宜、配慮
+aircraft|名|航空機|The {aircraft} landed safely.|航空機は無事着陸した。|名:航空機
+airline|名|航空会社|Which {airline} are you flying with?|どの航空会社を利用しますか。|名:航空会社
+alter|動|変更する|We had to {alter} our travel plans.|旅行の予定を変更しなければならなかった。|動:変更する、（服を）直す
+alteration|名|（服の）お直し|The shop offers free {alterations}.|その店は無料でお直しをしてくれる。|名:（服の）お直し;名:変更
+arrival|名|到着|Please check in upon {arrival}.|到着したらチェックインしてください。|名:到着
+attraction|名|名所|The castle is the city's main {attraction}.|その城は市の主な名所だ。|名:名所、呼び物;名:魅力
+boarding pass|名|搭乗券|Please show your {boarding pass} at the gate.|ゲートで搭乗券をお見せください。|名:搭乗券
+book|動|予約する|I {booked} a room for two nights.|2泊の部屋を予約した。|動:予約する;名:本;名:帳簿
+cabin|名|客室|Please keep your bag in the {cabin}.|かばんは客室内に置いてください。|名:（飛行機・船の）客室;名:小屋
+carry-on|形|機内持ち込みの|Each passenger may bring one {carry-on} bag.|各乗客は機内持ち込みのかばんを1つ持ち込める。|形:機内持ち込みの;名:機内持ち込み手荷物
+check in|動|チェックインする|You can {check in} after 3 p.m.|午後3時以降にチェックインできる。|動:チェックインする、搭乗手続きをする
+customs|名|税関|We went through {customs} quickly.|すぐに税関を通過した。|名:税関;名:関税
+delayed|形|遅れた|Our flight was {delayed} by two hours.|私たちの便は2時間遅れた。|形:遅れた
+domestic|形|国内の|{Domestic} flights leave from Terminal 1.|国内線は第1ターミナルから出発する。|形:国内の;形:家庭の
+fully booked|形|満室の|The hotel is {fully booked} this weekend.|そのホテルは今週末満室だ。|形:満室の、予約で埋まった
+guided|形|ガイド付きの|We joined a {guided} tour of the museum.|美術館のガイド付きツアーに参加した。|形:ガイド付きの
+inn|名|宿|They stayed at a small {inn} near the lake.|彼らは湖の近くの小さな宿に泊まった。|名:宿、小さなホテル
+landing|名|着陸|The plane made a smooth {landing}.|飛行機はなめらかに着陸した。|名:着陸;名:踊り場
+lodge|動|（苦情を）申し立てる|You may {lodge} a complaint with the manager.|支配人に苦情を申し立てることができる。|動:（苦情を）申し立てる;動:泊まる;名:山荘
+platform|名|ホーム|The train leaves from {platform} 4.|列車は4番ホームから発車する。|名:（駅の）ホーム;名:演壇;名:基盤
+reception desk|名|受付|Please leave your key at the {reception desk}.|鍵は受付に置いてください。|名:受付、フロント
+resort|名|リゾート|We stayed at a beach {resort}.|ビーチリゾートに泊まった。|名:リゾート、行楽地;名:（last resortで）最後の手段
+round-trip|形|往復の|A {round-trip} ticket costs $300.|往復航空券は300ドルだ。|形:往復の
+sightseeing|名|観光|We went {sightseeing} in Paris.|パリで観光した。|名:観光
+souvenir|名|土産|She bought {souvenirs} for her coworkers.|彼女は同僚にお土産を買った。|名:土産、記念品
+stopover|名|途中下車|We had a two-day {stopover} in Dubai.|ドバイに2日間立ち寄った。|名:途中下車、立ち寄り
+tourism|名|観光業|{Tourism} is important to the local economy.|観光業は地元経済にとって重要だ。|名:観光業
+travel agency|名|旅行代理店|We booked the trip through a {travel agency}.|旅行代理店を通じて旅行を予約した。|名:旅行代理店
+valet|名|駐車係|A {valet} will park your car.|駐車係がお車を駐車します。|名:駐車係;名:（ホテルの）係
+visa|名|査証|You need a {visa} to enter the country.|その国に入るには査証が必要だ。|名:査証、ビザ
+voyage|名|航海|The {voyage} took three weeks.|航海は3週間かかった。|名:航海、船旅
+wing|名|棟|The new {wing} of the hospital opened today.|病院の新しい棟が今日開いた。|名:（建物の）棟;名:翼
+`.trim().split('\n'));

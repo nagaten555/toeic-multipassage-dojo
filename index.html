@@ -196,8 +196,9 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const CHANGELOG = [
+  ['1.7.0','2026-12-03','TOEIC 頻出語を追加（第4〜7弾 668語、合計1545語）。ビジネス・人事・財務・旅行の語を中心に追加。2語以上の語句（trade show など）にも対応。'],
   ['1.6.0','2026-12-03','TOEIC 頻出語を追加（第2・第3弾 468語、合計877語）。例文・和訳・すべての意味はオリジナル。'],
   ['1.5.0','2026-12-03','TOEIC 頻出語を追加（第1弾 245語、合計409語）。TOEIC Service List / Business Service List を参考に選定し、例文・和訳・すべての意味はオリジナル。'],
   ['1.4.0','2026-12-03','単語トレーニングを改善：例文の中に意味を色付きで表示してスペル入力、不正解の表示と「答えを見る」、回答後に「すべての意味」を表示、復習間隔を5分〜6か月に変更（初見で正解なら1か月後から）、1回の出題数と復習・新語の割合を選択可能に、6か月後の正解で記憶済み、苦手語の判定、単語一覧を専用ページに。'],
@@ -630,7 +631,7 @@ function vcard(){
   const inp = $('#vin'), msg = $('#msg'); setTimeout(() => inp.focus(), 50);
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
   $('#reveal').onclick = () => { it.revealed = true; msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
-  $('#vf').onsubmit = e => { e.preventDefault(); const g = inp.value.trim(); if (!g) { inp.focus(); return; }
+  $('#vf').onsubmit = e => { e.preventDefault(); const g = inp.value.trim().replace(/\s+/g, ' ').replace(/[’‘]/g, "'"); if (!g) { inp.focus(); return; }
     if (g.toLowerCase() === ans.toLowerCase()) return vresult(it);
     it.miss++; msg.className = 'vmsg x';
     msg.innerHTML = it.revealed ? `× スペルが違います。答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `× スペルが違います（${it.miss}回目）。もう一度入力するか、「答えを見る」を押してください。`;
