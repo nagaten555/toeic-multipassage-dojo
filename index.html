@@ -182,6 +182,40 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .say{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.cell{transition:background .3s}}
+/* v2: settings, pet, celebration */
+.petcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:22px}
+.petcard .pv{width:96px;height:96px;cursor:pointer}@media(min-width:700px){.petcard .pv{width:130px;height:130px}}
+.petcard h3{margin:0 0 2px;font-size:18px}
+.gl{display:grid;gap:6px;margin:8px 0 0;font-size:14px}
+.gl div{display:grid;grid-template-columns:2.6em minmax(3em,1fr) auto;gap:8px;align-items:center}
+.gl .track{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.gl .fill{height:100%;background:var(--ok)}
+.bubble{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:14px;margin-top:4px}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.troph{display:inline-flex;flex-direction:column;align-items:center;min-width:3.6em;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:var(--paper)}
+.troph b{font-size:20px;line-height:1.2}
+.troph.lock b{filter:grayscale(1);opacity:.35}
+.setpage section{border-bottom:1px solid var(--line)}
+.setpage h2{font-size:20px}
+.field{display:grid;gap:6px;margin:14px 0}
+.field>span{font-weight:700}
+.field .hint{font-size:13px;color:var(--mute)}
+.inl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=time],input[type=text].txt{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:7em}
+input[type=text].txt{width:12em}
+input[type=range]{width:min(100%,22em);accent-color:var(--red)}
+.cele{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--band) 97%,#000);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;text-align:center}
+.cele .in{position:relative;z-index:2;max-width:520px}
+.cele h2{font-size:clamp(28px,7vw,44px);font-weight:900;margin:8px 0;line-height:1.15}
+.cele .pv{width:180px;height:180px;margin:0 auto}
+.cele p{margin:6px 0;opacity:.95}
+.cele .newt{display:inline-block;background:var(--hl);color:#14152a;border-radius:10px;padding:6px 12px;font-weight:700;margin-top:8px}
+.conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;opacity:.9}
+@media(prefers-reduced-motion:no-preference){.conf{animation:fall linear forwards}.cele .pv{animation:hop 1s ease-in-out infinite alternate}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes hop{to{transform:translateY(-10px)}}
+.todo{background:color-mix(in srgb,var(--hl) 35%,var(--card));border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -196,8 +230,9 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '2.0.0';
 const CHANGELOG = [
+  ['2.0.0','2026-12-03','練習方法を改善：問題セットを専用ページに、長文は1回の出題数（ダブル・トリプル別、初期値は各1）を選んで続けて練習、長文・単語それぞれに設定ページ、単語の出題数を自由入力、復習と新語の割合を1%単位で設定。毎日の目標・連続達成のお祝い画面・達成するほど育つペットと記念アイテム、Googleカレンダーを使った毎日のリマインダーを追加。'],
   ['1.9.0','2026-12-03','TOEIC 頻出語を追加（第14〜19弾 814語）。追加語は計3006語、全体で3170語に。Part 1 の写真描写語・ビジネス財務語・上級形容詞/副詞などを追加。'],
   ['1.8.0','2026-12-03','TOEIC 頻出語を追加（第8〜13弾 811語、合計2356語）。上級語・句動詞・つなぎの副詞・業界別（不動産・製造・財務・人事・IT・医療）の語を追加。'],
   ['1.7.0','2026-12-03','TOEIC 頻出語を追加（第4〜7弾 668語、合計1545語）。ビジネス・人事・財務・旅行の語を中心に追加。2語以上の語句（trade show など）にも対応。'],
@@ -231,6 +266,7 @@ const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = n
 const setById = id => allSets().find(s => s.id === id);
 let filter = 'all';
 let cur = null; // practice state
+let sess = null; // 今日の練習（複数セット）
 
 /* ---------- stats & advice ---------- */
 function stats(){
@@ -310,7 +346,6 @@ function home(){
     const k = dayKey(d), v = s.days[k], a = v ? pct(...v) : null, fut = d > end;
     cells += `<div class="cell${k===dayKey(end)?' today':''}" style="${a!=null?`background:${calColor(a)};color:#14152a;font-weight:700`:''}${fut?';opacity:.3':''}" title="${k}${a!=null?` 正答率${a}%`:''}">${a!=null?a:d.getDate()}</div>`;
   }
-  const list = sets.filter(x => filter==='all' || x.kind===filter || (filter==='review' && last[x.id] && last[x.id].ok.some(o=>!o)));
   const qtRows = Object.keys(QT).map(k => { const v = s.qt[k]; const a = v ? pct(...v) : null; return `<div class="row"><span>${QT[k]}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
   const crossRows = [['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ['ダブル', s.kind.double], ['トリプル', s.kind.triple]].map(([n,v]) => { const a = v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
   const hist = records.slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(dayKey(r.at).slice(5).replace('-','/'))}</span><span>${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
@@ -323,11 +358,13 @@ function home(){
       <div class="stats">
         <div class="stat"><b>${s.acc ?? '—'}${s.acc!=null?'%':''}</b><span>総合正答率（${s.n}問）</span></div>
         <div class="stat"><b>${s.crossAcc ?? '—'}${s.crossAcc!=null?'%':''}</b><span>複数文書をつなぐ問題</span></div>
-        <div class="stat"><b>${s.streak}日</b><span>連続学習 ・ 今日 ${s.today}問</span></div>
+        <div class="stat"><b>${goalStreak()}日</b><span>連続で目標達成 ・ 今日 ${s.today}問</span></div>
         <div class="stat"><b>${s.timeRatio!=null?Math.round(s.timeRatio*100)+'%':'—'}</b><span>解答時間 / 目標（直近5回）</span></div>
       </div>
       <div class="go">
-        <button class="btn red" id="goRec">今日の1セット：${esc(rec.id)} ${esc(rec.title)}</button>
+        <button class="btn red" id="goRec" ${P.nd + P.nt ? '' : 'disabled'}>${sessionLabel()}</button>
+        <button class="btn ghost" id="setsBtn">問題セット</button>
+        <button class="btn ghost" id="mpSet">⚙ 設定</button>
       </div>
     </div>
     <div class="cal" aria-label="学習カレンダー">
@@ -337,14 +374,10 @@ function home(){
     </div>
   </div></header>
   <main class="wrap">
+    ${petCard()}
     <section class="two">
       <div><h2>あなたへのアドバイス</h2>${advice(s).map(([h,b]) => `<div class="advice"><b>${esc(h)}</b>${esc(b)}</div>`).join('')}</div>
       <div><h2>正答率の内訳</h2><div class="bars">${crossRows}</div><h2 style="margin-top:18px;font-size:18px">設問タイプ別</h2><div class="bars">${qtRows}</div></div>
-    </section>
-    <section>
-      <h2>問題セット（${sets.length}セット・${sets.reduce((a,x)=>a+x.questions.length,0)}問）</h2>
-      <div class="tabs">${[['all','すべて'],['double','ダブル'],['triple','トリプル'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
-      <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':'d'}">${x.kind==='triple'?'トリプル':'ダブル'}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
     </section>
     <section class="two">
       <div><h2>最近の記録</h2><div class="hist">${hist}</div></div>
@@ -357,11 +390,12 @@ function home(){
     <p class="muted">収録問題はすべてこのアプリ用のオリジナル問題です。</p>${verHtml()}
   </main>`;
   bindNav();
-  $('#goRec').onclick = () => start(rec.id);
-  document.querySelectorAll('.set').forEach(b => b.onclick = () => start(b.dataset.id));
-  document.querySelectorAll('.tab[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; home(); });
+  $('#goRec').onclick = startSession;
+  $('#setsBtn').onclick = () => { window.scrollTo(0,0); setsPage(); };
+  $('#mpSet').onclick = () => settingsPage('mp');
+  bindPet();
   let dmode = null; const box = $('#dataBox'), txt = $('#dataTxt'), msg = $('#dataMsg');
-  $('#exp').onclick = () => { dmode='exp'; box.hidden=false; txt.value = JSON.stringify({app: APP_VERSION, records, customSets: custom, vocab: V, customWords}); msg.textContent = '下の文字列をコピーして、メモアプリなどに保存してください。「実行」でクリップボードにコピーします。'; };
+  $('#exp').onclick = () => { dmode='exp'; box.hidden=false; txt.value = JSON.stringify({app: APP_VERSION, records, customSets: custom, vocab: V, customWords, goal: G, mpset: P}); msg.textContent = '下の文字列をコピーして、メモアプリなどに保存してください。「実行」でクリップボードにコピーします。'; };
   $('#imp').onclick = () => { dmode='imp'; box.hidden=false; txt.value=''; msg.textContent = 'バックアップした文字列を貼り付けるか、ファイルを選んで「実行」を押してください。今の記録と統合されます。'; };
   $('#addq').onclick = () => { dmode='add'; box.hidden=false; txt.value=''; msg.textContent = '問題セットのJSON（1セットまたは配列）を貼り付けるか、ファイルを選んで「実行」を押してください。形式は README.md を参照。'; };
   $('#dataFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => txt.value = t); };
@@ -375,6 +409,7 @@ function home(){
       if (data.customSets) data.customSets.forEach(addSet);
       if (data.vocab && data.vocab.cards){ Object.entries(data.vocab.cards).forEach(([k,c]) => { const m = V.cards[k]; if (!m || (c.n||0) > (m.n||0)) V.cards[k] = c; }); Object.assign(V.log, data.vocab.log || {}); saveV(); }
       if (Array.isArray(data.customWords)){ const have = new Set(customWords.map(w => w[0])); customWords = customWords.concat(data.customWords.filter(w => Array.isArray(w) && !have.has(w[0]))); save(KEY_CW, customWords); }
+      if (data.goal && data.goal.days){ Object.assign(G.days, data.goal.days); Object.assign(G.tro, data.goal.tro || {}); saveG(); }
       toast('復元しました'); home();
     } else {
       const arr = Array.isArray(data) ? data : [data]; let n = 0;
@@ -395,8 +430,9 @@ function docHtml(p, i){
   const table = p.table ? `<div class="scroll"><table><thead><tr>${p.table.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   return `<article class="doc" id="doc${i}"><div class="lab">文書${i+1}　${esc(p.label||'')}</div>${p.title?`<h3 class="dt">${esc(p.title)}</h3>`:''}${head}${table}${(p.paras||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</article>`;
 }
-function start(id){
+function start(id, inSession){
   const set = setById(id); if (!set) return;
+  if (!inSession) sess = null;
   cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false};
   window.scrollTo(0,0); renderPractice();
   clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer();
@@ -423,7 +459,7 @@ function renderPractice(){
     <div class="qcol" ${!wide && cur.view!=='q' ? 'hidden' : ''}><p class="muted" style="margin:0 0 4px">${set.kind==='triple'?'トリプル':'ダブル'}パッセージ・${set.questions.length}問　目標 ${mmss(set.targetSec)}（1問あたり約1分強）</p>${qs}</div>
   </div>
   <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
-  $('#quit').onclick = () => { if (answered && !confirmQuit()) return; home(); };
+  $('#quit').onclick = () => { if (answered && !confirmQuit()) return; sess = null; home(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
     cur.sc = cur.sc || {}; cur.sc[cur.view] = window.scrollY; cur.view = v==='q' ? 'q' : +v; renderPractice(); window.scrollTo(0, cur.sc[cur.view] || 0);
@@ -469,7 +505,7 @@ function result(r, saved){
       </div>
     </div>
     <p style="margin:14px 0 0">${esc(msg)}${over?' 時間を超えました。設問を先に読み、根拠を探しながら読む練習をしましょう。':''}${saved?'':'（この端末では記録を保存できませんでした）'}</p>
-    <div class="go"><button class="btn red" id="next">次のおすすめへ</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
+    <div class="go"><button class="btn red" id="next">${sess && sess.i < sess.q.length ? `次の問題へ（あと${sess.q.length - sess.i}セット）` : '次のおすすめへ'}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
   </div></header>
   <main class="wrap">
     <section class="two">
@@ -480,9 +516,11 @@ function result(r, saved){
     </section>
   </main>`;
   window.scrollTo(0,0);
-  $('#next').onclick = () => start(recommend().id);
-  $('#again').onclick = () => start(set.id);
-  $('#toHome').onclick = home;
+  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; start(recommend().id); };
+  $('#again').onclick = () => { sess = null; start(set.id); };
+  $('#toHome').onclick = () => { sess = null; home(); };
+  if (sess && sess.i >= sess.q.length) sess = null;
+  setTimeout(checkGoal, 400);
   document.querySelectorAll('.ev').forEach(b => b.onclick = () => { const d = $('#doc'+b.dataset.d); d.scrollIntoView({behavior:'smooth',block:'start'}); d.classList.add('flash'); setTimeout(()=>d.classList.remove('flash'),1600); });
 }
 
@@ -500,6 +538,7 @@ const LNAME = ['5分後', '1日後', '4日後', '7日後', '14日後', '1か月�
 const MONTH_STAGE = 5, WEAK_MISS = 3;
 let V = load(KEY_V, null) || {cards:{}, log:{}, set:{daily:10, audio:true}};
 V.cards = V.cards || {}; V.log = V.log || {}; V.set = Object.assign({count:20, ratio:50, audio:true}, V.set || {});
+if (!(V.set.count >= 1 && V.set.count <= 999)) V.set.count = 100;
 // v1.2 形式の記録を変換
 Object.values(V.cards).forEach(c => { if (typeof c.due === 'string'){ const map = [0,1,2,3,4,5,6,7]; c.s = map[Math.min(7, c.b||0)] || 0; c.due = new Date(c.due + 'T00:00:00').getTime(); c.miss = c.w || 0; c.lapses = c.w || 0; delete c.b; delete c.w; } });
 let customWords = load(KEY_CW, []);
@@ -516,7 +555,7 @@ function speak(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
 function plan(s){
-  const want = V.set.count >= 9999 ? s.due + s.unseen : V.set.count;
+  const want = V.set.count;
   let rv = Math.min(s.due, Math.round(want * V.set.ratio / 100)), nw = Math.min(s.unseen, want - rv);
   if (rv + nw < want) rv = Math.min(s.due, want - nw);
   if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
@@ -555,38 +594,21 @@ function vhome(){
         <div class="stat"><b>${s.due}</b><span>今すぐ復習できる単語</span></div>
         <div class="stat"><b>${s.weak}</b><span>苦手な単語（スペルミス${WEAK_MISS}回以上）</span></div>
       </div>
-      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `学習を始める（復習${pl.rv}・新出${pl.nw}）` : '今やる学習はありません'}</button><button class="btn ghost" id="vlistBtn">単語一覧</button></div>
+      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `学習を始める（復習${pl.rv}・新出${pl.nw}）` : '今やる学習はありません'}</button><button class="btn ghost" id="vlistBtn">単語一覧</button><button class="btn ghost" id="vSet">⚙ 設定</button></div>
       ${s.soon.length ? `<p class="sub" style="margin:12px 0 0">あと${whenTxt(s.soon[0])}に${s.soon.length}語の復習（5分後の確認）があります。</p>` : ''}
     </div>
     <div class="cal"><div class="calhead"><span>次の復習までの段階</span><span>${s.streak}日連続で学習中</span></div><div class="bars light">${stRows}</div>
       <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語は5分後から復習が始まります。初めて見て正解した単語は1か月後から。6か月後の復習でも正解すると記憶済みになります。</p></div>
   </div></header>
   <main class="wrap">
-    <section class="two">
-      <div><h2>設定</h2>
-        <label class="setrow">1回の出題数 <select id="vcount">${[[10,'10語'],[20,'20語'],[30,'30語'],[50,'50語'],[100,'100語'],[9999,'すべて']].map(([n,t]) => `<option value="${n}" ${n==V.set.count?'selected':''}>${t}</option>`).join('')}</select></label>
-        <label class="setrow">復習と新語の割合 <select id="vratio">${[[100,'復習のみ'],[75,'復習75%・新語25%'],[50,'復習50%・新語50%'],[25,'復習25%・新語75%'],[0,'新語のみ']].map(([n,t]) => `<option value="${n}" ${n==V.set.ratio?'selected':''}>${t}</option>`).join('')}</select></label>
-        <p class="muted">復習待ちが足りないときは新語で、新語が足りないときは復習で出題数を補います。</p>
-        <label class="setrow"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label>
-      </div>
-      <div><h2>単語の追加</h2><p class="muted">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</p>
-        <div class="go" style="margin-top:6px"><button class="btn plain" id="vadd">単語を追加</button></div>
-        <div id="vaddBox" hidden style="margin-top:10px"><textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div class="go" style="margin-top:8px"><button class="btn red" id="vaddOk">追加する</button></div></div>
-      </div>
-    </section>
+    ${petCard()}
     <p class="muted">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
   </main>`;
   bindNav();
   if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
   $('#vlistBtn').onclick = () => { window.scrollTo(0,0); vlist(); };
-  $('#vcount').onchange = e => { V.set.count = +e.target.value; saveV(); vhome(); };
-  $('#vratio').onchange = e => { V.set.ratio = +e.target.value; saveV(); vhome(); };
-  $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
-  $('#vadd').onclick = () => $('#vaddBox').hidden = false;
-  $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
-    const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
-    const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
-    customWords = customWords.concat(add); save(KEY_CW, customWords); words.c = null; toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); vhome(); };
+  $('#vSet').onclick = () => settingsPage('vocab');
+  bindPet();
 }
 function sensesHtml(w){ return `<ul class="senses">${sensesOf(w).map(([p,m]) => `<li><span class="chip">${esc(p)}</span> ${esc(m)}</li>`).join('')}</ul>`; }
 function vlist(){
@@ -688,8 +710,230 @@ function vend(){
   <main class="wrap"><section>${c.wrong.length ? `<h2>間違えた単語</h2><div class="wlist">${c.wrong.map(w => `<details class="witem"><summary class="wrow"><span class="say" data-say="${esc(w[0])}" role="button" aria-label="発音">▶</span><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span></span></summary><div class="wdet">${sensesHtml(w)}</div></details>`).join('')}</div>` : ''}</section></main>`;
   $('#vback').onclick = vhome;
   $('#vagain').onclick = () => vstart(0);
+  setTimeout(checkGoal, 400);
   document.querySelectorAll('[data-say]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); speak(b.dataset.say); });
   window.scrollTo(0,0);
+}
+
+/* ---------- 毎日の目標・連続達成・ペット・設定 ---------- */
+const KEY_G = 'mpdojo.goal.v1', KEY_P = 'mpdojo.mpset.v1';
+const APP_URL = 'https://nagaten555.github.io/toeic-multipassage-dojo/';
+let G = Object.assign({days:{}, tro:{}, goal:'both', pet:'ドージョー', rem:'20:00'}, load(KEY_G, {}) || {});
+let P = Object.assign({nd:1, nt:1}, load(KEY_P, {}) || {});
+const saveG = () => save(KEY_G, G), saveP = () => save(KEY_P, P);
+const MILES = [3, 7, 14, 30, 90, 180, 365];
+const MNAME = {3:'3日', 7:'1週間', 14:'2週間', 30:'1か月', 90:'3か月', 180:'6か月', 365:'1年'};
+const TROPHY = {3:['🌱','芽ばえ'], 7:['⭐','1週間の星'], 14:['🎀','2週間のリボン'], 30:['🏅','1か月のメダル'], 90:['🏆','3か月のトロフィー'], 180:['👑','6か月の王冠'], 365:['🌈','1年の虹']};
+const STAGES = [[0,'たまご'],[1,'ひびの入ったたまご'],[3,'ひよっこ'],[7,'こども'],[14,'わかもの'],[30,'おとな'],[90,'名人'],[180,'師範'],[365,'伝説の師範']];
+const mileName = n => MNAME[n] || (n % 365 === 0 ? `${n/365}年` : `${n}日`);
+const isMile = n => MILES.includes(n) || (n > 365 && n % 365 === 0);
+
+function goalStreak(){
+  let n = 0; const d = new Date(); if (!G.days[dayKey(d)]) d.setDate(d.getDate()-1);
+  while (G.days[dayKey(d)]) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+const totalDays = () => Object.keys(G.days).length;
+function petStage(total = totalDays()){
+  let i = 0; STAGES.forEach(([d], k) => { if (total >= d) i = k; });
+  const nx = STAGES[i+1]; return {i, name: STAGES[i][1], next: nx ? nx[0] - total : 0};
+}
+function goalStatus(){
+  const k = today(); let d = 0, t = 0;
+  records.forEach(r => { if (dayKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'triple' ? t++ : d++; });
+  const lg = V.log[k] || {nw:0, rv:0}; const vn = (lg.nw||0) + (lg.rv||0);
+  const mpDone = d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
+  const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : (mpDone && vcDone);
+  return {d, t, vn, mpDone, vcDone, done};
+}
+function checkGoal(){
+  const k = today(); if (G.days[k]) return; const g = goalStatus(); if (!g.done) return;
+  const before = petStage(); G.days[k] = 1;
+  const streak = goalStreak(), after = petStage();
+  const newT = MILES.filter(m => streak >= m && !G.tro[m]); newT.forEach(m => G.tro[m] = k);
+  saveG(); celebrate(streak, newT, before.i !== after.i ? after : null);
+}
+
+/* 育つペット（オリジナルのキャラクター）。stage 0〜8、mood: happy / normal / sleepy */
+let petUid = 0;
+function petSvg(stage, mood){
+  const id = 'pc' + (++petUid);
+  if (stage <= 1){
+    const crack = stage === 1 ? `<polyline points="32,66 40,58 47,67 55,57 62,67 70,58 78,67 88,60" fill="none" stroke="#8a6d2c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="52" cy="52" r="2.6" fill="#33281a"/><circle cx="68" cy="52" r="2.6" fill="#33281a"/>` : '';
+    return `<svg viewBox="0 0 120 120" role="img" aria-label="ペット（${STAGES[stage][1]}）"><ellipse cx="60" cy="108" rx="28" ry="5" fill="#000" opacity=".12"/><ellipse cx="60" cy="68" rx="31" ry="39" fill="#fff6dc" stroke="#d6c08a" stroke-width="2.5"/><circle cx="46" cy="82" r="5" fill="#f2c94c" opacity=".7"/><circle cx="74" cy="90" r="4" fill="#f2c94c" opacity=".7"/><circle cx="70" cy="44" r="3.5" fill="#f2c94c" opacity=".7"/>${crack}</svg>`;
+  }
+  const R = [0,0,24,28,31,34,36,38,40][stage], cx = 60, cy = 72;
+  const ex = R*.36, ey = cy - R*.16, er = Math.max(2.6, R*.09);
+  const eyes = mood === 'happy' ? `<path d="M${cx-ex-er*1.4} ${ey+er*.6} q${er*1.4} ${-er*2.2} ${er*2.8} 0 M${cx+ex-er*1.4} ${ey+er*.6} q${er*1.4} ${-er*2.2} ${er*2.8} 0" fill="none" stroke="#33281a" stroke-width="2.6" stroke-linecap="round"/>`
+    : mood === 'sleepy' ? `<path d="M${cx-ex-er} ${ey} h${er*2} M${cx+ex-er} ${ey} h${er*2}" stroke="#33281a" stroke-width="2.6" stroke-linecap="round"/><text x="${cx+R*.75}" y="${cy-R*.8}" font-size="13" font-weight="700" fill="#8a8fb0">z z</text>`
+    : `<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#33281a"/><circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#33281a"/><circle cx="${cx-ex+er*.35}" cy="${ey-er*.35}" r="${er*.35}" fill="#fff"/><circle cx="${cx+ex+er*.35}" cy="${ey-er*.35}" r="${er*.35}" fill="#fff"/>`;
+  const my = cy + R*.12;
+  const mouth = mood === 'happy' ? `<path d="M${cx-5} ${my} q5 7 10 0 z" fill="#d8381f"/>` : mood === 'sleepy' ? `<ellipse cx="${cx}" cy="${my+1}" rx="2.4" ry="1.6" fill="#8a4a2a"/>` : `<path d="M${cx-4} ${my} q4 4 8 0" fill="none" stroke="#8a4a2a" stroke-width="2.2" stroke-linecap="round"/>`;
+  let back = '', front = '', top = '';
+  if (stage >= 8){ back += `<circle cx="${cx}" cy="${cy}" r="${R+15}" fill="#fff06a" opacity=".35"/><ellipse cx="${cx-R-6}" cy="${cy-4}" rx="12" ry="7" fill="#fff" stroke="#d9dcef" transform="rotate(-25 ${cx-R-6} ${cy-4})"/><ellipse cx="${cx+R+6}" cy="${cy-4}" rx="12" ry="7" fill="#fff" stroke="#d9dcef" transform="rotate(25 ${cx+R+6} ${cy-4})"/>`; }
+  if (stage >= 3 && stage < 7) top += `<path d="M${cx} ${cy-R+2} v-10" stroke="#3f8f4f" stroke-width="2.6"/><ellipse cx="${cx-6}" cy="${cy-R-10}" rx="7" ry="3.6" fill="#5cb85c" transform="rotate(-25 ${cx-6} ${cy-R-10})"/><ellipse cx="${cx+6}" cy="${cy-R-11}" rx="7" ry="3.6" fill="#5cb85c" transform="rotate(25 ${cx+6} ${cy-R-11})"/>`;
+  if (stage >= 7) top += `<path d="M${cx-14} ${cy-R+4} l2 -14 l6 8 l6 -12 l6 12 l6 -8 l2 14 z" fill="#f5c518" stroke="#b8860b" stroke-width="1.5"/><circle cx="${cx}" cy="${cy-R-5}" r="2.2" fill="#d8381f"/>`;
+  if (stage >= 5) front += `<rect x="${cx-R}" y="${cy-R*.62}" width="${R*2}" height="${R*.2}" fill="#1f2a6b" clip-path="url(#${id})"/><circle cx="${cx}" cy="${cy-R*.52}" r="${R*.09}" fill="#d8381f"/>`;
+  if (stage >= 6) front += `<rect x="${cx-R}" y="${cy+R*.42}" width="${R*2}" height="${R*.16}" fill="#22232e" clip-path="url(#${id})"/><path d="M${cx+R*.2} ${cy+R*.5} l-4 12 M${cx+R*.3} ${cy+R*.5} l4 11" stroke="#22232e" stroke-width="3" stroke-linecap="round"/>`;
+  if (stage >= 4) front += `<path d="M${cx-R*.8} ${cy+R*.28} q${R*.8} ${R*.3} ${R*1.6} 0 l0 ${R*.16} q${-R*.8} ${R*.3} ${-R*1.6} 0 z" fill="#d8381f"/><path d="M${cx+R*.45} ${cy+R*.4} l6 ${R*.42} l-9 -2 z" fill="#b82d18"/>`;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="ペット（${STAGES[stage][1]}）"><defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>${back}
+    <ellipse cx="${cx}" cy="${cy+R+6}" rx="${R*.9}" ry="4" fill="#000" opacity=".12"/>
+    <ellipse cx="${cx-R*.42}" cy="${cy+R*.95}" rx="${R*.24}" ry="${R*.13}" fill="#f29b30"/><ellipse cx="${cx+R*.42}" cy="${cy+R*.95}" rx="${R*.24}" ry="${R*.13}" fill="#f29b30"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffcf4a" stroke="#e0a21b" stroke-width="2"/>
+    <ellipse cx="${cx}" cy="${cy+R*.32}" rx="${R*.6}" ry="${R*.48}" fill="#fff1b8"/>
+    <path d="M${cx-4} ${cy-R+1} q4 -9 8 -2 q2 -6 6 -3" fill="none" stroke="#e0a21b" stroke-width="2.2" stroke-linecap="round"/>
+    ${front}${top}${eyes}
+    <circle cx="${cx-R*.62}" cy="${cy+R*.08}" r="${R*.12}" fill="#ff8a75" opacity=".7"/><circle cx="${cx+R*.62}" cy="${cy+R*.08}" r="${R*.12}" fill="#ff8a75" opacity=".7"/>
+    ${mouth}</svg>`;
+}
+function goalRows(g){
+  const rows = [];
+  if (G.goal !== 'vocab' && P.nd + P.nt) rows.push(['長文', Math.min(g.d,P.nd) + Math.min(g.t,P.nt), P.nd + P.nt, `${Math.min(g.d,P.nd) + Math.min(g.t,P.nt)}/${P.nd + P.nt}セット`]);
+  if (G.goal !== 'mp') rows.push(['単語', Math.min(g.vn, V.set.count), V.set.count, `${Math.min(g.vn, V.set.count)}/${V.set.count}語`]);
+  return rows.map(([n,a,b,t]) => `<div><span>${n}</span><div class="track"><div class="fill" style="width:${Math.min(100, a/Math.max(1,b)*100)}%"></div></div><span>${t}</span></div>`).join('');
+}
+function petCard(){
+  const g = goalStatus(), st = petStage(), streak = goalStreak(), total = totalDays(), done = !!G.days[today()];
+  const mood = done ? 'happy' : (streak === 0 && total > 0 ? 'sleepy' : 'normal');
+  const [h, m] = (G.rem || '20:00').split(':').map(Number); const late = new Date().getHours()*60 + new Date().getMinutes() >= h*60 + m;
+  const msg = done ? '今日の目標達成！ ありがとう！' : mood === 'sleepy' ? 'おなかがすいたよ…今日はいっしょにがんばろう' : late ? 'もうすぐ今日が終わるよ。あと少し！' : '今日もいっしょにがんばろう！';
+  const shelf = MILES.map(n => { const [e, name] = TROPHY[n]; const got = G.tro[n]; return `<span class="troph${got ? '' : ' lock'}" title="${got ? name : `${mileName(n)}連続で達成するともらえます`}"><b>${e}</b>${mileName(n)}</span>`; }).join('');
+  return `<section class="petcard" aria-label="ペット">
+    <div class="pv" id="pet" role="button" aria-label="ペットをなでる">${petSvg(st.i, mood)}</div>
+    <div><h3>${esc(G.pet)}　<span class="muted">${esc(st.name)}</span></h3>
+      <div class="muted">達成 ${total}日・${streak}日連続${st.next ? `・あと${st.next}日達成で成長` : ''}</div>
+      <span class="bubble">${esc(msg)}</span>
+      <div class="gl">${goalRows(g)}</div>
+      <div class="shelf">${shelf}</div></div></section>`;
+}
+function bindPet(){
+  const p = $('#pet'); if (!p) return;
+  const lines = ['えへへ', 'がんばってるね！', `${goalStreak()}日連続だよ`, '毎日えらい！', 'Reading 350点めざそう！'];
+  p.onclick = () => { toast(`${G.pet}：${lines[Math.floor(Math.random()*lines.length)]}`); p.animate?.([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}], {duration:400}); };
+}
+function celebrate(streak, newT, grown){
+  const mile = isMile(streak);
+  const colors = ['#fff06a','#ff6f57','#9fb6ff','#4cd08b','#ffffff'];
+  const conf = Array.from({length: mile ? 70 : 36}, (_, i) => `<i class="conf" style="left:${Math.random()*100}%;background:${colors[i%5]};animation-duration:${2.2+Math.random()*2.2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*180}deg)"></i>`).join('');
+  const st = petStage();
+  const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'お祝い');
+  el.innerHTML = `${conf}<div class="in">
+    <div class="pv">${petSvg(st.i, 'happy')}</div>
+    <p>${mile ? 'おめでとうございます！' : '今日の目標を達成しました'}</p>
+    <h2>${mile ? `${mileName(streak)}連続達成！` : `${streak}日連続達成！`}</h2>
+    ${grown ? `<p class="newt">${esc(G.pet)}が「${esc(grown.name)}」に成長しました</p><br>` : ''}
+    ${newT.map(n => `<p class="newt">${TROPHY[n][0]} ${TROPHY[n][1]} を手に入れました</p>`).join('<br>')}
+    <p style="margin-top:12px">${st.next ? `あと${st.next}日達成すると、${esc(G.pet)}がまた成長します。` : '最高の段階まで育ちました！'}</p>
+    <div class="go" style="justify-content:center"><button class="btn red" id="celeOk">やったね！</button></div></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.remove(); };
+  el.querySelector('#celeOk').onclick = close; el.querySelector('#celeOk').focus();
+}
+
+/* 今日の練習（ダブル→トリプルの順に複数セット） */
+function pickSets(kind, n){
+  const last = {}; records.forEach(r => last[r.id] = r);
+  const sets = allSets().filter(x => x.kind === kind);
+  const fresh = sets.filter(x => !last[x.id]);
+  const done = sets.filter(x => last[x.id]).map(x => { const r = last[x.id]; return [x, r.ok.filter(Boolean).length / r.ok.length, new Date(r.at).getTime()]; }).sort((a,b) => a[1]-b[1] || a[2]-b[2]).map(a => a[0]);
+  return fresh.concat(done).slice(0, n).map(x => x.id);
+}
+function sessionLabel(){
+  const g = goalStatus(); const t = `ダブル${P.nd}・トリプル${P.nt}`;
+  if (!(P.nd + P.nt)) return '設定で出題数を選んでください';
+  return g.mpDone ? `もう一度練習する（${t}）` : `今日の練習を始める（${t}）`;
+}
+function startSession(){
+  const q = pickSets('double', P.nd).concat(pickSets('triple', P.nt)); if (!q.length) return;
+  sess = {q, i: 1}; start(q[0], true);
+}
+function setsPage(){
+  cur = null; clearInterval(tick);
+  const sets = allSets(); const last = {}, best = {}, cnt = {};
+  records.forEach(r => { const sc = r.ok.filter(Boolean).length; last[r.id] = r; best[r.id] = Math.max(best[r.id] ?? 0, sc); cnt[r.id] = (cnt[r.id]||0)+1; });
+  const list = sets.filter(x => filter==='all' || x.kind===filter || (filter==='review' && last[x.id] && last[x.id].ok.some(o=>!o)) || (filter==='new' && !last[x.id]));
+  $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="sback">← 戻る</button><span class="ttl">問題セット（${sets.length}セット・${sets.reduce((a,x)=>a+x.questions.length,0)}問）</span></div></div>
+  <main class="wrap" style="padding-block:16px 60px">
+    <div class="tabs">${[['all','すべて'],['double','ダブル'],['triple','トリプル'],['new','未挑戦'],['review','要復習']].map(([k,n]) => `<button class="tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
+    <div class="sets">${list.map(x => { const r = last[x.id]; return `<button class="set" data-id="${esc(x.id)}"><span class="tag ${x.kind==='triple'?'t':'d'}">${x.kind==='triple'?'トリプル':'ダブル'}</span><span><span class="t1">${esc(x.id)}　${esc(x.title)}</span><span class="t2">${x.questions.length}問・目標 ${mmss(x.targetSec)}・難易度 ${'★'.repeat(x.level||1)}${cnt[x.id]?`・${cnt[x.id]}回挑戦`:''}</span></span><span class="score">${r?`${r.ok.filter(Boolean).length}/${r.ok.length}`:'未挑戦'}${r?`<small>最高 ${best[x.id]}/${r.ok.length}</small>`:''}</span></button>`; }).join('') || '<p class="muted">該当するセットはありません。</p>'}</div>
+    <p class="muted" style="margin-top:14px">ここから選んだセットは1セットだけ解きます。今日の練習（設定した数のダブル・トリプル）はホームの赤いボタンから始めてください。</p>
+  </main>`;
+  $('#sback').onclick = () => { window.scrollTo(0,0); home(); };
+  document.querySelectorAll('.set').forEach(b => b.onclick = () => start(b.dataset.id));
+  document.querySelectorAll('.tab[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; setsPage(); });
+}
+
+/* リマインダー：Android のホーム画面アプリは決まった時刻に自力で通知できないため、カレンダーの毎日の予定として登録する */
+function nextAt(){ const [h, m] = (G.rem || '20:00').split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate()+1); return d; }
+const p2 = n => String(n).padStart(2,'0');
+const calLocal = d => `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+function remText(){ const parts = []; if (G.goal !== 'vocab' && P.nd + P.nt) parts.push(`長文 ダブル${P.nd}・トリプル${P.nt}`); if (G.goal !== 'mp') parts.push(`単語 ${V.set.count}語`); return `今日の目標：${parts.join('、')}\n${APP_URL}`; }
+function gcalUrl(){
+  const d = nextAt(), e = new Date(d.getTime() + 10*MIN); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(_) {}
+  const q = new URLSearchParams({action:'TEMPLATE', text:'TOEIC 学習（マルチ道場）', details: remText(), dates: `${calLocal(d)}/${calLocal(e)}`, recur:'RRULE:FREQ=DAILY'}); if (tz) q.set('ctz', tz);
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function icsText(){
+  const d = nextAt(), now = new Date(); const stamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const desc = remText().replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mpdojo//JA','BEGIN:VEVENT',`UID:mpdojo-daily-${stamp}@mpdojo`,`DTSTAMP:${stamp}`,`DTSTART:${calLocal(d)}`,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:TOEIC 学習（マルチ道場）',`DESCRIPTION:${desc}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:TOEIC 学習の時間です','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+}
+
+/* 設定ページ（長文・単語それぞれのボタンから開く） */
+function settingsPage(from){
+  cur = null; clearInterval(tick); window.scrollTo(0,0);
+  const vc = V.set.count, presetC = [10,20,30,50,100], isCustom = !presetC.includes(vc);
+  const opt = (n, sel) => `<option value="${n}" ${n==sel?'selected':''}>${n}セット</option>`;
+  const mpSec = `<section id="s-mp"><h2>長文問題（マルチプルパッセージ）</h2>
+    <div class="field"><span>1回の練習で出題する数</span>
+      <div class="inl"><label>ダブル <select id="nd">${[0,1,2,3,4,5].map(n => opt(n, P.nd)).join('')}</select></label><label>トリプル <select id="nt">${[0,1,2,3,4,5].map(n => opt(n, P.nt)).join('')}</select></label></div>
+      <span class="hint">ダブル→トリプルの順に続けて出題します。未挑戦のセット、次に正答率の低いセットから自動で選びます。初期設定はダブル1・トリプル1です。</span></div></section>`;
+  const vSec = `<section id="s-vocab"><h2>単語トレーニング</h2>
+    <div class="field"><span>1回の出題数</span>
+      <div class="inl"><select id="vcsel">${presetC.map(n => `<option value="${n}" ${!isCustom && n==vc?'selected':''}>${n}語</option>`).join('')}<option value="c" ${isCustom?'selected':''}>自分で入力</option></select>
+      <label id="vcbox" ${isCustom ? '' : 'hidden'}><input type="number" id="vcnum" min="1" max="999" inputmode="numeric" value="${vc}"> 語</label></div>
+      <span class="hint">1〜999語で入力できます。</span></div>
+    <div class="field"><span>復習と新語の割合</span>
+      <div class="tabs" style="margin:0">${[[100,'復習のみ'],[75,'復習75%'],[50,'半々'],[25,'新語75%'],[0,'新語のみ']].map(([n,t]) => `<button class="tab" data-r="${n}" aria-pressed="${V.set.ratio==n}">${t}</button>`).join('')}</div>
+      <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
+      <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
+    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
+    <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
+      <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
+  const gSec = `<section><h2>毎日の目標</h2>
+    <div class="field"><span>何をしたら「今日は達成」にするか</span>
+      ${[['both','長文と単語の両方'],['mp','長文だけ'],['vocab','単語だけ']].map(([k,t]) => `<label class="setrow" style="margin:2px 0"><input type="radio" name="goal" value="${k}" ${G.goal===k?'checked':''}> ${t}</label>`).join('')}
+      <span class="hint">長文は上で選んだセット数、単語は「1回の出題数」が1日の目標です。達成すると、お祝いの画面が出てペットが育ちます。3日・1週間・2週間・1か月・3か月・6か月・1年の連続達成で、記念のアイテムがもらえます。</span></div></section>`;
+  const rSec = `<section><h2>リマインダー（忘れ防止）</h2>
+    <div class="field"><span>毎日の通知時刻</span><input type="time" id="rt" value="${esc(G.rem)}"></div>
+    <div class="field"><div class="inl"><a class="btn red" id="gcal" href="${esc(gcalUrl())}" target="_blank" rel="noopener" style="text-decoration:none">Googleカレンダーに毎日の通知を登録</a><button class="btn plain" id="ics">カレンダー用ファイル（.ics）を保存</button></div>
+      <span class="hint">Android のホーム画面アプリは、アプリを閉じているあいだに決まった時刻の通知を出すことができません。そこで、Googleカレンダーに毎日くり返す予定として登録します。開いた画面で「保存」を押すと、毎日この時刻にスマホへ通知が届きます。時刻を変えたときは、古い予定を削除してから登録し直してください。アプリを開いたときも、未達成ならペットがお知らせします。</span></div></section>`;
+  const pSec = `<section><h2>ペット</h2><div class="field"><span>名前</span><input type="text" class="txt" id="pn" maxlength="12" value="${esc(G.pet)}"></div></section>`;
+  $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="setBack">← 戻る</button><span class="ttl">設定</span></div></div>
+    <main class="wrap setpage" style="padding-bottom:60px">${from === 'vocab' ? vSec + mpSec : mpSec + vSec}${gSec}${rSec}${pSec}</main>`;
+  const back = () => { window.scrollTo(0,0); from === 'vocab' ? vhome() : home(); };
+  $('#setBack').onclick = back;
+  const refreshCal = () => { $('#gcal').href = gcalUrl(); };
+  $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); };
+  $('#nt').onchange = e => { P.nt = +e.target.value; saveP(); refreshCal(); };
+  const ratioTxt = () => { const r = V.set.ratio, c = V.set.count, rv = Math.round(c*r/100); $('#vrtxt').textContent = `復習 ${r}%・新語 ${100-r}%（${c}語なら 復習${rv}語・新語${c-rv}語）。どちらかが足りないときは、もう一方で補います。`; document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r)); };
+  const setRatio = v => { v = Math.max(0, Math.min(100, Math.round(+v || 0))); V.set.ratio = v; saveV(); $('#vr').value = v; $('#vrn').value = v; ratioTxt(); };
+  $('#vr').oninput = e => setRatio(e.target.value);
+  $('#vrn').onchange = e => setRatio(e.target.value);
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => setRatio(b.dataset.r));
+  const setCount = v => { v = Math.max(1, Math.min(999, Math.round(+v || 0))); V.set.count = v; saveV(); ratioTxt(); refreshCal(); };
+  $('#vcsel').onchange = e => { if (e.target.value === 'c'){ $('#vcbox').hidden = false; $('#vcnum').focus(); } else { $('#vcbox').hidden = true; setCount(e.target.value); $('#vcnum').value = V.set.count; } };
+  $('#vcnum').onchange = e => { setCount(e.target.value); e.target.value = V.set.count; toast(`1回の出題数を${V.set.count}語にしました`); };
+  $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
+  $('#vaddOk').onclick = () => { let d; try { d = JSON.parse($('#vaddTxt').value); } catch(e) { toast('JSONの形式が正しくありません'); return; }
+    const arr = (Array.isArray(d) && Array.isArray(d[0]) ? d : [d]).filter(w => Array.isArray(w) && w.length >= 5 && /\{[^}]+\}/.test(w[3]));
+    const have = new Set(words().map(w => w[0].toLowerCase())); const add = arr.filter(w => !have.has(String(w[0]).toLowerCase())).map(w => w.slice(0,5).map(String));
+    customWords = customWords.concat(add); save(KEY_CW, customWords); words.c = null; $('#vaddTxt').value = ''; toast(add.length ? `${add.length}語追加しました` : '追加できる単語がありませんでした'); };
+  document.querySelectorAll('[name=goal]').forEach(r => r.onchange = () => { G.goal = r.value; saveG(); refreshCal(); });
+  $('#rt').onchange = e => { G.rem = e.target.value || '20:00'; saveG(); refreshCal(); };
+  $('#ics').onclick = () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsText()], {type:'text/calendar'})); a.download = 'toeic-reminder.ics'; document.body.appendChild(a); a.click(); a.remove(); } catch(e) { toast('この環境では保存できませんでした'); } };
+  $('#pn').onchange = e => { G.pet = e.target.value.trim() || 'ドージョー'; saveG(); };
+  if (from === 'vocab') $('#s-vocab').scrollIntoView();
 }
 
 let lastW = innerWidth;
