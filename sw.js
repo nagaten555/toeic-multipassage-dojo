@@ -1,5 +1,5 @@
 // オフラインでも使えるようにファイルをキャッシュ（問題を追加したら VERSION を上げる）
-const VERSION = 'mpdojo-2.13.7';
+const VERSION = 'mpdojo-2.13.8';
 const FILES = ['./', './index.html', './sets.js', './words.js', './words-ext.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
