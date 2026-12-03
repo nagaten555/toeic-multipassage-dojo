@@ -167,6 +167,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vin{width:100%;font:20px "Source Serif 4",Georgia,serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:8px}
 .vin:focus{outline:none;border-color:var(--band)}
 .vin.ro{cursor:default;min-height:54px;white-space:pre;overflow:hidden;line-height:1.4}.vin.ro.emp::before{content:attr(data-ph);color:var(--mute);font:15px system-ui,sans-serif}.vin .car{display:inline-block;width:2px;height:1.1em;margin:0 -1px;vertical-align:-3px;background:var(--band);animation:vcar 1s steps(1) infinite}.vin span{padding:0 .5px}@keyframes vcar{50%{opacity:0}}.vin.sel{background:color-mix(in srgb,var(--band) 16%,var(--bg))}
+.vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
 .vwrap.haskb{padding-bottom:calc(var(--kbh,240px) + 24px)}
@@ -263,8 +264,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.14.4';
+const APP_VERSION = '2.14.5';
 const CHANGELOG = [
+  ['2.14.5','2026-12-03','単語：出題中の意味に答えの単語（on behalf of など）が出ないように伏せ、熟語は答えたあとに解説。'],
   ['2.14.4','2026-12-03','単語：間違えた単語があっても、今日の目標数に届くまで出題が続くように。'],
   ['2.14.3','2026-12-03','単語：assemble と assembly のような似たつづりの単語が続けて出ないように出題順を調整。'],
   ['2.14.2','2026-12-03','単語：答えたあとに⌫を押しても全部消えず、1文字ずつ消えるように。'],
@@ -634,6 +636,20 @@ const kfb = () => V.set.kfb || (V.set.kclick === false ? 'off' : 'sound');
 const dayDone = () => { const lg = V.log[today()]; return lg ? (lg.nw||0) + (lg.rv||0) : 0; };
 const dayBase = () => { const n = dayDone(); return n < V.set.count ? n : 0; };
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
+/* 出題中に見せる意味：答えの単語が書いてある部分（「（on behalf of で）」など）を伏せる。
+   熟語として使う語は、その熟語を答えたあとの解説で説明する */
+function ansStem(w){ const h = w[0].toLowerCase(), a = ansOf(w).toLowerCase(); return [h.slice(0, Math.max(3, h.length - 2)), a.slice(0, Math.max(3, a.length - 2))]; }
+const hasAns = (t, w) => { const x = String(t).toLowerCase(); return /[a-z]/.test(x) && ansStem(w).some(st => x.includes(st)); };
+function idiomOf(w){
+  const m = String(w[2]).match(/[（(]([^）)]*)[）)]/g) || [];
+  for (const p of m) if (hasAns(p, w)){ const t = p.replace(/^[（(]|[）)]$/g, '').replace(/\s*(で|の形で|として)$/, '').trim(); if (/\s/.test(t)) return t; }
+  return '';
+}
+function qMeaning(w){
+  let t = String(w[2]).replace(/[（(][^）)]*[）)]/g, p => hasAns(p, w) ? '' : p);
+  if (hasAns(t, w)) t = t.replace(/[A-Za-z][A-Za-z'\- ]*[A-Za-z]/g, x => hasAns(x, w) ? '＿' : x);
+  return t.trim() || '（意味は答えたあとに表示）';
+}
 const sensesOf = w => (window.WORD_SENSES || {})[w[0]] || (Array.isArray(w[5]) ? w[5] : null) || [[w[1], w[2]]];
 /* 効果音（Web Audio で合成）：ok＝ピンポン、ng＝ブッ */
 let SFX_AC;
@@ -850,7 +866,7 @@ function vcard(){
   /* 右上の番号：今日の学習単語数（間違えずに正解した数）/ 今日の目標数 */
   const pn = dayDone(), pd = Math.max(pn, c.target || V.set.count);
   const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer" title="今日の学習単語数 / 目標">${pn} / ${pd}語</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
-  const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(w[2])}</span>`);
+  const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(qMeaning(w))}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
     <p class="vja">${esc(w[4])}</p>
@@ -987,6 +1003,7 @@ function vresult(it){
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
+    ${idiomOf(w) ? `<p class="vidiom">熟語：<b>${esc(idiomOf(w))}</b>＝${esc(qMeaning(w))}<br><span class="muted">${esc(w[0])} は単独ではあまり使わず、前後の語といっしょに「${esc(idiomOf(w))}」の形で覚えましょう。</span></p>` : ''}
     <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
