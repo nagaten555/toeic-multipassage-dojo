@@ -263,8 +263,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.14.3';
+const APP_VERSION = '2.14.4';
 const CHANGELOG = [
+  ['2.14.4','2026-12-03','単語：間違えた単語があっても、今日の目標数に届くまで出題が続くように。'],
   ['2.14.3','2026-12-03','単語：assemble と assembly のような似たつづりの単語が続けて出ないように出題順を調整。'],
   ['2.14.2','2026-12-03','単語：答えたあとに⌫を押しても全部消えず、1文字ずつ消えるように。'],
   ['2.14.1','2026-12-03','単語：例文の読み上げ中は「次へ」を押せないように（読み終わると押せます）。'],
@@ -656,8 +657,7 @@ function sfx(kind){
 function speak(t, done){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; if (done){ u.onend = u.onerror = () => done(); } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) { if (done) done(); } }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
-function plan(s){
-  const want = V.set.count - dayBase();
+function plan(s, want = V.set.count - dayBase()){
   let rv = Math.min(s.due, Math.round(want * V.set.ratio / 100)), nw = Math.min(s.unseen, want - rv);
   if (rv + nw < want) rv = Math.min(s.due, want - nw);
   if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
@@ -740,23 +740,27 @@ function similarWord(x, y){
   return mn >= 5 && editOps(a, b).dist <= 2;
 }
 /* 出題順を並べ替え、似た単語が近く（2問以内）に続かないようにする */
-function spreadSimilar(q){
+function spreadSimilar(q, from = 1){
   const key = it => it.w[0];
-  for (let i = 1; i < q.length; i++){
+  for (let i = Math.max(1, from); i < q.length; i++){
     const near = it => q.slice(Math.max(0, i - 2), i).some(o => similarWord(key(o), key(it)));
     if (!near(q[i])) continue;
     for (let j = i + 1; j < q.length; j++) if (!near(q[j])){ [q[i], q[j]] = [q[j], q[i]]; break; }
   }
   return q;
 }
-function vstart(extra){
-  const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s);
+/* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる） */
+function buildQ(want){
+  const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
   const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => a[1].due - b[1].due).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
   const fresh = words().filter(w => !V.cards[w[0].toLowerCase()]).slice(0, pl.nw).map(w => ({w, isNew: true}));
   // 復習と新語を交互に混ぜる
   const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
   while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
-  spreadSimilar(q);
+  return q;
+}
+function vstart(extra){
+  const q = spreadSimilar(buildQ(V.set.count - dayBase()));
   const n0 = dayDone(), target = n0 < V.set.count ? V.set.count : n0 + q.length;
   cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: []};
   window.scrollTo(0,0); vcard();
@@ -834,7 +838,13 @@ function judge(g, ans, w){
   return {kind: 'wrong', other};
 }
 function vcard(){
-  const c = cur; if (c.i >= c.q.length) return vend();
+  const c = cur;
+  /* 間違えた単語は数えないので、用意した単語を出し終えても今日の目標に届いていなければ、続けて出題する
+     （5分たった復習の単語と新しい単語から補充） */
+  if (c.i >= c.q.length && dayDone() < (c.target || 0)){
+    const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
+  }
+  if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
   /* 右上の番号：今日の学習単語数（間違えずに正解した数）/ 今日の目標数 */
