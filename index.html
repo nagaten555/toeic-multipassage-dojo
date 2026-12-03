@@ -268,8 +268,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.16.1';
 const CHANGELOG = [
+  ['2.16.1','2026-12-03','単語：スペルミスのあと打ち直して正解したら正解扱い（今日の学習数に数える）。4回間違えたら不正解扱い。'],
   ['2.16.0','2026-12-03','長文：解答後の本文に日本語訳を表示（段落ごと・表も。ボタンで隠せます）。'],
   ['2.15.1','2026-12-03','目標が「長文と単語の両方」のとき、単語だけ・長文だけ達成した時点でも短いお祝いのソングを流す。'],
   ['2.15.0','2026-12-03','1日の目標を達成したら、お祝いのソング（オリジナルの短いファンファーレ）が流れるように。'],
@@ -626,6 +627,7 @@ function result(r, saved){
 const KEY_V = 'mpdojo.vocab.v1', KEY_CW = 'mpdojo.customWords.v1';
 const MIN = 60000, DAY = 86400000;
 const LADDER = [5*MIN, DAY, 4*DAY, 7*DAY, 14*DAY, 30*DAY, 60*DAY, 120*DAY, 180*DAY];
+const MISS_OK = 3; // スペルミスがこの回数までなら、打ち直して正解すれば正解扱い
 const LNAME = ['5分後', '1日後', '4日後', '7日後', '14日後', '1か月後', '2か月後', '4か月後', '6か月後'];
 const MONTH_STAGE = 5, WEAK_MISS = 3;
 let V = load(KEY_V, null) || {cards:{}, log:{}, set:{daily:10, audio:true}};
@@ -988,7 +990,7 @@ function vcard(){
     const r = judge(g, ans, w);
     if (r.kind === 'ok'){ sfx('ok'); return vresult(it); }
     sfx(r.kind === 'syn' ? 'ok' : 'ng');
-    const tail = it.revealed ? `答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `もう一度入力するか、「答えを見る」を押してください。`;
+    const tail = (it.revealed ? `答えは <b>${esc(ans)}</b> です。もう一度入力してください。` : `もう一度入力するか、「答えを見る」を押してください。`) + (!it.revealed && it.miss + 1 === MISS_OK + 1 ? '<br><b>4回間違えたので、この単語は不正解扱いになります。</b>' : '');
     if (r.kind === 'syn'){
       /* 意味は通じる別の語：間違いにはせず、1文字目を見せて正解の語を入れてもらう */
       it.hints = Math.max(it.hints, 1); it.synHint = true;
@@ -1015,8 +1017,9 @@ function vcard(){
 function vresult(it){
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
-  /* 今日の学習数に数えるのは、間違えず・答えを見ずに正解した単語だけ */
-  const counted = !it.miss && !it.revealed;
+  /* スペルミスが3回までなら、打ち直して正しく入力できれば正解扱い（4回間違えたら不正解扱い）。答えを見た場合は数えない */
+  const okAfterMiss = it.miss > 0 && !it.revealed && it.miss <= MISS_OK;
+  const counted = !it.revealed && it.miss <= MISS_OK;
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
   const isNewCard = !V.cards[k];
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
@@ -1024,11 +1027,13 @@ function vresult(it){
   if (isNewCard){
     if (counted) lg.nw++;
     if (firstTry){ card.s = MONTH_STAGE; card.known = true; note = '初めてで正解！ 次は1か月後に確認します。'; }
+    else if (okAfterMiss){ card.s = 1; note = `スペルミスのあと正しく入力できたので正解扱いです（${it.miss}回ミス）。次は1日後に確認します。`; }
     else { card.s = 0; note = '覚えたての単語です。5分後にもう一度出題します。'; }
   } else {
     if (counted) lg.rv++;
-    if (firstTry){
-      if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
+    if (firstTry || okAfterMiss){
+      if (okAfterMiss){ card.s = Math.min(card.s + 1, LADDER.length - 2); note = `スペルミスのあと正しく入力できたので正解扱いです（${it.miss}回ミス）。次は${LNAME[card.s]}に復習します。`; }
+      else if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
       else { card.s++; note = `正解。次は${LNAME[card.s]}に復習します。`; }
     } else {
       card.lapses = (card.lapses || 0) + 1;
@@ -1036,16 +1041,16 @@ function vresult(it){
       card.s = 0; note = isWeak(card) ? '苦手な単語です。5分後から復習し直し、1・2・4・6か月後の確認まで必ず出題します。' : '5分後にもう一度出題します。';
     }
   }
-  if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; c.wrong.push(w); }
+  if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; if (!okAfterMiss) c.wrong.push(w); }
   card.due = card.mastered ? Infinity : now + LADDER[card.s]; card.n++; card.last = today();
   V.cards[k] = card; saveV();
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
   $('#vf').hidden = true;
-  $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
+  $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : okAfterMiss ? '○ 正解（スペルミスのあと打ち直し）' : (!it.revealed && it.miss > MISS_OK) ? `× 不正解扱い（${it.miss}回ミス）` : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
     ${idiomOf(w) ? `<p class="vidiom">熟語：<b>${esc(idiomOf(w))}</b>＝${esc(qMeaning(w))}<br><span class="muted">${esc(w[0])} は単独ではあまり使わず、前後の語といっしょに「${esc(idiomOf(w))}」の形で覚えましょう。</span></p>` : ''}
-    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
+    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '4回以上間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   /* 正解の「ピンポン」が鳴り終わってから例文全体を読み上げる */
