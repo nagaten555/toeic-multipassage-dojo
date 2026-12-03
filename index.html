@@ -262,8 +262,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.13.1';
 const CHANGELOG = [
+  ['2.13.1','2026-12-03','1日の区切りをスマホの時刻で午前3時に変更（3時前の学習は前日に数えます）。今日の学習数は途中で終了しても日付が変わるまで残ります。'],
   ['2.13.0','2026-12-03','アプリのキーボードの配置を変更（⌫を右、カーソル移動を左下、スペースなし）。答え欄の文字をタップしてカーソルを移動できるように。キーをタップすると音が出ます（設定でオフにできます）。'],
   ['2.12.1','2026-12-03','単語の入力はスマホ・パソコンとも常にアプリのキーボードだけに（端末のキーボードは開きません。パソコンでは手元のキーボードも使えます）。アプリの更新がすぐ反映されるように改善。'],
   ['2.12.0','2026-12-03','スマホでは単語の入力にアプリのキーボードを使うように変更（端末のキーボードの予測変換・自動修正が出ません）。設定で端末のキーボードに戻せます。'],
@@ -305,6 +306,10 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retur
 const pct = (a, b) => b ? Math.round(a / b * 100) : null;
 const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const dayKey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+/* 1日の区切りはスマホの時刻で午前3時（3時前の学習は前日扱い） */
+const DAY_START_H = 3;
+const bizDate = (t = Date.now()) => new Date(new Date(t).getTime() - DAY_START_H * 3600000);
+const bizKey = (t = Date.now()) => dayKey(bizDate(t));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
 
 let records = load(KEY_REC, []);
@@ -320,7 +325,7 @@ function stats(){
   const s = {n:0, ok:0, cross:[0,0], single:[0,0], kind:{double:[0,0], triple:[0,0]}, qt:{}, time:[], days:{}, attempts:records.length};
   for (const r of records){
     const set = setById(r.id); if (!set) continue;
-    const k = dayKey(r.at); s.days[k] = s.days[k] || [0,0];
+    const k = bizKey(r.at); s.days[k] = s.days[k] || [0,0];
     r.ok.forEach((ok, i) => {
       const q = set.questions[i]; if (!q) return;
       s.n++; s.ok += ok ? 1 : 0;
@@ -334,9 +339,9 @@ function stats(){
   s.acc = pct(s.ok, s.n);
   s.crossAcc = pct(...s.cross); s.singleAcc = pct(...s.single);
   const recent = s.time.slice(-5); s.timeRatio = recent.length ? recent.reduce((a,b)=>a+b,0)/recent.length : null;
-  let streak = 0; const d = new Date(); if (!s.days[dayKey(d)]) d.setDate(d.getDate()-1);
+  let streak = 0; const d = bizDate(); if (!s.days[dayKey(d)]) d.setDate(d.getDate()-1);
   while (s.days[dayKey(d)]) { streak++; d.setDate(d.getDate()-1); }
-  s.streak = streak; s.today = (s.days[dayKey(new Date())] || [0,0])[1];
+  s.streak = streak; s.today = (s.days[bizKey()] || [0,0])[1];
   return s;
 }
 function advice(s){
@@ -385,7 +390,7 @@ function home(){
   const last = {}, best = {}, cnt = {};
   records.forEach(r => { const sc = r.ok.filter(Boolean).length; last[r.id] = r; best[r.id] = Math.max(best[r.id] ?? 0, sc); cnt[r.id] = (cnt[r.id]||0)+1; });
   // calendar: 5 weeks ending this week
-  const end = new Date(); end.setHours(0,0,0,0);
+  const end = bizDate(); end.setHours(0,0,0,0);
   const c0 = new Date(end); c0.setDate(end.getDate() - end.getDay() - 28);
   let cells = '';
   for (let i = 0; i < 35; i++){
@@ -395,7 +400,7 @@ function home(){
   }
   const qtRows = Object.keys(QT).map(k => { const v = s.qt[k]; const a = v ? pct(...v) : null; return `<div class="row"><span>${QT[k]}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
   const crossRows = [['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ['ダブル', s.kind.double], ['トリプル', s.kind.triple]].map(([n,v]) => { const a = v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
-  const hist = records.slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(dayKey(r.at).slice(5).replace('-','/'))}</span><span>${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
+  const hist = records.slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(bizKey(r.at).slice(5).replace('-','/'))}</span><span>${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
   $('#app').innerHTML = `${navHtml()}${petCard()}
   <header class="band"><div class="wrap hero">
     <div>
@@ -592,7 +597,7 @@ const saveV = () => save(KEY_V, V);
 const parseExt = () => (parseExt.c = parseExt.c || (window.WORDS_EXT || []).map(l => { const f = l.split('|'); if (f.length < 5) return null; const sn = (f[5] || '').split(';').filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }); return [f[0], f[1], f[2], f[3], f[4], sn.length ? sn : null]; }).filter(Boolean));
 const words = () => (words.c = words.c || (() => { const m = new Map(); (window.WORDS || []).concat(parseExt(), customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; })());
 const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
-const today = () => dayKey(new Date());
+const today = () => bizKey();
 const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
 const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
@@ -614,7 +619,7 @@ function vstats(){
   const soon = live.filter(([,c]) => !c.mastered && c.due > now && c.due - now <= 30*MIN).map(([,c]) => c.due).sort((a,b)=>a-b);
   const lg = V.log[today()] || {nw:0, rv:0, ok:0, ng:0};
   const unseen = words().filter(w => !V.cards[w[0].toLowerCase()]).length;
-  let streak = 0; const d = new Date(); if (!V.log[dayKey(d)]) d.setDate(d.getDate()-1);
+  let streak = 0; const d = bizDate(); if (!V.log[dayKey(d)]) d.setDate(d.getDate()-1);
   while (V.log[dayKey(d)]) { streak++; d.setDate(d.getDate()-1); }
   const stages = Array(LADDER.length).fill(0); let mastered = 0;
   live.forEach(([,c]) => c.mastered ? mastered++ : stages[c.s]++);
@@ -1517,7 +1522,7 @@ function applyTheme(){
 }
 
 function goalStreak(){
-  let n = 0; const d = new Date(); if (!G.days[dayKey(d)]) d.setDate(d.getDate()-1);
+  let n = 0; const d = bizDate(); if (!G.days[dayKey(d)]) d.setDate(d.getDate()-1);
   while (G.days[dayKey(d)]) { n++; d.setDate(d.getDate()-1); }
   return n;
 }
@@ -1532,7 +1537,7 @@ const sizeBonus = () => 1 + Math.min(goalStreak(), 365) / 365 * .12;
 /* 最後に勉強した日からの日数 */
 function idleDays(){
   let last = '';
-  records.forEach(r => { const k = dayKey(r.at); if (k > last) last = k; });
+  records.forEach(r => { const k = bizKey(r.at); if (k > last) last = k; });
   Object.entries(V.log).forEach(([k, l]) => { if (((l.nw||0) + (l.rv||0)) > 0 && k > last) last = k; });
   if (!last) return 0;
   const a = new Date(last + 'T00:00:00'), b = new Date(today() + 'T00:00:00');
@@ -1553,7 +1558,7 @@ function checkIdleReset(){
 const petNow = () => ({sp: G.sp, v: G.v});
 function goalStatus(){
   const k = today(); let d = 0, t = 0;
-  records.forEach(r => { if (dayKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'triple' ? t++ : d++; });
+  records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'triple' ? t++ : d++; });
   const lg = V.log[k] || {nw:0, rv:0}; const vn = (lg.nw||0) + (lg.rv||0);
   const mpDone = d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
   const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : (mpDone && vcDone);
