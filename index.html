@@ -181,6 +181,15 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
 .vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
 .micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
+#roam{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;pointer-events:auto;transition:opacity .4s}
+#roam .rpet{width:64px;height:64px;transform-origin:50% 90%}#roam .rpet svg{width:100%;height:100%;display:block}
+#roam .rbub{position:absolute;bottom:68px;left:-8px;width:max-content;max-width:min(240px,70vw);background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.45;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+#roam .rbub::after{content:"";position:absolute;left:28px;bottom:-9px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
+#roam .rbub.rt{left:auto;right:-8px}#roam .rbub.rt::after{left:auto;right:28px}
+#roam.r-hide{opacity:0;pointer-events:none}
+#roam.r-study{pointer-events:none;bottom:auto;top:38vh;transform:translateX(-70px)!important;transition:transform .6s ease}#roam.r-study .rpet{width:64px;height:64px}#roam.r-study.peek{transform:translateX(-6px)!important}
+#roam.r-study .rbub{left:56px;bottom:44px;font-size:13px}#roam.r-study .rbub::after{left:10px}
+@media (prefers-reduced-motion: reduce){#roam .rpet{transition:none}}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
 .vwrap.haskb{padding-bottom:calc(var(--kbh,240px) + 24px)}
@@ -280,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.24.0';
+const APP_VERSION = '2.25.0';
 const CHANGELOG = [
+  ['2.25.0','2026-12-04','ペットが画面の下を歩き回り、ときどき跳ねたり、吹き出しで話したりするように（続けるコツ・TOEICのコツ・今日の残り）。タップすると話す。勉強中はじゃまにならないよう、ときどき画面のはしから顔を出すだけ。設定でオフにできる。'],
   ['2.24.0','2026-12-04','claude.ai のリンクで長文の日本語訳と最新の問題が読み込まれていなかった点を修正。'],
   ['2.23.0','2026-12-04','アプリ名を「TOEIC対策」に変更し、アイコンをペガサスのデザインに変更。'],
   ['2.22.0','2026-12-04','単語：新しい単語をランダムに選び、同じ語族（employ / employer など）や意味の近い単語が近く（4問以内）に続かないように並べ替え。解答後の解説に「いっしょに覚えたい関連語」（同じ語族の単語の品詞と意味）を表示。'],
@@ -1945,6 +1955,109 @@ function bindPet(){
   p.onclick = () => { toast(`${G.pet || 'ペット'}：${lines[Math.floor(Math.random()*lines.length)]}`); p.animate?.([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}], {duration:400}); };
   const ab = $('#albumBtn'); if (ab) ab.onclick = () => albumPage(mode);
 }
+/* ---------- ペットのお散歩：画面の中を歩き回り、吹き出しで話す ---------- */
+const TIPS_KEEP = [
+  '毎日同じ時間に始めると、習慣になりやすいよ',
+  '疲れた日は単語5問だけでもOK。0日にしないのが大事！',
+  '朝の10分は、夜の30分くらい集中できるよ',
+  '目標は「少なめ」から。続いたら少しずつ増やそう',
+  '連続記録は自信のもと。今日もつなげよう！',
+  'スマホを開いたら、まずこのアプリ。合言葉にしよう',
+  'まちがえた問題こそ宝もの。復習で点になるよ',
+  'がんばった日はカレンダーを見返してみてね',
+  '眠い日は音読だけでも頭に残るよ',
+  'ひと休みも大事。水を飲んで深呼吸しよう'
+];
+const TIPS_TOEIC = [
+  'Part 7 は先に設問を読んで、探す情報を決めてから本文へ',
+  '文書が2つ以上あるときは、日付・金額・人数をメモすると速いよ',
+  '正解は本文の「言い換え」になっていることが多いよ',
+  'NOT問題は選択肢を1つずつ本文と照らし合わせよう',
+  'メールの From と To で、だれがだれに書いたかを最初に確認！',
+  '分からない問題に時間をかけすぎないで。いったんマークして次へ',
+  'Part 5 は空所の前後を見て、品詞から決められる問題が多いよ',
+  '単語は例文ごと覚えると、長文でも気づけるようになるよ',
+  '同じ語族（employ / employer / employment）はまとめて覚えよう',
+  'リスニングは、問題文を先読みしてから聞くのがコツ',
+  '時間配分：Part 7 に少なくとも55分は残したいね',
+  '本番と同じ時間帯に解く練習をすると、当日あわてないよ',
+  '「推測」の問題は、本文に書いてあることだけで判断しよう',
+  '広告・お知らせは見出しと最後の一文に大事なことが多いよ',
+  '精読のあとに音読すると、読むスピードが上がるよ'
+];
+const TIPS_STUDY = ['ファイト！', 'いい調子！', 'ゆっくりでだいじょうぶ', '集中してるね', 'その調子でいこう', '深呼吸してね'];
+let roam = null;
+function roamTalk(){
+  const g = goalStatus(), nm = G.pet || 'ペット';
+  const ctx = [];
+  const h = new Date().getHours();
+  if (h < 10) ctx.push('おはよう！今日もいっしょにがんばろう'); else if (h >= 21) ctx.push('夜もがんばってえらい！ 寝る前の復習は記憶に残るよ');
+  if (!g.done){
+    if (G.goal !== 'mp' && g.vn < V.set.count) ctx.push(`単語はあと${V.set.count - g.vn}語で目標だよ`);
+    if (G.goal !== 'vocab' && MPN() && !g.mpDone) ctx.push('長文もやってみよう！');
+  } else ctx.push('今日の目標は達成！ ありがとう');
+  const sk = goalStreak(); if (sk >= 2) ctx.push(`${sk}日連続だね！ すごい`);
+  const pool = Math.random() < .35 && ctx.length ? ctx : (Math.random() < .5 ? TIPS_KEEP : TIPS_TOEIC);
+  return pool[Math.floor(Math.random() * pool.length)] || `${nm}だよ`;
+}
+function roamMode(){
+  if (document.querySelector('.cele, .ob, #obOk')) return 'hide';
+  if (document.querySelector('#vf, .practice, .vkb')) return 'study';
+  return 'free';
+}
+function roamInit(){
+  if (roam || G.roam === false || !G.named) return;
+  const el = document.createElement('div'); el.id = 'roam'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="rbub" hidden></div><div class="rpet"></div>';
+  document.body.appendChild(el);
+  roam = {el, x: 30, dir: 1, t: 0, talkAt: Date.now() + 6000, bubTo: 0, mode: '', peekAt: Date.now() + 60000, art: ''};
+  el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); roamHop(); });
+  roam.timer = setInterval(roamTick, 120);
+  roamTick();
+}
+function roamStop(){ if (!roam) return; clearInterval(roam.timer); roam.el.remove(); roam = null; }
+function roamArt(){
+  const st = petStage(), mood = petMood(), key = `${G.sp}${G.v}${st.i}${mood}`;
+  if (roam.art !== key){ roam.art = key; roam.el.querySelector('.rpet').innerHTML = petSvgOf(petNow(), st.i, mood, 1, G.pet || 'ペット'); roam.egg = st.i <= 1; roam.slow = mood === 'limp'; }
+}
+function roamSay(t, ms = 5500){
+  const b = roam.el.querySelector('.rbub'); b.textContent = t; b.hidden = false; b.classList.toggle('rt', roam.mode === 'free' && roam.x > window.innerWidth / 2); roam.bubTo = Date.now() + ms;
+}
+function roamHop(){ const p = roam.el.querySelector('.rpet'); p.animate?.([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}], {duration: 420, easing: 'ease-out'}); }
+function roamTick(){
+  if (!roam) return;
+  const m = roamMode(), el = roam.el, now = Date.now(), W = window.innerWidth;
+  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; if (m === 'study'){ roam.peekAt = now + 45000 + Math.random() * 30000; roam.peekTo = 0; } }
+  if (m === 'hide') return;
+  roamArt();
+  if (roam.bubTo && now > roam.bubTo){ el.querySelector('.rbub').hidden = true; roam.bubTo = 0; }
+  if (m === 'study'){
+    el.querySelector('.rpet').style.transform = 'scaleX(-1)';
+    /* 勉強中：画面の左はしから、ときどき少しだけ顔を出してひとこと（タップの邪魔をしない） */
+    if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = now + 6000; el.classList.add('peek'); setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4500), 500); }
+    if (roam.peekTo && now > roam.peekTo){ roam.peekTo = 0; el.classList.remove('peek'); roam.peekAt = now + 90000 + Math.random() * 60000; }
+    return;
+  }
+  /* ホームなど：画面の下を行ったり来たり。ときどき止まる・跳ねる・話す */
+  if (roam.pause && now < roam.pause){ /* 休けい中 */ }
+  else {
+    roam.pause = 0;
+    const sp = roam.egg ? .6 : roam.slow ? .5 : 1.6;
+    roam.x += roam.dir * sp;
+    const max = W - 70;
+    if (roam.x > max){ roam.x = max; roam.dir = -1; }
+    if (roam.x < 6){ roam.x = 6; roam.dir = 1; }
+    if (Math.random() < .006) roam.dir *= -1;
+    if (Math.random() < .008) roam.pause = now + 1500 + Math.random() * 2500;
+    if (!roam.egg && Math.random() < .004) roamHop();
+  }
+  if (now > roam.talkAt){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; roam.pause = now + 3000; }
+  roam.t++;
+  el.style.transform = `translateX(${roam.x.toFixed(1)}px)`;
+  const p = el.querySelector('.rpet');
+  p.style.transform = `scaleX(${roam.dir > 0 ? -1 : 1}) ${roam.pause ? '' : roam.egg ? `rotate(${Math.sin(roam.t / 3) * 8}deg)` : `translateY(${(-Math.abs(Math.sin(roam.t / 2.2)) * 4).toFixed(1)}px)`}`;
+}
+
 /* 写真を画像にして保存・共有 */
 function savePhoto(ph){
   const svg = photoSvg(ph).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="800" ');
@@ -2117,7 +2230,8 @@ function settingsPage(from){
       <span class="hint">Android のホーム画面アプリは、アプリを閉じているあいだに決まった時刻の通知を出すことができません。そこで、Googleカレンダーに毎日くり返す予定として登録します。開いた画面で「保存」を押すと、毎日この時刻にスマホへ通知が届きます。時刻を変えたときは、古い予定を削除してから登録し直してください。アプリを開いたときも、未達成ならペットがお知らせします。</span></div></section>`;
   const pSec = `<section><h2>ペット</h2><div class="field"><span>名前</span><b>${esc(G.pet || '（未設定）')}</b><span class="hint">名前はむかえた日に決めたもので、変更できません。</span></div>
     <div class="field"><span>ペットの種類を変える</span><div class="spgrid">${Object.entries(SPECIES).map(([k, s]) => `<button class="spb" data-sp="${k}" aria-pressed="${k===G.sp}"><span class="pv">${petSvgOf({sp:k, v:0}, 5, 'happy', 1, s.name)}</span>${s.name}</button>`).join('')}</div>
-      <span class="hint">種類を変えると、育てた日数はそのままで、新しい子（5種類からランダム）に変わります。2回続けて押すと変更します。</span></div></section>`;
+      <span class="hint">種類を変えると、育てた日数はそのままで、新しい子（5種類からランダム）に変わります。2回続けて押すと変更します。</span></div>
+    <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="roamOn" ${G.roam !== false ? 'checked' : ''}> ペットが画面を歩き回って話す</label><span class="hint">勉強中は、ときどき画面の左はしから顔を出すだけです。</span></div></section>`;
   const tSec = `<section><h2>画面の色と背景</h2>${THEME_GROUPS.map(([gk, gn]) => `<p class="thg">${gn}</p><div class="tabs">${Object.entries(THEMES).filter(([, t]) => t[5] === gk).map(([k, t]) => `<button class="tab themeb" data-th="${k}" aria-pressed="${G.theme===k}"><i class="sw" style="background:${t[4] ? `linear-gradient(${t[3]} 45%, ${t[1]} 45%)` : `linear-gradient(135deg, ${t[1]} 50%, ${t[3]} 50%)`}"></i>${t[0]}</button>`).join('')}</div>`).join('')}<p class="hint">風景の背景は画面のいちばん下にうすく表示されます。</p></section>`;
   $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="setBack">← 戻る</button><span class="ttl">設定</span></div></div>
     <main class="wrap setpage" style="padding-bottom:60px">${from === 'vocab' ? vSec + mpSec : mpSec + vSec}${scSec}${gSec}${rSec}${pSec}${tSec}</main>`;
@@ -2137,6 +2251,7 @@ function settingsPage(from){
   const setCount = v => { v = Math.max(1, Math.min(999, Math.round(+v || 0))); V.set.count = v; saveV(); ratioTxt(); refreshCal(); refreshEst(); };
   $('#vcsel').onchange = e => { if (e.target.value === 'c'){ $('#vcbox').hidden = false; $('#vcnum').focus(); } else { $('#vcbox').hidden = true; setCount(e.target.value); $('#vcnum').value = V.set.count; } };
   $('#vcnum').onchange = e => { setCount(e.target.value); e.target.value = V.set.count; toast(`1回の出題数を${V.set.count}語にしました`); };
+  if ($('#roamOn')) $('#roamOn').onchange = e => { G.roam = e.target.checked; saveG(); if (!G.roam) roamStop(); };
   $('#vaudio').onchange = e => { V.set.audio = e.target.checked; saveV(); };
   $('#vkclick').onchange = e => { if (!V.set.kfb) V.set.kfb = kfb(); V.set.kclick = e.target.checked; saveV(); };
   document.querySelectorAll('[data-kfb]').forEach(b => b.onclick = () => { V.set.kfb = b.dataset.kfb; saveV(); document.querySelectorAll('[data-kfb]').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.dataset.kfb === 'vib'){ try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} } });
@@ -2161,7 +2276,7 @@ addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return
 mode = load('mpdojo.mode', 'mp');
 { const pv = load('mpdojo.version', null); if (pv && pv !== APP_VERSION) setTimeout(() => toast(`バージョン ${APP_VERSION} に更新しました。記録はそのままです`), 600); save('mpdojo.version', APP_VERSION); }
 applyTheme(); checkIdleReset();
-home(); setTimeout(onboard, 300);
+home(); setTimeout(onboard, 300); setInterval(roamInit, 1500);
 }
 </script>
 
