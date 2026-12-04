@@ -187,7 +187,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 #roam .rbub::after{content:"";position:absolute;left:28px;bottom:-9px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
 #roam .rbub.rt{left:auto;right:-8px}#roam .rbub.rt::after{left:auto;right:28px}
 #roam.r-hide{opacity:0;pointer-events:none}
-#roam.r-study{pointer-events:none;bottom:auto;top:38vh;transform:translateX(-70px)!important;transition:transform .6s ease}#roam.r-study .rpet{width:64px;height:64px}#roam.r-study.peek{transform:translateX(-6px)!important}
+#roam.r-study{pointer-events:none;transform:translateX(-70px)!important;transition:transform .6s ease}#roam.r-study .rpet{width:64px;height:64px}#roam.r-study.peek{transform:translateX(-6px)!important}
 #roam.r-study .rbub{left:56px;bottom:44px;font-size:13px}#roam.r-study .rbub::after{left:10px}
 @media (prefers-reduced-motion: reduce){#roam .rpet{transition:none}}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.26.0';
+const APP_VERSION = '2.26.1';
 const CHANGELOG = [
+  ['2.26.1','2026-12-04','ペット：問題を解いている間は出てこないように。単語は解答後の解説画面でだけ顔を出します（長文は採点後）。'],
   ['2.26.0','2026-12-04','単語：復習が必要な単語を優先して出題。復習間隔が短い単語（まだ覚えきれていない単語）から順に出し、その間に新語を混ぜます（新語は最大2割）。'],
   ['2.25.1','2026-12-04','単語：キーボードに「空白」キーを追加（check in などの2語の答えを入力できるように）。空白を入れ忘れても正解扱い。'],
   ['2.25.0','2026-12-04','ペットが画面の下を歩き回り、ときどき跳ねたり、吹き出しで話したりするように（続けるコツ・TOEICのコツ・今日の残り）。タップすると話す。勉強中はじゃまにならないよう、ときどき画面のはしから顔を出すだけ。設定でオフにできる。'],
@@ -2013,7 +2014,10 @@ function roamTalk(){
 }
 function roamMode(){
   if (document.querySelector('.cele, .ob, #obOk')) return 'hide';
-  if (document.querySelector('#vf, .practice, .vkb')) return 'study';
+  /* 問題を解いている間は出てこない（集中のじゃまをしない）。解答後の解説画面でだけ顔を出す */
+  const vf = document.querySelector('#vf');
+  if ((vf && !vf.hidden) || document.querySelector('.practice')) return 'hide';
+  if (document.querySelector('#next2')) return 'study';
   return 'free';
 }
 function roamInit(){
@@ -2038,15 +2042,14 @@ function roamHop(){ const p = roam.el.querySelector('.rpet'); p.animate?.([{tran
 function roamTick(){
   if (!roam) return;
   const m = roamMode(), el = roam.el, now = Date.now(), W = window.innerWidth;
-  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; if (m === 'study'){ roam.peekAt = now + 45000 + Math.random() * 30000; roam.peekTo = 0; } }
+  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; if (m === 'study'){ roam.peekAt = now + 400; roam.peekTo = 0; roam.nAns = (roam.nAns || 0) + 1; } else roam.el.classList.remove('peek'); }
   if (m === 'hide') return;
   roamArt();
   if (roam.bubTo && now > roam.bubTo){ el.querySelector('.rbub').hidden = true; roam.bubTo = 0; }
   if (m === 'study'){
     el.querySelector('.rpet').style.transform = 'scaleX(-1)';
-    /* 勉強中：画面の左はしから、ときどき少しだけ顔を出してひとこと（タップの邪魔をしない） */
-    if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = now + 6000; el.classList.add('peek'); setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4500), 500); }
-    if (roam.peekTo && now > roam.peekTo){ roam.peekTo = 0; el.classList.remove('peek'); roam.peekAt = now + 90000 + Math.random() * 60000; }
+    /* 解答後の解説画面：左はしから顔を出す。ひとことは3問に1回くらい（タップの邪魔をしない） */
+    if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
   /* ホームなど：画面の下を行ったり来たり。ときどき止まる・跳ねる・話す */
