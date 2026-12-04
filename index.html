@@ -179,6 +179,8 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .review{border:2px solid var(--red);border-radius:12px;padding:12px 16px;margin:0 0 18px;background:var(--card)}.review ol{margin:6px 0 0;padding-left:1.3em}.review li{margin:4px 0}
 .vfam{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0}.vfam ul{margin:4px 0 0;padding-left:1.2em}.vfam li{margin:2px 0}
 .vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
+.vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
+.micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
 .vwrap.haskb{padding-bottom:calc(var(--kbh,240px) + 24px)}
@@ -276,8 +278,11 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.23.0';
+/* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
+const FAMILY = false;
+const APP_VERSION = '2.24.0';
 const CHANGELOG = [
+  ['2.24.0','2026-12-04','claude.ai のリンクで長文の日本語訳と最新の問題が読み込まれていなかった点を修正。'],
   ['2.23.0','2026-12-04','アプリ名を「TOEIC対策」に変更し、アイコンをペガサスのデザインに変更。'],
   ['2.22.0','2026-12-04','単語：新しい単語をランダムに選び、同じ語族（employ / employer など）や意味の近い単語が近く（4問以内）に続かないように並べ替え。解答後の解説に「いっしょに覚えたい関連語」（同じ語族の単語の品詞と意味）を表示。'],
   ['2.21.0','2026-12-04','連続記録を「学習の継続日数」に変更。目標を達成しなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は連続記録が続く（単語だけ・長文だけが目標の場合はその片方だけでOK）。記念アイテムも継続日数でもらえる。'],
@@ -702,13 +707,14 @@ Object.values(V.cards).forEach(c => { if (typeof c.due === 'string'){ const map 
 let customWords = load(KEY_CW, []);
 const saveV = () => save(KEY_V, V);
 const parseExt = () => (parseExt.c = parseExt.c || (window.WORDS_EXT || []).map(l => { const f = l.split('|'); if (f.length < 5) return null; const sn = (f[5] || '').split(';').filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }); return [f[0], f[1], f[2], f[3], f[4], sn.length ? sn : null]; }).filter(Boolean));
-const words = () => (words.c = words.c || (() => { const m = new Map(); (window.WORDS || []).concat(parseExt(), customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; })());
+const parseF = () => (parseF.c = parseF.c || (window.WORDS_F || []).map(l => { const f = l.split('|'); if (f.length < 5) return null; const sn = (f[5] || '').split(';').filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1)]; }); return [f[0], f[1], f[2], f[3], f[4], sn.length ? sn : null]; }).filter(Boolean));
+const words = () => (words.c = words.c || (() => { const m = new Map(); (window.WORDS || []).concat(parseExt(), parseF(), customWords).forEach(w => { if (Array.isArray(w) && w[0] && !m.has(w[0].toLowerCase())) m.set(w[0].toLowerCase(), w); }); return [...m.values()]; })());
 const wordMap = () => new Map(words().map(w => [w[0].toLowerCase(), w]));
 const today = () => bizKey();
 const ansOf = w => (w[3].match(/\{([^}]+)\}/) || [, w[0]])[1];
 const isWeak = c => c && (c.miss || 0) >= WEAK_MISS;
 /* キーを押したときの反応：sound（音）／vib（振動・Androidのみ）／off。古い設定（音を出さない）は off として扱う */
-const kfb = () => V.set.kfb || (V.set.kclick === false ? 'off' : 'sound');
+const kfb = () => { const k = V.set.kfb || (V.set.kclick === false ? 'off' : 'sound'); return k === 'vib' && !('vibrate' in navigator) ? 'sound' : k; };
 /* 今日の学習の通し番号：途中で終了しても、日付が変わるまで（午前3時）続きの番号から数える */
 /* 右上の番号は「今日の学習」の単語数（間違えずに正解した数）と同じにする */
 const dayDone = () => { const lg = V.log[today()]; return lg ? (lg.nw||0) + (lg.rv||0) : 0; };
@@ -778,6 +784,21 @@ function fanfare(short){
     [96,100,103,108].forEach((n, i) => note(n, 2.2 + i * .07, .25, 'sine', .04));
     return () => { try { out.gain.setTargetAtTime(0, ac.currentTime, .05); } catch(e) {} };
   } catch (e) { return null; }
+}
+/* 音声入力（ファミリー版）：英語で発音して、答えと同じ単語なら入力したのと同じ扱い */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const normSay = t => String(t).toLowerCase().replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ').trim();
+function listen(ans, cb, state){
+  if (!SR) return cb(null);
+  try { speechSynthesis.cancel(); } catch(e) {}
+  const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5; let got = false;
+  const a = normSay(ans), flat = x => x.replace(/[ '-]/g, '');
+  r.onresult = e => { got = true; const alts = [...e.results[0]].map(x => normSay(x.transcript));
+    const hit = alts.some(t => flat(t) === flat(a) || (' ' + t + ' ').includes(' ' + a + ' '));
+    cb(hit ? true : (alts[0] || null)); };
+  r.onerror = e => { if (!got){ got = true; cb(e && (e.error === 'not-allowed' || e.error === 'service-not-allowed') ? false : null); } };
+  r.onend = () => { state && state(false); if (!got) cb(null); };
+  state && state(true); try { r.start(); } catch(e) { state && state(false); cb(null); }
 }
 function speak(t, done){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; if (done){ u.onend = u.onerror = () => done(); } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) { if (done) done(); } }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
@@ -913,8 +934,10 @@ function buildQ(want){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
   const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => a[1].due - b[1].due).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
   /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
-  const pool = words().filter(w => !V.cards[w[0].toLowerCase()]);
-  for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let pool = shuf(words().filter(w => !V.cards[w[0].toLowerCase()]));
+  /* ファミリー版：高校レベルの基本語（TOEICに出やすい順）を先に。上位の候補の中でシャッフルする */
+  if (FAMILY && (window.WORDS_F || []).length){ const fk = new Set((window.WORDS_F).map(l => l.split('|')[0].toLowerCase())); const basic = parseF().filter(w => !V.cards[w[0].toLowerCase()]); const head = shuf(basic.slice(0, Math.max(pl.nw * 3, 30))).concat(basic.slice(Math.max(pl.nw * 3, 30))); pool = head.concat(pool.filter(w => !fk.has(w[0].toLowerCase()))); }
   const pick = [], skip = [];
   for (const w of pool){ if (pick.length >= pl.nw) break; if (pick.some(o => sameFamily(o, w) || closeMeaning(o, w))) { if (skip.length < pl.nw) skip.push(w); continue; } pick.push(w); }
   while (pick.length < pl.nw && skip.length) pick.push(skip.shift());
@@ -1020,7 +1043,7 @@ function vcard(){
     <p class="vsent">${sent}</p>
     <p class="vja">${esc(w[4])}</p>
     <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.length}文字）<span id="hintTxt"></span></p>
-    <form id="vf" autocomplete="off" novalidate><div id="vin" class="vin ro" role="textbox" aria-readonly="true" tabindex="-1" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
+    <form id="vf" autocomplete="off" novalidate><div class="vinrow"><div id="vin" class="vin ro" role="textbox" aria-readonly="true" tabindex="-1" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div>${FAMILY && SR ? '<button type="button" class="micb" id="mic" aria-label="発音で答える">🎤<small>発音</small></button>' : ''}</div><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
     <div id="fb"></div>
   </div></main>`;
   const inp = $('#vin'), msg = $('#msg');
@@ -1085,6 +1108,10 @@ function vcard(){
     document.addEventListener('keydown', onKey);
   }
   $('#hint').onclick = () => { it.hints = Math.min(ans.length - 1, it.hints + 1); $('#hintTxt').textContent = `　ヒント：${ans.slice(0, it.hints)}${'_'.repeat(ans.length - it.hints)}`; inp.focus(); };
+  if ($('#mic')) $('#mic').onclick = () => listen(ans, heard => {
+    if (heard === true){ inp.value = ans; inp.dispatchEvent(new Event('input')); $('#vf').requestSubmit ? $('#vf').requestSubmit() : $('#vf').dispatchEvent(new Event('submit', {cancelable: true})); return; }
+    msg.className = 'vmsg x'; msg.innerHTML = heard === false ? 'マイクが使えません。スマホの設定で、このアプリ（ブラウザ）のマイクを許可してください。iPhone は「設定 → Safari → マイク」、Android は「設定 → アプリ → Chrome → 権限 → マイク」です。' : heard ? `聞き取れた言葉：<b>${esc(heard)}</b>　答えと違うようです。もう一度話すか、キーボードで入力してください（ミスには数えません）。` : 'うまく聞き取れませんでした。もう一度ボタンを押して、はっきり発音してください。';
+  }, st => { const b = $('#mic'); if (b) b.classList.toggle('on', !!st); b.querySelector('small').textContent = st ? '聞いてる' : '発音'; });
   $('#reveal').onclick = () => { it.revealed = true; speak(ans); msg.className = 'vmsg x'; msg.innerHTML = `答えは <b>${esc(ans)}</b>。スペルを入力してから次へ進みましょう。`; inp.value = ''; inp.focus(); };
   let composing = false;
   inp.addEventListener('compositionstart', () => composing = true);
@@ -1862,7 +1889,7 @@ function goalStatus(){
   records.forEach(r => { if (bizKey(r.at) !== k) return; const st = setById(r.id); if (!st) return; st.kind === 'practice' ? p++ : st.kind === 'triple' ? t++ : d++; });
   const lg = V.log[k] || {nw:0, rv:0}; const vn = (lg.nw||0) + (lg.rv||0);
   const mpDone = p >= P.np && d >= P.nd && t >= P.nt, vcDone = vn >= V.set.count;
-  const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : (mpDone && vcDone);
+  const done = G.goal === 'mp' ? mpDone : G.goal === 'vocab' ? vcDone : FAMILY ? ((MPN() > 0 && mpDone) || vcDone) : (mpDone && vcDone);
   return {p, d, t, vn, mpDone, vcDone, done};
 }
 function checkGoal(){
@@ -1872,7 +1899,7 @@ function checkGoal(){
   if (G.days[k]) return; const g = goalStatus();
   if (!g.done){
     /* 「長文と単語の両方」が目標のとき、片方だけ達成した時点でも短いソングでお祝いする（それぞれ1日1回） */
-    if (G.goal === 'both'){
+    if (G.goal === 'both' && !FAMILY){
       G.part = (G.part && G.part.d === k) ? G.part : {d: k};
       const hit = g.vcDone && !G.part.vc ? 'vc' : g.mpDone && !G.part.mp ? 'mp' : '';
       if (hit){ G.part[hit] = 1; saveG(); fanfare(true);
@@ -2075,14 +2102,14 @@ function settingsPage(from){
       <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
       <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
-    <div class="field"><span>キーを押したときの反応</span><div class="tabs" style="margin:0">${[['sound','音（パカ）'],['vib','振動'],['off','なし']].map(([k,t]) => `<button class="tab" data-kfb="${k}" aria-pressed="${kfb()===k}">${t}</button>`).join('')}</div><span class="hint">スマートフォン本体のキーボード音は、ブラウザのアプリからは鳴らせないため、アプリで作った音を使っています。振動はAndroidだけで使えます（iPhoneでは振動しません）。</span></div>
+    <div class="field"><span>キーを押したときの反応</span><div class="tabs" style="margin:0">${[['sound','音（パカ）'],['vib','振動'],['off','なし']].filter(([k]) => k !== 'vib' || 'vibrate' in navigator).map(([k,t]) => `<button class="tab" data-kfb="${k}" aria-pressed="${kfb()===k}">${t}</button>`).join('')}</div><span class="hint">スマートフォン本体のキーボード音は、ブラウザのアプリからは鳴らせないため、アプリで作った音を使っています。振動はAndroidだけで使えます（iPhoneでは振動しません）。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> 答え合わせとお祝いの音を出す（ピンポン・ブッ・目標達成のソング）</label></div>
     <div class="field"><span>単語の追加</span><span class="hint">JSON（[見出し語, 品詞, 意味, 例文 {答え}, 和訳] の配列）を貼り付けて追加できます。</span>
       <textarea id="vaddTxt" aria-label="単語データ" placeholder='[["reimburse","動","払い戻す","You will be {reimbursed} within a week.","1週間以内に払い戻されます。"]]'></textarea><div><button class="btn plain" id="vaddOk">単語を追加する</button></div></div></section>`;
   const scSec = `<section id="s-score"><h2>TOEICの点数と目標</h2>${scoreFields('st')}<div><button class="btn plain" id="stScoreOk">点数を保存する</button></div></section>`;
   const gSec = `<section><h2>毎日の目標</h2>
     <div class="field"><span>何をしたら「今日は達成」にするか</span>
-      ${[['both','長文と単語の両方'],['mp','長文だけ'],['vocab','単語だけ']].map(([k,t]) => `<label class="setrow" style="margin:2px 0"><input type="radio" name="goal" value="${k}" ${G.goal===k?'checked':''}> ${t}</label>`).join('')}
+      ${[['both', FAMILY ? '長文か単語のどちらか1つ' : '長文と単語の両方'],['mp','長文だけ'],['vocab','単語だけ']].map(([k,t]) => `<label class="setrow" style="margin:2px 0"><input type="radio" name="goal" value="${k}" ${G.goal===k?'checked':''}> ${t}</label>`).join('')}
       <span class="hint">長文は上で選んだセット数、単語は「1回の出題数」が1日の目標です。達成すると、お祝いの画面が出てペットが育ちます。連続記録は学習の継続日数です。目標に届かなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は続きます。3日・1週間・2週間・1か月・3か月・6か月・1年の連続学習で、記念のアイテムがもらえます。</span></div></section>`;
   const rSec = `<section><h2>リマインダー（忘れ防止）</h2>
     <div class="field"><span>毎日の通知時刻</span><input type="time" id="rt" value="${esc(G.rem)}"></div>
