@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1f2a6b"/><rect x="96" y="110" width="200" height="260" rx="18" fill="#fff"/><rect x="216" y="150" width="200" height="260" rx="18" fill="#fff" stroke="#1f2a6b" stroke-width="12"/><rect x="246" y="200" width="140" height="22" rx="6" fill="#fff06a"/><rect x="246" y="245" width="120" height="14" rx="7" fill="#c9cde0"/><rect x="246" y="280" width="140" height="14" rx="7" fill="#c9cde0"/><rect x="126" y="160" width="60" height="14" rx="7" fill="#c9cde0"/><path d="M250 330 l40 40 l90 -100" fill="none" stroke="#d8381f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3c94"/><stop offset="1" stop-color="#131a4a"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0ae22"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g fill="#fff" opacity=".85"><circle cx="96" cy="110" r="3.5"/><circle cx="452" cy="170" r="3"/><circle cx="86" cy="300" r="2.5"/><circle cx="440" cy="400" r="2.5"/></g>
+<path d="M118 196l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="url(#gd)"/>
+<!-- back legs (shadow) -->
+<path d="M228 300 L200 326 L210 356 L198 358 L186 326 L214 292Z" fill="#cdd6fb"/>
+<path d="M330 320 L322 372 L330 410 L314 412 L306 372 L314 318Z" fill="#cdd6fb"/>
+<!-- far wing -->
+<path d="M300 214 C292 150 306 98 342 58 C346 96 362 108 384 100 C378 132 394 144 418 136 C406 170 424 180 444 176 C414 212 362 226 300 214Z" fill="#b9c6fb"/>
+<!-- tail -->
+<path d="M394 238 C440 232 468 270 456 320 C448 300 436 290 420 290 C434 312 432 340 414 356 C412 326 404 300 392 286Z" fill="url(#gd)"/>
+<!-- horse -->
+<path fill="#fff" d="M140 168 C134 160 136 148 146 140 L188 100 L192 76 L206 98 C228 104 246 130 258 160 C270 186 284 204 300 212 C340 214 372 220 392 234 C414 250 416 290 400 312 L398 360 L410 408 L392 412 L384 364 C380 344 372 330 366 322 L352 330 L350 370 L360 410 L342 412 L332 372 C328 352 326 336 320 328 C290 334 256 330 240 318 C228 312 220 304 214 296 L184 312 L188 340 L174 344 L168 314 C190 296 196 284 200 270 C194 252 198 232 206 212 C200 196 196 186 190 178 C178 180 160 182 150 178 C144 176 140 172 140 168Z"/>
+<!-- mane -->
+<path d="M200 96 C232 96 254 124 266 156 C276 182 290 200 304 210 C278 210 262 196 252 176 C258 194 256 206 248 214 C240 190 236 168 226 148 C220 132 210 112 200 96Z" fill="url(#gd)"/>
+<!-- near wing -->
+<path d="M282 222 C266 156 278 96 318 50 C322 92 340 106 364 98 C358 132 376 146 402 136 C392 172 410 184 432 178 C404 222 344 240 282 222Z" fill="#fff"/>
+<path d="M296 214 C290 168 300 124 322 84 M312 218 C320 178 340 148 364 124 M328 222 C350 196 376 180 404 166" stroke="#b9c6fb" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="168" cy="136" r="6.5" fill="#131a4a"/>
+<path d="M146 158 q4 3 8 0" stroke="#131a4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<text x="256" y="478" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62" text-anchor="middle" fill="url(#gd)" letter-spacing="3">TOEIC</text>
+</svg>

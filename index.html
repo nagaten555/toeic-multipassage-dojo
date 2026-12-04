@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f2a6b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="マルチプル">
+<meta name="apple-mobile-web-app-title" content="TOEIC対策">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>マルチプルパッセージ</title>
+<title>TOEIC対策</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -142,6 +142,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .mnav{background:var(--band);padding-top:env(safe-area-inset-top,0px)}
 .mnav .wrap{display:flex;gap:6px;padding-block:10px 0}
+.mnav .brand{display:flex;align-items:center;gap:6px;color:#fff;font-weight:900;font-size:15px;margin-right:auto;padding-bottom:6px}.mnav .brand svg{width:34px;height:34px;flex:none}
 .mnav button{background:transparent;border:0;color:rgba(255,255,255,.7);font-weight:700;padding:8px 14px;border-radius:10px 10px 0 0;min-height:44px}
 .mnav button[aria-current=true]{background:rgba(255,255,255,.12);color:#fff}
 .bars.light .track{background:rgba(255,255,255,.12);border-color:transparent}
@@ -275,8 +276,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.22.0';
+const APP_VERSION = '2.23.0';
 const CHANGELOG = [
+  ['2.23.0','2026-12-04','アプリ名を「TOEIC対策」に変更し、アイコンをペガサスのデザインに変更。'],
   ['2.22.0','2026-12-04','単語：新しい単語をランダムに選び、同じ語族（employ / employer など）や意味の近い単語が近く（4問以内）に続かないように並べ替え。解答後の解説に「いっしょに覚えたい関連語」（同じ語族の単語の品詞と意味）を表示。'],
   ['2.21.0','2026-12-04','連続記録を「学習の継続日数」に変更。目標を達成しなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は連続記録が続く（単語だけ・長文だけが目標の場合はその片方だけでOK）。記念アイテムも継続日数でもらえる。'],
   ['2.20.0','2026-12-03','単語：学習時間を毎回記録し、目標を達成するまでに実際にかかった時間（直近7回の平均ペース）から目安の時間を自動で補正。'],
@@ -332,7 +334,8 @@ const CHANGELOG = [
   ['1.0.0','2026-12-03','マルチプルパッセージ練習（ダブル5・トリプル5セット）、記録・正答率・アドバイス。']
 ];
 let mode = 'mp';
-function navHtml(){ return `<nav class="mnav"><div class="wrap"><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button></div></nav>`; }
+const PEG_SVG = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"> <defs> <linearGradient id="pgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3c94"/><stop offset="1" stop-color="#131a4a"/></linearGradient> <linearGradient id="pggd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0ae22"/></linearGradient> </defs> <rect width="512" height="512" rx="112" fill="url(#pgbg)"/> <g fill="#fff" opacity=".85"><circle cx="96" cy="110" r="3.5"/><circle cx="452" cy="170" r="3"/><circle cx="86" cy="300" r="2.5"/><circle cx="440" cy="400" r="2.5"/></g> <path d="M118 196l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="url(#pggd)"/> <path d="M228 300 L200 326 L210 356 L198 358 L186 326 L214 292Z" fill="#cdd6fb"/> <path d="M330 320 L322 372 L330 410 L314 412 L306 372 L314 318Z" fill="#cdd6fb"/> <path d="M300 214 C292 150 306 98 342 58 C346 96 362 108 384 100 C378 132 394 144 418 136 C406 170 424 180 444 176 C414 212 362 226 300 214Z" fill="#b9c6fb"/> <path d="M394 238 C440 232 468 270 456 320 C448 300 436 290 420 290 C434 312 432 340 414 356 C412 326 404 300 392 286Z" fill="url(#pggd)"/> <path fill="#fff" d="M140 168 C134 160 136 148 146 140 L188 100 L192 76 L206 98 C228 104 246 130 258 160 C270 186 284 204 300 212 C340 214 372 220 392 234 C414 250 416 290 400 312 L398 360 L410 408 L392 412 L384 364 C380 344 372 330 366 322 L352 330 L350 370 L360 410 L342 412 L332 372 C328 352 326 336 320 328 C290 334 256 330 240 318 C228 312 220 304 214 296 L184 312 L188 340 L174 344 L168 314 C190 296 196 284 200 270 C194 252 198 232 206 212 C200 196 196 186 190 178 C178 180 160 182 150 178 C144 176 140 172 140 168Z"/> <path d="M200 96 C232 96 254 124 266 156 C276 182 290 200 304 210 C278 210 262 196 252 176 C258 194 256 206 248 214 C240 190 236 168 226 148 C220 132 210 112 200 96Z" fill="url(#pggd)"/> <path d="M282 222 C266 156 278 96 318 50 C322 92 340 106 364 98 C358 132 376 146 402 136 C392 172 410 184 432 178 C404 222 344 240 282 222Z" fill="#fff"/> <path d="M296 214 C290 168 300 124 322 84 M312 218 C320 178 340 148 364 124 M328 222 C350 196 376 180 404 166" stroke="#b9c6fb" stroke-width="5" fill="none" stroke-linecap="round"/> <circle cx="168" cy="136" r="6.5" fill="#131a4a"/> <path d="M146 158 q4 3 8 0" stroke="#131a4a" stroke-width="3" fill="none" stroke-linecap="round"/> <text x="256" y="478" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62" text-anchor="middle" fill="url(#pggd)" letter-spacing="3">TOEIC</text> </svg>`;
+function navHtml(){ return `<nav class="mnav"><div class="wrap"><span class="brand">${PEG_SVG}<span>TOEIC対策</span></span><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button></div></nav>`; }
 function bindNav(){ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; save('mpdojo.mode', mode); window.scrollTo(0,0); mode === 'vocab' ? vhome() : home(); }); }
 function verHtml(){ return `<details class="ver"><summary>バージョン ${APP_VERSION}（更新履歴）</summary>${CHANGELOG.map(([v,d,t]) => `<p><b>${v}</b>（${d}）${esc(t)}</p>`).join('')}<p>更新しても学習記録はそのまま引き継がれます。</p></details>`; }
 /* 目標スコア：最初の設定（と設定画面）で入力した値を使う。未入力のときは初期値 */
@@ -2042,13 +2045,13 @@ const calLocal = d => `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}
 function remText(){ const parts = []; if (G.goal !== 'vocab' && MPN()) parts.push(`長文 練習${P.np}・ダブル${P.nd}・トリプル${P.nt}`); if (G.goal !== 'mp') parts.push(`単語 ${V.set.count}語`); return `今日の目標：${parts.join('、')}\n${APP_URL}`; }
 function gcalUrl(){
   const d = nextAt(), e = new Date(d.getTime() + 10*MIN); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(_) {}
-  const q = new URLSearchParams({action:'TEMPLATE', text:'TOEIC 学習（マルチプルパッセージ）', details: remText(), dates: `${calLocal(d)}/${calLocal(e)}`, recur:'RRULE:FREQ=DAILY'}); if (tz) q.set('ctz', tz);
+  const q = new URLSearchParams({action:'TEMPLATE', text:'TOEIC 学習（TOEIC対策）', details: remText(), dates: `${calLocal(d)}/${calLocal(e)}`, recur:'RRULE:FREQ=DAILY'}); if (tz) q.set('ctz', tz);
   return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
 function icsText(){
   const d = nextAt(), now = new Date(); const stamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const desc = remText().replace(/\n/g, '\\n');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mpdojo//JA','BEGIN:VEVENT',`UID:mpdojo-daily-${stamp}@mpdojo`,`DTSTAMP:${stamp}`,`DTSTART:${calLocal(d)}`,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:TOEIC 学習（マルチプルパッセージ）',`DESCRIPTION:${desc}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:TOEIC 学習の時間です','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mpdojo//JA','BEGIN:VEVENT',`UID:mpdojo-daily-${stamp}@mpdojo`,`DTSTAMP:${stamp}`,`DTSTART:${calLocal(d)}`,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:TOEIC 学習（TOEIC対策）',`DESCRIPTION:${desc}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:TOEIC 学習の時間です','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 
 /* 設定ページ（長文・単語それぞれのボタンから開く） */
