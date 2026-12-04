@@ -225,9 +225,9 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .petcard .pv{width:96px;height:96px;cursor:pointer}@media(min-width:700px){.petcard .pv{width:130px;height:130px}}
 .petcard h3{margin:0 0 2px;font-size:18px}
 .gl{display:grid;gap:6px;margin:8px 0 0;font-size:14px}
-.gl div{display:grid;grid-template-columns:2.6em minmax(3em,1fr) auto;gap:8px;align-items:center}
+.gl>div{display:grid;grid-template-columns:2.6em minmax(3em,1fr) auto;gap:8px;align-items:center}
 .gl .track{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:5px;overflow:hidden}
-.gl .fill{height:100%;background:var(--ok)}
+.gl .fill{display:block;height:100%;background:var(--ok)}
 .bubble{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:14px;margin-top:4px}
 .shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .troph{display:inline-flex;flex-direction:column;align-items:center;min-width:3.6em;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:var(--paper)}
@@ -292,9 +292,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.26.1';
+const APP_VERSION = '2.26.2';
 const CHANGELOG = [
   ['2.25.1 F','2026-12-04','高校レベルの基本単語を483語追加（ファミリー版の追加単語は合計840語）。'],
+  ['2.26.2','2026-12-04','ペット欄の「今日の目標」バーが、達成しても3分の1しか伸びない表示の不具合を修正。'],
   ['2.26.1','2026-12-04','ペット：問題を解いている間は出てこないように。単語は解答後の解説画面でだけ顔を出します（長文は採点後）。'],
   ['2.26.0','2026-12-04','単語：復習が必要な単語を優先して出題。復習間隔が短い単語（まだ覚えきれていない単語）から順に出し、その間に新語を混ぜます（新語は最大2割）。'],
   ['2.25.1','2026-12-04','単語：キーボードに「空白」キーを追加（check in などの2語の答えを入力できるように）。空白を入れ忘れても正解扱い。'],
