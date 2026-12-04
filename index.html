@@ -274,8 +274,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.20.0';
+const APP_VERSION = '2.21.0';
 const CHANGELOG = [
+  ['2.21.0','2026-12-04','連続記録を「学習の継続日数」に変更。目標を達成しなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は連続記録が続く（単語だけ・長文だけが目標の場合はその片方だけでOK）。記念アイテムも継続日数でもらえる。'],
   ['2.20.0','2026-12-03','単語：学習時間を毎回記録し、目標を達成するまでに実際にかかった時間（直近7回の平均ペース）から目安の時間を自動で補正。'],
   ['2.19.0','2026-12-03','練習・ダブル・トリプルそれぞれに1日の目標数を設定できるように（設定→長文問題、初期値は各1）。練習も今日の目標に入る。「今日の練習を始める」で練習→ダブル→トリプルの順に出題。'],
   ['2.18.0','2026-12-03','練習モードを追加（練習・ダブル・トリプルの3クラス）。練習は文書1→文書2→2つをつなぐ問題の順に、文書ごとに区切って解く。練習問題30セット（P001〜P030・90問）。解答後に復習のしかた（精読の手順）を表示。本文と日本語訳を1段落ずつ交互に表示し、「精読モード」では訳をぼかしてタップで1段落ずつ確認できる。'],
@@ -451,7 +452,7 @@ function home(){
       <div class="stats">
         <div class="stat"><b>${s.acc ?? '—'}${s.acc!=null?'%':''}</b><span>総合正答率（${s.n}問）</span></div>
         <div class="stat"><b>${s.crossAcc ?? '—'}${s.crossAcc!=null?'%':''}</b><span>複数文書をつなぐ問題</span></div>
-        <div class="stat"><b>${goalStreak()}日</b><span>連続で目標達成 ・ 今日 ${s.today}問</span></div>
+        <div class="stat"><b>${goalStreak()}日</b><span>連続学習 ・ 今日 ${s.today}問</span></div>
         <div class="stat"><b>${s.timeRatio!=null?Math.round(s.timeRatio*100)+'%':'—'}</b><span>解答時間 / 目標（直近5回）</span></div>
       </div>
       <div class="go">
@@ -1685,7 +1686,7 @@ function photoSvg(ph){
     <rect x="0" y="0" width="220" height="200" rx="6" fill="#fffdf8"/><rect x="0.5" y="0.5" width="219" height="199" rx="6" fill="none" stroke="#e4dccb"/>
     <svg x="10" y="10" width="200" height="140" viewBox="0 0 200 140">${sceneBg(ph.sp, ph.sc)}<g transform="translate(40 18) scale(1)"><g transform="${scale}">${petG(p, ph.st, 'happy', 1, true)}</g></g></svg>
     <text x="110" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2118" font-family="sans-serif">${esc(ph.name)}・${esc(SCENES[ph.sp][ph.sc])}</text>
-    <text x="110" y="188" text-anchor="middle" font-size="10" fill="#7a7466" font-family="sans-serif">${esc(ph.d)}　${ph.streak}日連続達成の日</text></svg>`;
+    <text x="110" y="188" text-anchor="middle" font-size="10" fill="#7a7466" font-family="sans-serif">${esc(ph.d)}　${ph.streak}日連続学習の日</text></svg>`;
 }
 
 /* ---------- 毎日の目標・連続達成・ペット・設定 ---------- */
@@ -1763,11 +1764,23 @@ function applyTheme(){
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t[1];
 }
 
+/* 連続記録＝学習の継続日数。目標達成の日、または「単語5問以上＋長文1セット（練習なら3問）以上」の日を数える */
+const MIN_VOCAB = 5, MIN_MPQ = 3;
+function studyDays(){
+  const mp = {};
+  records.forEach(r => { if (r.ok && r.ok.length >= MIN_MPQ) mp[bizKey(r.at)] = 1; });
+  const ok = Object.assign({}, G.days);
+  const keys = new Set(Object.keys(mp).concat(Object.keys(V.log)));
+  keys.forEach(k => { const l = V.log[k] || {}; const vq = (l.ok||0) + (l.ng||0) >= MIN_VOCAB;
+    if (G.goal === 'vocab' ? vq : G.goal === 'mp' ? mp[k] : (vq && mp[k])) ok[k] = 1; });
+  return ok;
+}
 function goalStreak(){
-  let n = 0; const d = bizDate(); if (!G.days[dayKey(d)]) d.setDate(d.getDate()-1);
-  while (G.days[dayKey(d)]) { n++; d.setDate(d.getDate()-1); }
+  const S = studyDays(); let n = 0; const d = bizDate(); if (!S[dayKey(d)]) d.setDate(d.getDate()-1);
+  while (S[dayKey(d)]) { n++; d.setDate(d.getDate()-1); }
   return n;
 }
+const studiedToday = () => !!studyDays()[today()];
 const totalDays = () => Object.keys(G.days).length;
 const growthDays = () => Object.keys(G.days).filter(k => !G.reset || k > G.reset).length;
 function petStage(total = growthDays()){
@@ -1807,7 +1820,10 @@ function goalStatus(){
   return {p, d, t, vn, mpDone, vcDone, done};
 }
 function checkGoal(){
-  const k = today(); if (G.days[k]) return; const g = goalStatus();
+  const k = today();
+  /* 継続日数で記念アイテム（目標を達成しなかった日も、最低ラインを満たせば連続記録が続く） */
+  if (!G.days[k] && studiedToday()){ const sk = goalStreak(); const nt = MILES.filter(m => sk >= m && !G.tro[m]); if (nt.length){ nt.forEach(m => G.tro[m] = k); saveG(); fanfare(true); toast(`${TROPHY[nt[nt.length-1]][0]} ${mileName(nt[nt.length-1])}連続学習！ ${TROPHY[nt[nt.length-1]][1]}を手に入れました`); } }
+  if (G.days[k]) return; const g = goalStatus();
   if (!g.done){
     /* 「長文と単語の両方」が目標のとき、片方だけ達成した時点でも短いソングでお祝いする（それぞれ1日1回） */
     if (G.goal === 'both'){
@@ -1839,12 +1855,12 @@ function petCard(){
   if (G.resetNote) msg = '長いあいだ会えなかったので、卵にもどってしまいました…。また今日から育てよう！';
   else if (st.i <= 1) msg = mood === 'happy' ? '卵が少し動いた気がする…！' : '毎日目標を達成すると、卵がかえります。';
   else msg = mood === 'happy' ? '今日の目標達成！ ありがとう！' : mood === 'limp' ? '3日以上会えなくて、ぐったり…。勉強すると元気になるよ' : mood === 'sad' ? '昨日は会えなくてさみしかった…' : late ? 'もうすぐ今日が終わるよ。あと少し！' : '今日もいっしょにがんばろう！';
-  const shelf = MILES.map(n => { const [e, name] = TROPHY[n]; const got = G.tro[n]; return `<span class="troph${got ? '' : ' lock'}" title="${got ? name : `${mileName(n)}連続で達成するともらえます`}"><b>${e}</b>${mileName(n)}</span>`; }).join('');
+  const shelf = MILES.map(n => { const [e, name] = TROPHY[n]; const got = G.tro[n]; return `<span class="troph${got ? '' : ' lock'}" title="${got ? name : `${mileName(n)}連続で学習するともらえます`}"><b>${e}</b>${mileName(n)}</span>`; }).join('');
   const vname = st.i >= 2 ? SPECIES[G.sp].v[G.v].n : `${SPECIES[G.sp].name}の卵`;
   return `<div class="wrap"><section class="petcard" aria-label="ペット">
     <div class="pv" id="pet" role="button" aria-label="ペットをなでる">${petSvgOf(petNow(), st.i, mood, sizeBonus(), vname)}</div>
     <div><h3>${esc(nm)}　<span class="muted">${esc(vname)}・${esc(st.name)}</span></h3>
-      <div class="muted">${streak}日連続・育てた日数 ${total}日${st.next ? `・あと${st.next}日で成長` : ''}</div>
+      <div class="muted">${streak}日連続学習・育てた日数 ${total}日${st.next ? `・あと${st.next}日で成長` : ''}</div>
       <span class="bubble">${esc(msg)}</span>
       <div class="gl">${goalRows(g)}</div>
       <div class="shelf">${shelf}<button class="troph" id="albumBtn" style="cursor:pointer"><b>📷</b>アルバム ${G.album.length}</button></div></div></section></div>`;
@@ -1877,7 +1893,7 @@ function celebrate(streak, newT, grown, ph){
   const el = document.createElement('div'); el.className = 'cele'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'お祝い');
   el.innerHTML = `${conf}<div class="in">
     <p>${mile ? 'おめでとうございます！' : '今日の目標を達成しました'}</p>
-    <h2>${mile ? `${mileName(streak)}連続達成！` : `${streak}日連続達成！`}</h2>
+    <h2>${mile ? `${mileName(streak)}連続学習！` : `${streak}日連続学習中！`}</h2>
     ${grown ? `<p class="newt">${esc(nm)}が「${esc(grown.name)}」に成長しました</p><br>` : ''}
     ${newT.map(n => `<p class="newt">${TROPHY[n][0]} ${TROPHY[n][1]} を手に入れました</p>`).join('<br>')}
     <p style="margin-top:10px">${esc(nm)}から写真が届きました</p>
@@ -2021,7 +2037,7 @@ function settingsPage(from){
   const gSec = `<section><h2>毎日の目標</h2>
     <div class="field"><span>何をしたら「今日は達成」にするか</span>
       ${[['both','長文と単語の両方'],['mp','長文だけ'],['vocab','単語だけ']].map(([k,t]) => `<label class="setrow" style="margin:2px 0"><input type="radio" name="goal" value="${k}" ${G.goal===k?'checked':''}> ${t}</label>`).join('')}
-      <span class="hint">長文は上で選んだセット数、単語は「1回の出題数」が1日の目標です。達成すると、お祝いの画面が出てペットが育ちます。3日・1週間・2週間・1か月・3か月・6か月・1年の連続達成で、記念のアイテムがもらえます。</span></div></section>`;
+      <span class="hint">長文は上で選んだセット数、単語は「1回の出題数」が1日の目標です。達成すると、お祝いの画面が出てペットが育ちます。連続記録は学習の継続日数です。目標に届かなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は続きます。3日・1週間・2週間・1か月・3か月・6か月・1年の連続学習で、記念のアイテムがもらえます。</span></div></section>`;
   const rSec = `<section><h2>リマインダー（忘れ防止）</h2>
     <div class="field"><span>毎日の通知時刻</span><input type="time" id="rt" value="${esc(G.rem)}"></div>
     <div class="field"><div class="inl"><a class="btn red" id="gcal" href="${esc(gcalUrl())}" target="_blank" rel="noopener" style="text-decoration:none">Googleカレンダーに毎日の通知を登録</a><button class="btn plain" id="ics">カレンダー用ファイル（.ics）を保存</button></div>
