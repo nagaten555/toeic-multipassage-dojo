@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.25.1';
+const APP_VERSION = '2.26.0';
 const CHANGELOG = [
+  ['2.26.0','2026-12-04','単語：復習が必要な単語を優先して出題。復習間隔が短い単語（まだ覚えきれていない単語）から順に出し、その間に新語を混ぜます（新語は最大2割）。'],
   ['2.25.1','2026-12-04','単語：キーボードに「空白」キーを追加（check in などの2語の答えを入力できるように）。空白を入れ忘れても正解扱い。'],
   ['2.25.0','2026-12-04','ペットが画面の下を歩き回り、ときどき跳ねたり、吹き出しで話したりするように（続けるコツ・TOEICのコツ・今日の残り）。タップすると話す。勉強中はじゃまにならないよう、ときどき画面のはしから顔を出すだけ。設定でオフにできる。'],
   ['2.24.0','2026-12-04','claude.ai のリンクで長文の日本語訳と最新の問題が読み込まれていなかった点を修正。'],
@@ -814,9 +815,16 @@ function listen(ans, cb, state){
 function speak(t, done){ try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95; if (done){ u.onend = u.onerror = () => done(); } speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) { if (done) done(); } }
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
+const NEW_MIX = 20;
+function ratioHint(r, c){
+  if (r <= 0) return `新語だけを出題します（${c}語）。`;
+  const nw = Math.round(c * Math.min(100 - r, NEW_MIX) / 100);
+  return `復習が必要な単語を優先して、復習間隔が短い単語から出題します。` + (nw ? `新語は${c}語中 ${nw}語まで混ぜます（新語は最大${NEW_MIX}%）。` : '新語は混ぜません。') + '復習が足りないときは新語で補います。';
+}
 function plan(s, want = V.set.count - dayBase()){
-  let rv = Math.min(s.due, Math.round(want * V.set.ratio / 100)), nw = Math.min(s.unseen, want - rv);
-  if (rv + nw < want) rv = Math.min(s.due, want - nw);
+  /* 復習が必要な単語を優先。新語は設定の割合（ただし最大2割）だけ混ぜる。新語のみの設定ならそのとおり */
+  const nwShare = V.set.ratio <= 0 ? 1 : Math.min(100 - V.set.ratio, NEW_MIX) / 100;
+  let nw = Math.min(s.unseen, Math.round(want * nwShare)), rv = Math.min(s.due, want - nw);
   if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
   return {rv, nw};
 }
@@ -940,10 +948,12 @@ function spreadSimilar(q, from = 1){
   }
   return q;
 }
+/* 復習の順番：復習間隔が短い（まだ定着していない）単語から。同じなら間違いが多い順、期限が古い順 */
+const revOrder = (a, b) => (a.s || 0) - (b.s || 0) || (b.miss || 0) - (a.miss || 0) || a.due - b.due;
 /* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる） */
 function buildQ(want){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
-  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => a[1].due - b[1].due).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
+  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => revOrder(a[1], b[1])).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
   /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
   const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let pool = shuf(words().filter(w => !V.cards[w[0].toLowerCase()]));
@@ -2214,7 +2224,7 @@ function settingsPage(from){
     <div class="field"><span>復習と新語の割合</span>
       <div class="tabs" style="margin:0">${[[100,'復習のみ'],[75,'復習75%'],[50,'半々'],[25,'新語75%'],[0,'新語のみ']].map(([n,t]) => `<button class="tab" data-r="${n}" aria-pressed="${V.set.ratio==n}">${t}</button>`).join('')}</div>
       <div class="inl"><input type="range" id="vr" min="0" max="100" step="1" value="${V.set.ratio}" aria-label="復習の割合"><label>復習 <input type="number" id="vrn" min="0" max="100" value="${V.set.ratio}" inputmode="numeric">%</label></div>
-      <span class="hint" id="vrtxt">復習 ${V.set.ratio}%・新語 ${100 - V.set.ratio}%（${V.set.count}語なら 復習${Math.round(V.set.count*V.set.ratio/100)}語・新語${V.set.count - Math.round(V.set.count*V.set.ratio/100)}語）。どちらかが足りないときは、もう一方で補います。</span></div>
+      <span class="hint" id="vrtxt">${ratioHint(V.set.ratio, V.set.count)}</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vaudio" ${V.set.audio?'checked':''}> 答えたあとに例文を読み上げる</label></div>
     <div class="field"><span>キーを押したときの反応</span><div class="tabs" style="margin:0">${[['sound','音（パカ）'],['vib','振動'],['off','なし']].filter(([k]) => k !== 'vib' || 'vibrate' in navigator).map(([k,t]) => `<button class="tab" data-kfb="${k}" aria-pressed="${kfb()===k}">${t}</button>`).join('')}</div><span class="hint">スマートフォン本体のキーボード音は、ブラウザのアプリからは鳴らせないため、アプリで作った音を使っています。振動はAndroidだけで使えます（iPhoneでは振動しません）。</span></div>
     <div class="field"><label class="setrow" style="margin:0"><input type="checkbox" id="vkclick" ${V.set.kclick !== false ? 'checked' : ''}> 答え合わせとお祝いの音を出す（ピンポン・ブッ・目標達成のソング）</label></div>
@@ -2244,7 +2254,7 @@ function settingsPage(from){
   $('#np').onchange = e => { P.np = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nt').onchange = e => { P.nt = +e.target.value; saveP(); refreshCal(); refreshEst(); };
-  const ratioTxt = () => { const r = V.set.ratio, c = V.set.count, rv = Math.round(c*r/100); $('#vrtxt').textContent = `復習 ${r}%・新語 ${100-r}%（${c}語なら 復習${rv}語・新語${c-rv}語）。どちらかが足りないときは、もう一方で補います。`; document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r)); };
+  const ratioTxt = () => { const r = V.set.ratio, c = V.set.count, rv = Math.round(c*r/100); $('#vrtxt').textContent = ratioHint(r, c); document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r)); };
   const setRatio = v => { v = Math.max(0, Math.min(100, Math.round(+v || 0))); V.set.ratio = v; saveV(); $('#vr').value = v; $('#vrn').value = v; ratioTxt(); };
   $('#vr').oninput = e => setRatio(e.target.value);
   $('#vrn').onchange = e => setRatio(e.target.value);
