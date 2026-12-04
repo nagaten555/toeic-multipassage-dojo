@@ -176,6 +176,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .stepbar{display:flex;gap:6px;margin:4px 0 10px}.stepbar i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}.stepbar i.on{background:var(--red)}
 .stephint{background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-weight:600}
 .review{border:2px solid var(--red);border-radius:12px;padding:12px 16px;margin:0 0 18px;background:var(--card)}.review ol{margin:6px 0 0;padding-left:1.3em}.review li{margin:4px 0}
+.vfam{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0}.vfam ul{margin:4px 0 0;padding-left:1.2em}.vfam li{margin:2px 0}
 .vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
 .vkb{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vkb .kr{display:flex;justify-content:center;gap:5px;margin:0 auto 6px;max-width:560px}
@@ -274,8 +275,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
-const APP_VERSION = '2.21.0';
+const APP_VERSION = '2.22.0';
 const CHANGELOG = [
+  ['2.22.0','2026-12-04','単語：新しい単語をランダムに選び、同じ語族（employ / employer など）や意味の近い単語が近く（4問以内）に続かないように並べ替え。解答後の解説に「いっしょに覚えたい関連語」（同じ語族の単語の品詞と意味）を表示。'],
   ['2.21.0','2026-12-04','連続記録を「学習の継続日数」に変更。目標を達成しなくても、単語5問以上と長文1セット（練習なら3問）以上を解いた日は連続記録が続く（単語だけ・長文だけが目標の場合はその片方だけでOK）。記念アイテムも継続日数でもらえる。'],
   ['2.20.0','2026-12-03','単語：学習時間を毎回記録し、目標を達成するまでに実際にかかった時間（直近7回の平均ペース）から目安の時間を自動で補正。'],
   ['2.19.0','2026-12-03','練習・ダブル・トリプルそれぞれに1日の目標数を設定できるように（設定→長文問題、初期値は各1）。練習も今日の目標に入る。「今日の練習を始める」で練習→ダブル→トリプルの順に出題。'],
@@ -831,6 +833,10 @@ function vhome(){
   $('#vSet').onclick = () => settingsPage('vocab');
   bindPet();
 }
+function famHtml(w){
+  const f = familyOf(w); if (!f.length) return '';
+  return `<div class="vfam"><b>いっしょに覚えたい関連語（同じ語族）</b><ul>${[w].concat(f).map(o => { const c = V.cards[o[0].toLowerCase()]; return `<li><b>${esc(o[0])}</b> <span class="chip">${esc(o[1])}</span> ${esc(o[2])}${o === w ? '' : c ? '' : ' <span class="muted">（まだ出題されていない単語）</span>'}</li>`; }).join('')}</ul></div>`;
+}
 function sensesHtml(w){ return `<ul class="senses">${sensesOf(w).map(([p,m]) => `<li><span class="chip">${esc(p)}</span> ${esc(m)}</li>`).join('')}</ul>`; }
 function vlist(){
   cur = null;
@@ -859,11 +865,41 @@ function similarWord(x, y){
   if (mn >= 4 && (a.includes(b) || b.includes(a))) return true;
   return mn >= 5 && editOps(a, b).dist <= 2;
 }
-/* 出題順を並べ替え、似た単語が近く（2問以内）に続かないようにする */
+
+/* ---- 語族（succeed / successor / succession など同じ語から派生した単語） ---- */
+const FAM_SUF = ['fulness','ization','isation','ations','ically','ively','fully','ation','ition','ments','ities','ness','ment','tion','sion','ance','ence','ancy','ency','able','ible','ably','ibly','ical','ally','ship','ions','ful','ive','ion','ity','ant','ent','ize','ise','ers','ors','ees','ing','ous','ist','ism','ess','ly','er','or','ee','ed','es','al','ic','s','y','e'];
+const FAM_END = /^(s|es|d|ed|ing|r|er|or|ment|ness|ly|ful|fully|al|ally|ive|ion|ation|ance|ence|able|ity|ship|ee|ist|ism|ize|ous|ory)+$/;
+const FAM_KST = new Set([...'的者性化物品人事会用場所上下中大小一不行出入成定気方法間時日手本新見分高度合前']);
+function famStem(w){ let s = w.toLowerCase(), ch = true; while (ch){ ch = false; for (const x of FAM_SUF) if (s.endsWith(x) && s.length - x.length >= 4){ s = s.slice(0, -x.length); ch = true; break; } } return s; }
+function famKanji(w){ const out = new Set(); sensesOf(w).concat([[w[1], w[2]]]).forEach(([p, m]) => { if (p === '関連') return; (String(m).replace(/（[^）]*）/g, '').match(/[一-鿿]/g) || []).forEach(k => { if (!FAM_KST.has(k)) out.add(k); }); }); return out; }
+const FKC = new WeakMap(), fk = w => FKC.get(w) || (FKC.set(w, famKanji(w)), FKC.get(w));
+function sameFamily(a, b){
+  const x = a[0].toLowerCase(), y = b[0].toLowerCase(); if (x === y || /\s/.test(x) || /\s/.test(y)) return false;
+  const sx = famStem(x), sy = famStem(y); const [ss, ls] = sx.length <= sy.length ? [sx, sy] : [sy, sx];
+  if (!((sx === sy && ss.length >= 4) || (ss.length >= 5 && ls.startsWith(ss)))) {
+    const [sw, lw] = x.length <= y.length ? [x, y] : [y, x];
+    if (!(sw.length >= 4 && lw.startsWith(sw) && FAM_END.test(lw.slice(sw.length)))) return false;
+  }
+  const [sw, lw] = x.length <= y.length ? [x, y] : [y, x];
+  if (sw.length >= 4 && lw.startsWith(sw) && FAM_END.test(lw.slice(sw.length))) return true;
+  const ka = fk(a), kb = fk(b); for (const k of ka) if (kb.has(k)) return true; return false;
+}
+function familyOf(w){
+  familyOf.c = familyOf.c || new Map(); const key = w[0].toLowerCase(); if (familyOf.c.has(key)) return familyOf.c.get(key);
+  if (!familyOf.ix){ familyOf.ix = new Map(); words().forEach(o => { const k = o[0].toLowerCase().slice(0, 4); if (!familyOf.ix.has(k)) familyOf.ix.set(k, []); familyOf.ix.get(k).push(o); }); }
+  const out = (familyOf.ix.get(key.slice(0, 4)) || []).filter(o => sameFamily(w, o)).slice(0, 8);
+  familyOf.c.set(key, out); return out;
+}
+/* 意味が近い（日本語の意味の語が重なる）か */
+const MSC = new WeakMap(), mset = w => MSC.get(w) || (MSC.set(w, meanSet(w)), MSC.get(w));
+function closeMeaning(a, b){ const A = mset(a), B = mset(b); for (const t of A) if (B.has(t)) return true; return false; }
+/* 近くに並べたくない組み合わせ：つづりが似ている・同じ語族・意味が近い */
+const tooClose = (a, b) => similarWord(a[0], b[0]) || sameFamily(a, b) || closeMeaning(a, b);
+/* 出題順を並べ替え、似た単語・同じ語族・意味の近い単語が近く（4問以内）に続かないようにする */
 function spreadSimilar(q, from = 1){
   const key = it => it.w[0];
   for (let i = Math.max(1, from); i < q.length; i++){
-    const near = it => q.slice(Math.max(0, i - 2), i).some(o => similarWord(key(o), key(it)));
+    const near = it => q.slice(Math.max(0, i - 4), i).some(o => tooClose(o.w, it.w));
     if (!near(q[i])) continue;
     for (let j = i + 1; j < q.length; j++) if (!near(q[j])){ [q[i], q[j]] = [q[j], q[i]]; break; }
   }
@@ -873,7 +909,13 @@ function spreadSimilar(q, from = 1){
 function buildQ(want){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
   const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => a[1].due - b[1].due).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
-  const fresh = words().filter(w => !V.cards[w[0].toLowerCase()]).slice(0, pl.nw).map(w => ({w, isNew: true}));
+  /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
+  const pool = words().filter(w => !V.cards[w[0].toLowerCase()]);
+  for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const pick = [], skip = [];
+  for (const w of pool){ if (pick.length >= pl.nw) break; if (pick.some(o => sameFamily(o, w) || closeMeaning(o, w))) { if (skip.length < pl.nw) skip.push(w); continue; } pick.push(w); }
+  while (pick.length < pl.nw && skip.length) pick.push(skip.shift());
+  const fresh = pick.map(w => ({w, isNew: true}));
   // 復習と新語を交互に混ぜる
   const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
   while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
@@ -1115,6 +1157,7 @@ function vresult(it){
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
     ${idiomOf(w) ? `<p class="vidiom">熟語：<b>${esc(idiomOf(w))}</b>＝${esc(qMeaning(w))}<br><span class="muted">${esc(w[0])} は単独ではあまり使わず、前後の語といっしょに「${esc(idiomOf(w))}」の形で覚えましょう。</span></p>` : ''}
     <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '4回以上間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
+    ${famHtml(w)}
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
   /* 正解の「ピンポン」が鳴り終わってから例文全体を読み上げる */
