@@ -292,9 +292,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.27.1';
 const CHANGELOG = [
   ['2.25.1 F','2026-12-04','高校レベルの基本単語を483語追加（ファミリー版の追加単語は合計840語）。'],
+  ['2.27.1','2026-12-05','単語：5分後の単語を3回続けて間違えたら1分後に出題し、正解でも5分後にもう一度確認。今日の目標数に届いたら、その場で終了します（5分後の単語は目標に届く前に出しきります）。'],
   ['2.27.0','2026-12-05','単語：今日の目標数に届く前に、5分後の復習の単語をすべて出しきって正解させるように。終わりが近づくと、新しい単語より5分後の単語を先に出します。'],
   ['2.26.5','2026-12-05','単語：足りない文字の「_」の黄色い背景をなくし、赤い文字だけに。'],
   ['2.26.4','2026-12-05','単語：スペルミスで文字が足りないときは、足りない場所に色付きの「_」を表示。'],
@@ -1076,9 +1077,13 @@ const vPendingToday = () => { const wm = wordMap(), t = today(); return Object.k
    直前に答えた単語は、できるだけ1問あけてから出す */
 function vEndgame(c){
   const pend = vPendingToday(); if (!pend.length) return;
-  if ((c.target || 0) - dayDone() > pend.length + 2) return;
+  const rem = (c.target || 0) - dayDone();
+  if (rem > pend.length + 2) return;
   const wm = wordMap(), last = c.q[c.i - 1]?.w[0].toLowerCase(), ps = new Set(pend);
-  const rest = c.q.slice(c.i).filter(x => !ps.has(x.w[0].toLowerCase()));
+  /* 目標数に届いたあとは、残った5分後・1分後の単語だけを出す */
+  const rest = rem <= 0 ? [] : c.q.slice(c.i).filter(x => !ps.has(x.w[0].toLowerCase()));
+  /* 余裕がないとき（残りの数 ≦ 5分後の単語の数）は、1問あけずにすぐ出す */
+  if (rem <= pend.length && pend.length === 1){ c.q.length = c.i; c.q.push({w: wm.get(pend[0]), isNew: false}, ...rest); return; }
   c.q.length = c.i;
   const items = pend.map(k => ({w: wm.get(k), isNew: false}));
   if (items[0].w[0].toLowerCase() === last){ const f = items.shift(); if (items.length) items.splice(1, 0, f); else if (rest.length){ c.q.push(rest.shift(), f, ...rest); return; } else items.push(f); }
@@ -1093,7 +1098,8 @@ function vcard(){
     const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
   }
   vEndgame(c);
-  if (c.i >= c.q.length) return vend();
+  /* 目標数に届いて、5分後・1分後の単語も残っていなければ終了 */
+  if (c.i >= c.q.length || (dayDone() >= (c.target || 0) && !vPendingToday().length)) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
   /* 右上の番号：今日の学習単語数（間違えずに正解した数）/ 今日の目標数 */
@@ -1215,8 +1221,11 @@ function vresult(it){
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
   /* スペルミスが3回までなら、打ち直して正しく入力できれば正解扱い（4回間違えたら不正解扱い）。答えを見た場合は数えない */
   const okAfterMiss = it.miss > 0 && !it.revealed && it.miss <= MISS_OK;
-  const counted = !it.revealed && it.miss <= MISS_OK;
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
+  /* 1分後の確認（5分後の単語を3回続けて間違えたあと）は学習数に数えず、正解でも5分後にもう一度確かめる */
+  const oneMin = !!card.one;
+  const s0 = V.cards[k] ? (card.s || 0) : -1;
+  const counted = !it.revealed && it.miss <= MISS_OK && !oneMin;
   const isNewCard = !V.cards[k];
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
   let note;
@@ -1238,7 +1247,17 @@ function vresult(it){
     }
   }
   if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; if (!okAfterMiss) c.wrong.push(w); }
-  card.due = card.mastered ? Infinity : now + LADDER[card.s]; card.n++; card.last = today();
+  card.due = card.mastered ? Infinity : now + LADDER[card.s];
+  if (oneMin){
+    card.one = false; card.s = 0; card.due = now + LADDER[0];
+    if (firstTry || okAfterMiss){ card.ng0 = 0; note = '1分後の確認で正解。念のため、5分後にもう一度確かめます。'; }
+    else { card.ng0 = 1; note = 'もう一度、5分後に出題します。'; }
+  } else if (s0 === 0 && !(firstTry || okAfterMiss)){
+    /* 5分後の出題で続けて間違えた回数 */
+    card.ng0 = (card.ng0 || 0) + 1;
+    if (card.ng0 >= 3){ card.one = true; card.ng0 = 0; card.due = now + MIN; note = '3回続けて間違えたので、1分後にもう一度出題します（そのあと5分後にも確かめます）。'; }
+  } else card.ng0 = 0;
+  card.n++; card.last = today();
   /* 今日の目標に届いた時点の学習時間を記録（目安時間の補正に使う） */
   if (!lg.gsec && dayDone() >= V.set.count && lg.sec > 0){ lg.gsec = Math.round(lg.sec); lg.gn = dayDone(); }
   V.cards[k] = card; saveV(); (c.asked = c.asked || new Set()).add(k);
