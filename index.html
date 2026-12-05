@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.26.5';
+const APP_VERSION = '2.27.0';
 const CHANGELOG = [
+  ['2.27.0','2026-12-05','単語：今日の目標数に届く前に、5分後の復習の単語をすべて出しきって正解させるように。終わりが近づくと、新しい単語より5分後の単語を先に出します。'],
   ['2.26.5','2026-12-05','単語：足りない文字の「_」の黄色い背景をなくし、赤い文字だけに。'],
   ['2.26.4','2026-12-05','単語：スペルミスで文字が足りないときは、足りない場所に色付きの「_」を表示。'],
   ['2.26.3','2026-12-05','単語：復習の単語をシャッフルして出題。5分後の復習は、時間が来たらすぐ先の数問の中に混ぜて出します（出し終えるまで出てこないことがあった不具合を修正）。'],
@@ -1064,6 +1065,21 @@ function vInjectDue(c){
     c.q.splice(pos, 0, {w: wm.get(k), isNew: false});
   }
 }
+/* 今日まだ「5分後」の段階にいる単語（今日答えて、まだ正解できていない単語） */
+const vPendingToday = () => { const wm = wordMap(), t = today(); return Object.keys(V.cards).filter(k => { const cd = V.cards[k]; return wm.has(k) && !cd.mastered && (cd.s || 0) === 0 && cd.last === t; }).sort((a, b) => V.cards[a].due - V.cards[b].due); };
+/* 目標数に届く前に、5分後の単語を出しきって正解させる。
+   残りの学習数が「5分後の単語の数＋2」以下になったら、新しい単語より先に5分後の単語を出す（5分たっていなくても）。
+   直前に答えた単語は、できるだけ1問あけてから出す */
+function vEndgame(c){
+  const pend = vPendingToday(); if (!pend.length) return;
+  if ((c.target || 0) - dayDone() > pend.length + 2) return;
+  const wm = wordMap(), last = c.q[c.i - 1]?.w[0].toLowerCase(), ps = new Set(pend);
+  const rest = c.q.slice(c.i).filter(x => !ps.has(x.w[0].toLowerCase()));
+  c.q.length = c.i;
+  const items = pend.map(k => ({w: wm.get(k), isNew: false}));
+  if (items[0].w[0].toLowerCase() === last){ const f = items.shift(); if (items.length) items.splice(1, 0, f); else if (rest.length){ c.q.push(rest.shift(), f, ...rest); return; } else items.push(f); }
+  c.q.push(...items, ...rest);
+}
 function vcard(){
   const c = cur;
   /* 間違えた単語は数えないので、用意した単語を出し終えても今日の目標に届いていなければ、続けて出題する
@@ -1072,6 +1088,7 @@ function vcard(){
   if (c.i >= c.q.length && dayDone() < (c.target || 0)){
     const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
   }
+  vEndgame(c);
   if (c.i >= c.q.length) return vend();
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
@@ -1187,6 +1204,7 @@ function vcard(){
     }
     toast('ここまでの記録を保存しました'); vhome(); setTimeout(checkGoal, 400); };
 }
+window.__vt = {cur: () => cur, ans: () => ansOf(cur.q[cur.i].w), st: () => ({done: dayDone(), pend: vPendingToday().length})}; /* テスト用 */
 function vresult(it){
   vtick();
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
