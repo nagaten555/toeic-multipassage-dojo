@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.26.2';
+const APP_VERSION = '2.26.3';
 const CHANGELOG = [
+  ['2.26.3','2026-12-05','単語：復習の単語をシャッフルして出題。5分後の復習は、時間が来たらすぐ先の数問の中に混ぜて出します（出し終えるまで出てこないことがあった不具合を修正）。'],
   ['2.26.2','2026-12-04','ペット欄の「今日の目標」バーが、達成しても3分の1しか伸びない表示の不具合を修正。'],
   ['2.26.1','2026-12-04','ペット：問題を解いている間は出てこないように。単語は解答後の解説画面でだけ顔を出します（長文は採点後）。'],
   ['2.26.0','2026-12-04','単語：復習が必要な単語を優先して出題。復習間隔が短い単語（まだ覚えきれていない単語）から順に出し、その間に新語を混ぜます（新語は最大2割）。'],
@@ -955,9 +956,10 @@ const revOrder = (a, b) => (a.s || 0) - (b.s || 0) || (b.miss || 0) - (a.miss ||
 /* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる） */
 function buildQ(want){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
-  const due = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => revOrder(a[1], b[1])).slice(0, pl.rv).map(([k]) => ({w: wm.get(k), isNew: false}));
-  /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
   const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* 復習：間隔が短い単語を優先して選び、出す順番はシャッフル（5分後の復習も他の復習と混ぜる） */
+  const due = shuf(Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => revOrder(a[1], b[1])).slice(0, pl.rv)).map(([k]) => ({w: wm.get(k), isNew: false}));
+  /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
   let pool = shuf(words().filter(w => !V.cards[w[0].toLowerCase()]));
   /* ファミリー版：高校レベルの基本語（TOEICに出やすい順）を先に。上位の候補の中でシャッフルする */
   if (FAMILY && (window.WORDS_F || []).length){ const fk = new Set((window.WORDS_F).map(l => l.split('|')[0].toLowerCase())); const basic = parseF().filter(w => !V.cards[w[0].toLowerCase()]); const head = shuf(basic.slice(0, Math.max(pl.nw * 3, 30))).concat(basic.slice(Math.max(pl.nw * 3, 30))); pool = head.concat(pool.filter(w => !fk.has(w[0].toLowerCase()))); }
@@ -1048,10 +1050,22 @@ function judge(g, ans, w){
   if (same / Math.max(a.length, b.length) >= .5) return {kind: 'similar', dist, ops, other};
   return {kind: 'wrong', other};
 }
+/* この回に答えた単語で、復習の時間（5分後など）が来たものを、すぐ先の2〜4問目のどこかに差し込む。
+   これまでは用意した単語を出し終えるまで戻ってこなかった */
+function vInjectDue(c){
+  if (!c.asked || !c.asked.size) return;
+  const now = Date.now(), wm = wordMap(), rest = new Set(c.q.slice(c.i).map(x => x.w[0].toLowerCase())), last = c.q[c.i - 1]?.w[0].toLowerCase();
+  const ks = [...c.asked].filter(k => { const cd = V.cards[k]; return cd && !cd.mastered && cd.due <= now && wm.has(k) && !rest.has(k) && k !== last; });
+  for (const k of ks.sort(() => Math.random() - .5)){
+    const pos = Math.min(c.q.length, c.i + 1 + Math.floor(Math.random() * 3));
+    c.q.splice(pos, 0, {w: wm.get(k), isNew: false});
+  }
+}
 function vcard(){
   const c = cur;
   /* 間違えた単語は数えないので、用意した単語を出し終えても今日の目標に届いていなければ、続けて出題する
      （5分たった復習の単語と新しい単語から補充） */
+  vInjectDue(c);
   if (c.i >= c.q.length && dayDone() < (c.target || 0)){
     const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
   }
@@ -1202,7 +1216,7 @@ function vresult(it){
   card.due = card.mastered ? Infinity : now + LADDER[card.s]; card.n++; card.last = today();
   /* 今日の目標に届いた時点の学習時間を記録（目安時間の補正に使う） */
   if (!lg.gsec && dayDone() >= V.set.count && lg.sec > 0){ lg.gsec = Math.round(lg.sec); lg.gn = dayDone(); }
-  V.cards[k] = card; saveV();
+  V.cards[k] = card; saveV(); (c.asked = c.asked || new Set()).add(k);
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
   $('#vf').hidden = true;
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : okAfterMiss ? '○ 正解（スペルミスのあと打ち直し）' : (!it.revealed && it.miss > MISS_OK) ? `× 不正解扱い（${it.miss}回ミス）` : '○ 正しく入力できました'}</b></div>
