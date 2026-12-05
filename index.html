@@ -207,7 +207,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vdiff{font:700 1.15em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink,inherit);background:rgba(0,0,0,.05);padding:1px 6px;border-radius:6px}
 .vdiff .dsub,.dleg .dsub{color:#d4302a;text-decoration:underline}
 .vdiff .dext,.dleg .dext{color:#d4302a;opacity:.75}
-.vdiff .dmis,.dleg .dmis{color:#d4302a}
+.vdiff .dmis,.dleg .dmis{color:#d4302a;background:#ffe2a8;border-radius:3px;padding:0 1px;margin:0 1px}
 .dleg{font-size:.8em;font-weight:500;color:var(--muted,#777)}
 .senses{margin:8px 0;padding:0;list-style:none}
 .senses li{padding:5px 0;border-bottom:1px dashed var(--line)}
@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.26.3';
+const APP_VERSION = '2.26.4';
 const CHANGELOG = [
+  ['2.26.4','2026-12-05','単語：スペルミスで文字が足りないときは、足りない場所に色付きの「_」を表示。'],
   ['2.26.3','2026-12-05','単語：復習の単語をシャッフルして出題。5分後の復習は、時間が来たらすぐ先の数問の中に混ぜて出します（出し終えるまで出てこないことがあった不具合を修正）。'],
   ['2.26.2','2026-12-04','ペット欄の「今日の目標」バーが、達成しても3分の1しか伸びない表示の不具合を修正。'],
   ['2.26.1','2026-12-04','ペット：問題を解いている間は出てこないように。単語は解答後の解説画面でだけ顔を出します（長文は採点後）。'],
@@ -993,13 +994,14 @@ function editOps(a, b){
   return {dist: D[n][m], ops};
 }
 function diffHtml(ops){
-  /* 正解は見せず、入力した文字のうち「違う・余分・この前後に抜けがある」文字だけを赤くする */
+  /* 正解は見せず、入力した文字のうち「違う・余分」な文字を赤くし、足りない文字の場所に色付きの「_」を入れる */
   const chars = [], bad = [];
   ops.forEach(([t, ch]) => {
-    if (t === 'miss'){ if (chars.length) bad[chars.length - 1] = true; else bad[0] = true; return; }
-    chars.push(ch); bad[chars.length - 1] = bad[chars.length - 1] || t !== 'ok';
+    /* 足りない文字は「_」を入れて色をつける */
+    if (t === 'miss'){ chars.push('_'); bad[chars.length - 1] = 'mis'; return; }
+    chars.push(ch); bad[chars.length - 1] = t !== 'ok';
   });
-  return '<span class="vdiff">' + chars.map((ch, i) => bad[i] ? `<b class="dsub">${esc(ch)}</b>` : esc(ch)).join('') + '</span>';
+  return '<span class="vdiff">' + chars.map((ch, i) => bad[i] === 'mis' ? '<b class="dmis">_</b>' : bad[i] ? `<b class="dsub">${esc(ch)}</b>` : esc(ch)).join('') + '</span>';
 }
 /* 活用形をはずして見出し語の候補にする */
 function lemmas(g){
@@ -1170,8 +1172,8 @@ function vcard(){
       inp.value = ''; inp.focus(); return;
     }
     it.miss++; msg.className = 'vmsg x';
-    if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${it.miss}回目）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
-    else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います（抜けている文字がある場合は、その前の文字が赤くなります）</span><br>${tail}`;
+    if (r.kind === 'spell') msg.innerHTML = `× スペルが違います（${it.miss}回目）：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います。<b class="dmis">_</b> は文字が足りないところです</span><br>${tail}`;
+    else if (r.kind === 'similar') msg.innerHTML = `× 似ていますが違う単語です（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b>＝${esc(r.other[2])}）` : ''}：${diffHtml(r.ops)}<br><span class="dleg"><b class="dsub">赤い文字</b>のところが違います。<b class="dmis">_</b> は文字が足りないところです</span><br>${tail}`;
     else msg.innerHTML = `× 違います（${it.miss}回目）${r.other ? `（<b>${esc(r.other[0])}</b> は「${esc(r.other[2])}」という意味です）` : ''}。${tail}`;
     /* 答えたあとも入力はそのまま残し、カーソルは末尾へ。⌫は1文字ずつ消す（全部消すのは「クリア」） */
     pos = val.length; draw(); };
