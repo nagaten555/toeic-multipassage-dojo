@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.27.1';
+const APP_VERSION = '2.27.2';
 const CHANGELOG = [
+  ['2.27.2','2026-12-05','長文：途中で終了したセットも、答えた問題は正答率に入れるように（1日の目標より多くても少なくても、解いた分はすべて集計）。'],
   ['2.27.1','2026-12-05','単語：5分後の単語を3回続けて間違えたら1分後に出題し、正解でも5分後にもう一度確認。今日の目標数に届いたら、その場で終了します（5分後の単語は目標に届く前に出しきります）。'],
   ['2.27.0','2026-12-05','単語：今日の目標数に届く前に、5分後の復習の単語をすべて出しきって正解させるように。終わりが近づくと、新しい単語より5分後の単語を先に出します。'],
   ['2.26.5','2026-12-05','単語：足りない文字の「_」の黄色い背景をなくし、赤い文字だけに。'],
@@ -394,18 +395,20 @@ let sess = null; // 今日の練習（複数セット）
 /* ---------- stats & advice ---------- */
 function stats(){
   const s = {n:0, ok:0, cross:[0,0], single:[0,0], kind:{double:[0,0], triple:[0,0]}, qt:{}, time:[], days:{}, attempts:records.length};
-  for (const r of records){
+  /* 途中で終了したセットも、答えた問題は正答率に入れる（最後まで解くと採点結果に置きかわる） */
+  const part = Object.entries((() => { try { return drafts(); } catch (e) { return {}; } })()).map(([id, d]) => { const set = setById(id); return set && d && Array.isArray(d.ans) ? {id, at: new Date(d.at || Date.now()).toISOString(), part: true, ok: set.questions.map((q, i) => d.ans[i] == null ? null : d.ans[i] === q.answer)} : null; }).filter(Boolean);
+  for (const r of records.concat(part)){
     const set = setById(r.id); if (!set) continue;
     const k = bizKey(r.at); s.days[k] = s.days[k] || [0,0];
     r.ok.forEach((ok, i) => {
-      const q = set.questions[i]; if (!q) return;
+      const q = set.questions[i]; if (!q || ok === null) return;
       s.n++; s.ok += ok ? 1 : 0;
       const c = q.cross ? s.cross : s.single; c[0] += ok?1:0; c[1]++;
       const kd = s.kind[set.kind] || (s.kind[set.kind] = [0,0]); kd[0] += ok?1:0; kd[1]++;
       const t = s.qt[q.qtype] || (s.qt[q.qtype] = [0,0]); t[0] += ok?1:0; t[1]++;
       s.days[k][0] += ok?1:0; s.days[k][1]++;
     });
-    s.time.push(r.sec / (r.target || set.targetSec));
+    if (!r.part) s.time.push(r.sec / (r.target || set.targetSec));
   }
   s.acc = pct(s.ok, s.n);
   s.crossAcc = pct(...s.cross); s.singleAcc = pct(...s.single);
