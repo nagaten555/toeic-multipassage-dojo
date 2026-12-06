@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.27.2';
+const APP_VERSION = '2.27.3';
 const CHANGELOG = [
+  ['2.27.3','2026-12-06','単語：右上の「今日の学習数 / 目標」が、答えた直後に増えるように（次の単語に進むまで1つ少なく見えていた不具合を修正）。'],
   ['2.27.2','2026-12-05','長文：途中で終了したセットも、答えた問題は正答率に入れるように（1日の目標より多くても少なくても、解いた分はすべて集計）。'],
   ['2.27.1','2026-12-05','単語：5分後の単語を3回続けて間違えたら1分後に出題し、正解でも5分後にもう一度確認。今日の目標数に届いたら、その場で終了します（5分後の単語は目標に届く前に出しきります）。'],
   ['2.27.0','2026-12-05','単語：今日の目標数に届く前に、5分後の復習の単語をすべて出しきって正解させるように。終わりが近づくと、新しい単語より5分後の単語を先に出します。'],
@@ -1260,6 +1261,8 @@ function vresult(it){
   /* 今日の目標に届いた時点の学習時間を記録（目安時間の補正に使う） */
   if (!lg.gsec && dayDone() >= V.set.count && lg.sec > 0){ lg.gsec = Math.round(lg.sec); lg.gn = dayDone(); }
   V.cards[k] = card; saveV(); (c.asked = c.asked || new Set()).add(k);
+  /* 右上の「今日の学習数 / 目標」を、答えた直後に更新する（これまでは次の単語に進むまで1つ少ないままだった） */
+  { const pn = dayDone(), pd = Math.max(pn, c.target || V.set.count), t = document.querySelector('.bar .timer'), b = document.querySelector('.bar .tbar i'); if (t) t.textContent = `${pn} / ${pd}語`; if (b) b.style.width = `${pn / pd * 100}%`; }
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
   $('#vf').hidden = true;
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : okAfterMiss ? '○ 正解（スペルミスのあと打ち直し）' : (!it.revealed && it.miss > MISS_OK) ? `× 不正解扱い（${it.miss}回ミス）` : '○ 正しく入力できました'}</b></div>
