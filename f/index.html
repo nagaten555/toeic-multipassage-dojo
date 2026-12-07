@@ -184,7 +184,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
 .micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
 #roam{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;pointer-events:auto;transition:opacity .4s}
-#roam .rpet{width:64px;height:64px;transform-origin:50% 90%}#roam .rpet svg{width:100%;height:100%;display:block}
+#roam .rpet{position:relative;width:64px;height:64px;transform-origin:50% 92%;will-change:transform}#roam .rsh{position:absolute;left:12px;bottom:-3px;width:40px;height:8px;border-radius:50%;background:#000;opacity:.2;filter:blur(1.5px)}#roam.r-study .rsh{display:none}#roam .rzz{position:absolute;left:46px;bottom:52px;font:700 14px/1 system-ui,sans-serif;color:var(--muted,#888);pointer-events:none}#roam .rzz i,#roam .rzz b{font-style:normal;display:inline-block}#roam .rzz{animation:zz 2.4s ease-in-out infinite}#roam .rzz i{font-size:.8em;animation:zz 2.4s .4s ease-in-out infinite}#roam .rzz b{font-size:.65em;animation:zz 2.4s .8s ease-in-out infinite}@keyframes zz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}#roam .rpet svg{width:100%;height:100%;display:block}
 #roam .rbub{position:absolute;bottom:68px;left:-8px;width:max-content;max-width:min(240px,70vw);background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.45;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #roam .rbub::after{content:"";position:absolute;left:28px;bottom:-9px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
 #roam .rbub.rt{left:auto;right:-8px}#roam .rbub.rt::after{left:auto;right:28px}
@@ -292,9 +292,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.27.3';
+const APP_VERSION = '2.28.0';
 const CHANGELOG = [
   ['2.25.1 F','2026-12-04','高校レベルの基本単語を483語追加（ファミリー版の追加単語は合計840語）。'],
+  ['2.28.0','2026-12-07','ペット：動きをなめらかに（毎フレーム描画・加速と減速）。歩く・走る・見回す・座る・眠る（zzz）・跳ねる・よろこぶ・のび・毛づくろいなど、いろいろな動きをするように。たまごは揺れたり転がったり。'],
   ['2.27.3','2026-12-06','単語：右上の「今日の学習数 / 目標」が、答えた直後に増えるように（次の単語に進むまで1つ少なく見えていた不具合を修正）。'],
   ['2.27.2','2026-12-05','長文：途中で終了したセットも、答えた問題は正答率に入れるように（1日の目標より多くても少なくても、解いた分はすべて集計）。'],
   ['2.27.1','2026-12-05','単語：5分後の単語を3回続けて間違えたら1分後に出題し、正解でも5分後にもう一度確認。今日の目標数に届いたら、その場で終了します（5分後の単語は目標に届く前に出しきります）。'],
@@ -2088,14 +2089,16 @@ function roamMode(){
 function roamInit(){
   if (roam || G.roam === false || !G.named) return;
   const el = document.createElement('div'); el.id = 'roam'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rbub" hidden></div><div class="rpet"></div>';
+  el.innerHTML = '<div class="rbub" hidden></div><div class="rsh"></div><div class="rzz" hidden>z<i>z</i><b>z</b></div><div class="rpet"></div>';
   document.body.appendChild(el);
-  roam = {el, x: 30, dir: 1, t: 0, talkAt: Date.now() + 6000, bubTo: 0, mode: '', peekAt: Date.now() + 60000, art: ''};
-  el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); roamHop(); });
-  roam.timer = setInterval(roamTick, 120);
-  roamTick();
+  const now = Date.now();
+  roam = {el, x: 30, v: 0, face: 1, faceT: 1, ph: 0, t: 0, talkAt: now + 6000, bubTo: 0, mode: '', peekAt: now + 60000, art: '', act: null, last: 0,
+    calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1};
+  el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); roamAct(Math.random() < .5 ? 'hop' : 'wiggle'); });
+  const loop = t => { if (!roam) return; const dt = Math.min(.05, roam.last ? (t - roam.last) / 1000 : .016); roam.last = t; roamTick(dt); roam.raf = requestAnimationFrame(loop); };
+  roam.raf = requestAnimationFrame(loop);
 }
-function roamStop(){ if (!roam) return; clearInterval(roam.timer); roam.el.remove(); roam = null; }
+function roamStop(){ if (!roam) return; cancelAnimationFrame(roam.raf); roam.el.remove(); roam = null; }
 function roamArt(){
   const st = petStage(), mood = petMood(), key = `${G.sp}${G.v}${st.i}${mood}`;
   if (roam.art !== key){ roam.art = key; roam.el.querySelector('.rpet').innerHTML = petSvgOf(petNow(), st.i, mood, 1, G.pet || 'ペット'); roam.egg = st.i <= 1; roam.slow = mood === 'limp'; }
@@ -2103,38 +2106,83 @@ function roamArt(){
 function roamSay(t, ms = 5500){
   const b = roam.el.querySelector('.rbub'); b.textContent = t; b.hidden = false; b.classList.toggle('rt', roam.mode === 'free' && roam.x > window.innerWidth / 2); roam.bubTo = Date.now() + ms;
 }
-function roamHop(){ const p = roam.el.querySelector('.rpet'); p.animate?.([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}], {duration: 420, easing: 'ease-out'}); }
-function roamTick(){
+function roamHop(){ roamAct('hop'); }
+/* 次の動きを決める。生き物らしく：歩く・走る・立ち止まって見回す・座る・寝る・跳ねる・よろこぶ・のびをする */
+const RAND = (a, b) => a + Math.random() * (b - a);
+function roamAct(k, o = {}){
+  const W = window.innerWidth, max = Math.max(10, W - 70), now = performance.now();
+  const dur = {walk: 0, run: 0, idle: RAND(1500, 3500), look: 2600, sit: RAND(3500, 6000), sleep: RAND(6000, 10000), hop: 620, hop2: 1150, wiggle: 1100, stretch: 1700, scratch: 1400,
+    wobble: 1600, roll: 0, rest: RAND(2000, 4000), talk: 3200}[k] ?? 1500;
+  let tx = roam.x;
+  if (k === 'walk' || k === 'roll'){ const d = RAND(60, Math.min(260, W * .6)) * (Math.random() < .5 ? -1 : 1); tx = Math.max(6, Math.min(max, roam.x + d)); if (Math.abs(tx - roam.x) < 30) tx = roam.x < max / 2 ? Math.min(max, roam.x + 120) : Math.max(6, roam.x - 120); }
+  if (k === 'run') tx = roam.x < max / 2 ? RAND(max * .6, max) : RAND(6, max * .4);
+  roam.act = {k, t0: now, dur, tx, ...o};
+  roam.el.querySelector('.rzz').hidden = k !== 'sleep';
+}
+function roamNext(){
+  if (roam.egg){ const r = Math.random(); return roamAct(r < .3 ? 'wobble' : r < .6 ? 'roll' : r < .75 ? 'hop' : 'rest'); }
+  const w = roam.slow ? {walk: 3, idle: 3, look: 1, sit: 4, sleep: 4, stretch: 1} : {walk: 9, run: 2, idle: 3, look: 3, sit: 2, sleep: 1, hop: 2, hop2: 1, wiggle: 2, stretch: 1.5, scratch: 1.5};
+  const tot = Object.values(w).reduce((a, b) => a + b, 0); let r = Math.random() * tot;
+  for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return roamAct(k); }
+  roamAct('idle');
+}
+function roamTick(dt = .016){
   if (!roam) return;
   const m = roamMode(), el = roam.el, now = Date.now(), W = window.innerWidth;
-  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; if (m === 'study'){ roam.peekAt = now + 400; roam.peekTo = 0; roam.nAns = (roam.nAns || 0) + 1; } else roam.el.classList.remove('peek'); }
+  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; el.querySelector('.rzz').hidden = true; if (m === 'study'){ roam.peekAt = now + 400; roam.peekTo = 0; roam.nAns = (roam.nAns || 0) + 1; } else { roam.el.classList.remove('peek'); roam.act = null; } }
   if (m === 'hide') return;
   roamArt();
   if (roam.bubTo && now > roam.bubTo){ el.querySelector('.rbub').hidden = true; roam.bubTo = 0; }
+  const p = el.querySelector('.rpet'), sh = el.querySelector('.rsh'), T = performance.now() / 1000, C = roam.calm;
   if (m === 'study'){
-    el.querySelector('.rpet').style.transform = 'scaleX(-1)';
-    /* 解答後の解説画面：左はしから顔を出す。ひとことは3問に1回くらい（タップの邪魔をしない） */
+    /* 解答後の解説画面：左はしから顔を出す（ゆっくり呼吸）。ひとことは3問に1回くらい（タップの邪魔をしない） */
+    p.style.transform = `rotate(${(Math.sin(T * 1.3) * 3 * C).toFixed(2)}deg) scale(-1, ${(1 + Math.sin(T * 2.2) * .02 * C).toFixed(3)})`;
     if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
-  /* ホームなど：画面の下を行ったり来たり。ときどき止まる・跳ねる・話す */
-  if (roam.pause && now < roam.pause){ /* 休けい中 */ }
-  else {
-    roam.pause = 0;
-    const sp = roam.egg ? .6 : roam.slow ? .5 : 1.6;
-    roam.x += roam.dir * sp;
-    const max = W - 70;
-    if (roam.x > max){ roam.x = max; roam.dir = -1; }
-    if (roam.x < 6){ roam.x = 6; roam.dir = 1; }
-    if (Math.random() < .006) roam.dir *= -1;
-    if (Math.random() < .008) roam.pause = now + 1500 + Math.random() * 2500;
-    if (!roam.egg && Math.random() < .004) roamHop();
+  /* ホームなど：動きを選んで、なめらかに（毎フレーム）動かす */
+  if (now > roam.talkAt && (!roam.act || !['hop', 'hop2', 'wiggle'].includes(roam.act.k))){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; roamAct('talk'); }
+  if (!roam.act) roamNext();
+  const a = roam.act, u = a.dur ? Math.min(1, (performance.now() - a.t0) / a.dur) : 0, max = Math.max(10, W - 70);
+  /* 速さ：目的地に向かって加速し、近づくとゆっくり止まる */
+  let vd = 0;
+  if (a.k === 'walk' || a.k === 'run' || a.k === 'roll'){
+    const dx = a.tx - roam.x, top = a.k === 'run' ? 150 : a.k === 'roll' ? 26 : roam.slow ? 22 : 48;
+    vd = Math.sign(dx) * top * Math.min(1, Math.abs(dx) / (a.k === 'run' ? 70 : 40));
+    if (Math.abs(dx) < 1.5 && Math.abs(roam.v) < 6){ roam.act = null; }
   }
-  if (now > roam.talkAt){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; roam.pause = now + 3000; }
-  roam.t++;
+  roam.v += (vd - roam.v) * Math.min(1, dt * (a.k === 'run' ? 3 : 4));
+  roam.x = Math.max(6, Math.min(max, roam.x + roam.v * dt));
+  if (Math.abs(roam.v) > 3) roam.faceT = Math.sign(roam.v);
+  if (a.k === 'look'){ roam.faceT = u < .3 ? roam.faceT : u < .65 ? -(a.f0 ?? (a.f0 = roam.faceT)) : (a.f0 ?? roam.faceT); }
+  roam.face += (roam.faceT - roam.face) * Math.min(1, dt * 9);
+  roam.ph += Math.abs(roam.v) * dt / (a.k === 'run' ? 9 : 6.5);
+  /* 姿勢：上下（ty）・かたむき（rot）・のび縮み（sx, sy） */
+  let ty = 0, rot = 0, sx = 1, sy = 1 + Math.sin(T * 2.4) * .022;      // 呼吸
+  const s = Math.abs(Math.sin(roam.ph));
+  if (a.k === 'walk' || a.k === 'run'){ const amp = a.k === 'run' ? 7 : roam.slow ? 1.5 : 3.5; ty = -s * amp; rot = Math.sin(roam.ph) * (a.k === 'run' ? 6 : 3.5) - roam.v / 40; sy = 1 + s * .04; sx = 1 - s * .02; }
+  else if (a.k === 'roll'){ rot = Math.sin(roam.ph * .7) * 14; }
+  else if (a.k === 'wobble'){ rot = Math.sin(u * Math.PI * 6) * 14 * (1 - u); }
+  else if (a.k === 'sit'){ const e = Math.min(1, u * 6, (1 - u) * 6); sy = 1 - .09 * e + Math.sin(T * 1.6) * .015; sx = 1 + .06 * e; }
+  else if (a.k === 'sleep'){ const e = Math.min(1, u * 5, (1 - u) * 5); sy = 1 - .14 * e + Math.sin(T * 1.1) * .03 * e; sx = 1 + .08 * e; rot = 4 * e * roam.face; }
+  else if (a.k === 'stretch'){ const e = Math.sin(u * Math.PI); sx = 1 + .14 * e; sy = 1 - .1 * e; rot = -6 * e * roam.face; }
+  else if (a.k === 'scratch'){ rot = Math.sin(u * Math.PI * 9) * 5 * Math.sin(u * Math.PI); ty = -Math.abs(Math.sin(u * Math.PI * 9)) * 1.5; }
+  else if (a.k === 'wiggle'){ rot = Math.sin(u * Math.PI * 6) * 11 * (1 - u * .6); ty = -Math.abs(Math.sin(u * Math.PI * 3)) * 6; }
+  else if (a.k === 'hop' || a.k === 'hop2'){
+    /* しゃがむ → 跳ぶ（少しのびる）→ 着地でつぶれる */
+    const n = a.k === 'hop2' ? 2 : 1, uu = (u * n) % 1, H = roam.egg ? 8 : 20;
+    if (uu < .18){ const e = uu / .18; sy = 1 - .14 * e; sx = 1 + .1 * e; }
+    else if (uu < .86){ const q = (uu - .18) / .68; ty = -4 * H * q * (1 - q); sy = 1 + .1 * Math.sin(q * Math.PI); sx = 1 - .06 * Math.sin(q * Math.PI); }
+    else { const e = Math.sin((uu - .86) / .14 * Math.PI); sy = 1 - .12 * e; sx = 1 + .08 * e; }
+  }
+  if (a.dur && u >= 1) roam.act = null;
+  ty *= C; rot *= C;
   el.style.transform = `translateX(${roam.x.toFixed(1)}px)`;
-  const p = el.querySelector('.rpet');
-  p.style.transform = `scaleX(${roam.dir > 0 ? -1 : 1}) ${roam.pause ? '' : roam.egg ? `rotate(${Math.sin(roam.t / 3) * 8}deg)` : `translateY(${(-Math.abs(Math.sin(roam.t / 2.2)) * 4).toFixed(1)}px)`}`;
+  /* 絵は左向きが基本。face=1（右向き）のとき左右反転。向きを変えるときは、なめらかに裏返る */
+  const fx = -roam.face;
+  p.style.transform = `translateY(${ty.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(fx * sx).toFixed(3)}, ${sy.toFixed(3)})`;
+  const k = Math.max(.45, 1 + ty / 45);
+  sh.style.transform = `scale(${(k * sx).toFixed(3)}, ${k.toFixed(3)})`; sh.style.opacity = (.22 * k).toFixed(3);
 }
 
 /* 写真を画像にして保存・共有 */
