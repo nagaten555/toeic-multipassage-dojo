@@ -182,7 +182,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
 .micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
 #roam{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;pointer-events:auto;transition:opacity .4s}
-#roam .rpet{position:relative;width:64px;height:64px;transform-origin:50% 92%;will-change:transform}#roam .rsh{position:absolute;left:12px;bottom:-3px;width:40px;height:8px;border-radius:50%;background:#000;opacity:.2;filter:blur(1.5px)}#roam.r-study .rsh{display:none}#roam .rzz{position:absolute;left:46px;bottom:52px;font:700 14px/1 system-ui,sans-serif;color:var(--muted,#888);pointer-events:none}#roam .rzz i,#roam .rzz b{font-style:normal;display:inline-block}#roam .rzz{animation:zz 2.4s ease-in-out infinite}#roam .rzz i{font-size:.8em;animation:zz 2.4s .4s ease-in-out infinite}#roam .rzz b{font-size:.65em;animation:zz 2.4s .8s ease-in-out infinite}#roam[data-sp=koi] .rpet,#roam[data-sp=dragon] .rpet{transform-origin:50% 55%}.rig{position:relative;width:100%;height:100%}.rig .kf{position:absolute;inset:0}.rig svg{width:100%;height:100%;display:block;overflow:visible}.pv .rig{transform-origin:50% 90%}.pv[data-sp=koi] .rig,.pv[data-sp=dragon] .rig{transform-origin:50% 55%}#roam .rbb{position:absolute;left:22px;bottom:70px;width:24px;height:30px;pointer-events:none}#roam .rbb i{position:absolute;bottom:0;width:7px;height:7px;border:1.5px solid #8fc3e8;border-radius:50%;animation:bb 1.6s ease-in infinite;opacity:0}#roam .rbb i:nth-child(1){left:2px}#roam .rbb i:nth-child(2){left:11px;width:5px;height:5px;animation-delay:.5s}#roam .rbb i:nth-child(3){left:6px;animation-delay:1s}@keyframes bb{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}@keyframes zz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}#roam .rpet svg{width:100%;height:100%;display:block}
+#roam .rpet{position:relative;width:64px;height:64px;transform-origin:50% 92%;will-change:transform}#roam .rsh{position:absolute;left:12px;bottom:-3px;width:40px;height:8px;border-radius:50%;background:#000;opacity:.2;filter:blur(1.5px)}#roam.r-study .rsh{display:none}#roam .rzz{position:absolute;left:46px;bottom:52px;font:700 14px/1 system-ui,sans-serif;color:var(--muted,#888);pointer-events:none}#roam .rzz i,#roam .rzz b{font-style:normal;display:inline-block}#roam .rzz{animation:zz 2.4s ease-in-out infinite}#roam .rzz i{font-size:.8em;animation:zz 2.4s .4s ease-in-out infinite}#roam .rzz b{font-size:.65em;animation:zz 2.4s .8s ease-in-out infinite}#roam[data-sp=koi] .rpet,#roam[data-sp=dragon] .rpet{transform-origin:50% 55%}.rig{position:relative;width:100%;height:100%}.rig .kf{position:absolute;inset:0}.bk [data-p=face],.bk [data-p=mask],.bk [data-p=chest]{display:none}.bk use[data-p=tailF]{display:inline!important}.rl .psh{opacity:0;transition:opacity .3s}.rig svg{width:100%;height:100%;display:block;overflow:visible}.pv .rig{transform-origin:50% 90%}.pv[data-sp=koi] .rig,.pv[data-sp=dragon] .rig{transform-origin:50% 55%}#roam .rbb{position:absolute;left:22px;bottom:70px;width:24px;height:30px;pointer-events:none}#roam .rbb i{position:absolute;bottom:0;width:7px;height:7px;border:1.5px solid #8fc3e8;border-radius:50%;animation:bb 1.6s ease-in infinite;opacity:0}#roam .rbb i:nth-child(1){left:2px}#roam .rbb i:nth-child(2){left:11px;width:5px;height:5px;animation-delay:.5s}#roam .rbb i:nth-child(3){left:6px;animation-delay:1s}@keyframes bb{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}@keyframes zz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}#roam .rpet svg{width:100%;height:100%;display:block}
 #roam .rbub{position:absolute;bottom:68px;left:-8px;width:max-content;max-width:min(240px,70vw);background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.45;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #roam .rbub::after{content:"";position:absolute;left:28px;bottom:-9px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
 #roam .rbub.rt{left:auto;right:-8px}#roam .rbub.rt::after{left:auto;right:28px}
@@ -289,8 +289,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.30.0';
+const APP_VERSION = '2.31.0';
 const CHANGELOG = [
+  ['2.31.0','2026-12-07','ペット：部品をさらに細かく。耳（ピクッと動く・ねかせる）、口（あける・あくび・ほえる）、鼻、ひげ、ひじ・ひざ・股関節を別々に動かすように。鯉と竜は背骨を細かく分けて、頭から尾へ波が伝わるようにくねらせます。新しい姿：仰向け（足をばたばた）、横向きに寝る、後ろ向き（ふり返る）、あくび、ほえる・鳴く、鯉のジャンプ宙返り、竜のおなか上向き・きりもみ飛行。'],
   ['2.30.0','2026-12-07','ペット：絵全体を動かすのをやめ、頭・目・胴・足・しっぽ・腕を別々に動かすように。まばたき、首をかしげる、寝そべる、ためてから跳ぶ、足踏み、しっぽ振り、毛づくろいなど。鯉は体をくねらせて泳ぎます。ホームの一番上のペットも、その場でいろいろ動きます。'],
   ['2.29.1','2026-12-07','長文：今日の練習を途中でやめて再開したとき、すでに解いた分をとばして続きから出題するように（練習を終えていればダブルから）。途中で終了したセットも優先して続きから。'],
   ['2.29.0','2026-12-07','ペット：動物ごとに動きを変えました。犬は小走り・におい・おじぎ・ブルブル・ズーミー、猫は忍び寄って跳びかかる・香箱座り・毛づくろい・のび・ふみふみ、鯉は尾びれでけって泳ぐ・ただよう・Uターン・水面でパクパク、竜はアニメ風に宙を泳ぐ・宙返り・急降下・ほえる。'],
@@ -1382,9 +1383,18 @@ function petEgg(sp, stage){
 
 /* ---- かっこいい系の共通：曲線に沿った胴体 ---- */
 function cubicPt(p0, p1, p2, p3, t){ const u = 1 - t; return [0, 1].map(k => u*u*u*p0[k] + 3*u*u*t*p1[k] + 3*u*t*t*p2[k] + t*t*t*p3[k]); }
+/* 背骨を細かく曲げる（泳ぐ・飛ぶ動き用）：頭から尾へ伝わる波。SPINE_WAVE = {amp, pow, k, ph} */
+let SPINE_WAVE = null, SPINE_DISP = null;
 function spineOf(segs, n = 16){
-  const pts = [];
+  let pts = [];
   segs.forEach((s, si) => { for (let i = si ? 1 : 0; i <= n; i++) pts.push(cubicPt(...s, i / n)); });
+  SPINE_DISP = null;
+  if (SPINE_WAVE){
+    const W = SPINE_WAVE, N = pts.length;
+    const nrm = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; });
+    SPINE_DISP = pts.map((p, i) => { const t = i / (N - 1), d = W.amp * Math.pow(t, W.pow) * Math.sin(2 * Math.PI * (W.k * t - W.ph)); return [p[0], p[1], nrm[i][0] * d, nrm[i][1] * d]; });
+    pts = SPINE_DISP.map(([x, y, dx, dy]) => [x + dx, y + dy]);
+  }
   return pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
@@ -1470,8 +1480,10 @@ function petDog(v, mood){
   const S = (w = 2.6) => `stroke="${DOL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const happy = mood === 'happy', sad = mood === 'sad', limp = mood === 'limp';
   const short = br === 'corgi';
-  const hid = puid(), bid = puid();
+  const hid = puid(), bid = puid(), tid = puid();
   const G = 107;
+  /* 耳を左右べつべつの部品に */
+  const earSplit = e => { if (!e) return ''; const i = e.search(/<path d="M[78]\d/); return i > 0 ? `<g data-p="earL">${e.slice(0, i)}</g><g data-p="earR">${e.slice(i)}</g>` : e; };
   /* 体（小さく丸い） */
   const body = `M40 100 C34 92 36 77 48 73 L74 73 C84 75 88 86 86 98 C85 104 80 ${G-1} 74 ${G-1} L46 ${G-1} C42 ${G-1} 41 104 40 100 Z`;
   const legTop = short ? 98 : 92;
@@ -1536,10 +1548,10 @@ function petDog(v, mood){
   const collar = `<path d="M42 72 Q62 84 84 72" fill="none" stroke="${DOL}" stroke-width="6.4" stroke-linecap="round"/><path d="M42 72 Q62 84 84 72" fill="none" stroke="#d9483f" stroke-width="3.4" stroke-linecap="round"/><circle cx="64" cy="80.6" r="2.6" fill="#f5c84c" ${S(1.4)}/>`;
   DOG_ANCH = {neck: [62, 80], top: [60, 20]};
   return `<defs><clipPath id="${hid}"><path d="${head}"/></clipPath><clipPath id="${bid}"><path d="${body}"/></clipPath></defs>
-    <g data-p="tail">${tail}</g><g data-p="legB">${leg(70, legFar)}</g>
-    <g data-p="body"><path d="${body}" fill="${c}" ${S()}/><g clip-path="url(#${bid})"><ellipse cx="65" cy="86" rx="12" ry="14" fill="${chestC}"/>${br === 'schnauzer' ? `<path d="M74 70 L90 70 L90 100 C84 92 80 82 74 70 Z" fill="${d}"/>` : ''}</g>
+    <g data-p="tail" id="${tid}">${tail}</g><g data-p="legB">${leg(70, legFar)}</g>
+    <g data-p="body"><path d="${body}" fill="${c}" ${S()}/><g clip-path="url(#${bid})"><g data-p="chest"><ellipse cx="65" cy="86" rx="12" ry="14" fill="${chestC}"/></g>${br === 'schnauzer' ? `<path d="M74 70 L90 70 L90 100 C84 92 80 82 74 70 Z" fill="${d}"/>` : ''}</g>
     ${haunch(haunchC)}</g><g data-p="leg1">${leg(56, legC)}</g><g data-p="leg2">${leg(67, legC)}</g>
-    <g data-p="head">${collar}<g transform="${tilt}">${earsB}<path d="${head}" fill="${c}"/><g clip-path="url(#${hid})">${mask}</g><path d="${head}" fill="none" ${S()}/>${earsF}${brows}${beard}${blush}<g data-p="eyes">${eyes}</g>${nose}${mouth}</g></g>${fx}`;
+    <g data-p="head">${collar}<g transform="${tilt}">${earSplit(earsB)}<path d="${head}" fill="${c}"/><g clip-path="url(#${hid})"><g data-p="mask">${mask}</g></g><path d="${head}" fill="none" ${S()}/>${earSplit(earsF)}<g data-p="face">${brows}${beard}${blush}<g data-p="eyes">${eyes}</g><g data-p="nose">${nose}</g><g data-p="mouth">${mouth}</g></g></g></g><use data-p="tailF" href="#${tid}" style="display:none"/>${fx}`;
 }
 
 /* ---- 猫（ゆるかわ：線は途切れた手描き風、目は小さな楕円） ---- */
@@ -1569,10 +1581,10 @@ function catFace(mood, v){
     e = [x1, x2].map(x => `<ellipse cx="${x}" cy="${ey}" rx="2.6" ry="3.4" fill="${eyeC}"/>`).join('');
   }
   const wh = `<path d="M44 69 Q34 67 22 69 M45 72 Q34 73 24 77 M76 69 Q86 67 98 69 M75 72 Q86 73 96 77" fill="none" stroke="${CLINE}" stroke-width=".8" stroke-linecap="round"/>`;
-  return wh + `<g data-p="eyes">${e}</g>` + nose + m + extra;
+  return `<g data-p="face"><g data-p="wh">${wh}</g><g data-p="eyes">${e}</g>${nose}<g data-p="mouth">${m}</g>${extra}</g>`;
 }
 function petCat(v, mood){
-  const c = v.c, cid = puid(), bid = puid();
+  const c = v.c, cid = puid(), bid = puid(), tid = puid();
   const head = 'M27 66 C26 54 33 44 40 42 C46 41 52 40.5 60 40.5 C68 40.5 74 41 80 42 C87 44 94 54 93 66 C92 79 78 86 60 86 C42 86 28 79 27 66 Z';
   const earL = 'M30 55 C30 45 33 35 36 29 C37.5 27 39.5 27 41 28.5 C45 32 50 37 53 41.5 Z';
   const earR = 'M90 55 C90 45 87 35 84 29 C82.5 27 80.5 27 79 28.5 C75 32 70 37 67 41.5 Z';
@@ -1594,17 +1606,16 @@ function petCat(v, mood){
   const pawsC = `<g data-p="leg1"><ellipse cx="51.5" cy="111" rx="5" ry="3.6" fill="${pawC}"/><path d="M46.6 111.6 Q47 114.6 51.5 114.6 Q56 114.6 56.4 111.6" fill="none" stroke="${CLINE}" stroke-width="1.3" stroke-linecap="round"/></g><g data-p="leg2"><ellipse cx="68.5" cy="111" rx="5" ry="3.6" fill="${pawC}"/><path d="M63.6 111.6 Q64 114.6 68.5 114.6 Q73 114.6 73.4 111.6" fill="none" stroke="${CLINE}" stroke-width="1.3" stroke-linecap="round"/></g>`;
   const earHi = v.c === '#f6efd9' || v.mask ? '#b9b6b0' : '#ffffff';
   return `<defs><clipPath id="${cid}"><path d="${head}"/></clipPath><clipPath id="${bid}"><path d="${body}"/></clipPath></defs>
-    <g data-p="tail"><g transform="${sway}"><path d="${tailP}" fill="none" stroke="${tailC}" stroke-width="6" stroke-linecap="round"/>${tailStripe}<path d="${tailP}" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(2.6 1.6)" stroke-dasharray="20 6 40"/></g></g>
+    <g data-p="tail" id="${tid}"><g transform="${sway}"><path d="${tailP}" fill="none" stroke="${tailC}" stroke-width="6" stroke-linecap="round"/>${tailStripe}<path d="${tailP}" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(2.6 1.6)" stroke-dasharray="20 6 40"/></g></g>
     <g data-p="body">${sk(body, c, '60 8 40 6 80')}<g clip-path="url(#${bid})">${bm}</g></g>
     ${pawsC}
-    <g data-p="head"><path d="${earL}" fill="${v.patch ? v.patch[1] : c}"/><path d="${earR}" fill="${v.patch ? v.patch[0] : c}"/>
-    <path d="${head}" fill="${c}"/><g clip-path="url(#${cid})">${hm}</g>
-    <path d="M36.5 44 Q35.5 37 38 31.5 M83.5 44 Q84.5 37 82 31.5" fill="none" stroke="${earHi}" stroke-width="1.7" stroke-linecap="round"/>
+    <g data-p="head"><g data-p="earL"><path d="${earL}" fill="${v.patch ? v.patch[1] : c}"/><path d="M36.5 44 Q35.5 37 38 31.5" fill="none" stroke="${earHi}" stroke-width="1.7" stroke-linecap="round"/></g><g data-p="earR"><path d="${earR}" fill="${v.patch ? v.patch[0] : c}"/><path d="M83.5 44 Q84.5 37 82 31.5" fill="none" stroke="${earHi}" stroke-width="1.7" stroke-linecap="round"/></g>
+    <path d="${head}" fill="${c}"/><g clip-path="url(#${cid})"><g data-p="mask">${hm}</g></g>
     <path d="M42 41.5 Q60 39.5 78 41.5" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(0 .6)"/>
     <path d="M90.6 54 C90.4 45 88 36 84.6 29.6" fill="none" stroke="${CLINE}" stroke-width="1.4" stroke-linecap="round" transform="translate(1 .4)"/>
     <path d="M94 64 C93.6 76 82 86 62 86.6 M40 85 Q50 87.6 58 87.2" fill="none" stroke="${CLINE}" stroke-width="1.5" stroke-linecap="round" transform="translate(.6 1)"/>
     <path d="M27 72 Q29 78 34 81" fill="none" stroke="${CLINE}" stroke-width="1.3" stroke-linecap="round"/>
-    ${catFace(mood, v)}</g>`;
+    ${catFace(mood, v)}</g><use data-p="tailF" href="#${tid}" style="display:none"/>`;
 }
 
 /* ---- 鯉（上から見た錦鯉：大きくしなる体、筋の入った透けるひれ） ---- */
@@ -1618,9 +1629,8 @@ function petKoi(v, mood, stage = 5, photo = false){
     limp:   [[60, 14], [52, 42], [56, 78], [66, 104]]
   }[mood] || [[76, 12], [26, 20], [22, 92], [80, 100]];
   /* 泳ぐ動き用：体を左右にくねらせる（PET_BEND：-1〜1） */
-  const bd = PET_BEND || 0;
-  if (bd){ C[1] = [C[1][0] + 5 * bd, C[1][1]]; C[2] = [C[2][0] - 9 * bd, C[2][1]]; C[3] = [C[3][0] + 13 * bd, C[3][1]]; }
-  const S = spineOf([C], 36);
+  const bd = SPINE_WAVE ? Math.sin(2 * Math.PI * (SPINE_WAVE.k - SPINE_WAVE.ph)) * SPINE_WAVE.amp / 6 : 0;
+  const S = spineOf([C], 48);
   const wf = t => t < .2 ? 30 * Math.pow(Math.max(0, 1 - Math.pow((.2 - t) / .2, 2)), .5) : 30 - Math.pow((t - .2) / .8, .8) * 25;
   const body = ribbon(S, wf);
   const clip = puid(), sc = puid(), fg = puid();
@@ -1688,7 +1698,7 @@ function petKoi(v, mood, stage = 5, photo = false){
 }
 
 /* ---- 竜（ゆるい手描き風：茶色の線・灰色の胴・S字に横へうねる） ---- */
-let DRAGON_TAIL = [107, 54];
+let DRAGON_TAIL = [107, 54], DRAGON_ELBOW = {}, DRAGON_SHOULDER = {};
 function petDragon(v, mood, stage = 5){
   const C = v.c, D = v.d, B = v.b || '#ece2c2', M = v.m || '#5b5957', OL = v.ol || '#9a5d27', H = '#e8c25f';
   const S = (w = 1.8) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -1698,7 +1708,10 @@ function petDragon(v, mood, stage = 5){
     [[42, 84], [58, 86], [60, 58], [76, 56]],
     [[76, 56], [92, 54], [92, 84], [102, 80]],
     [[102, 80], [110, 76], [110, 64], [107, 54]]
-  ], 14);
+  ], 22);
+  /* 背骨が曲がったとき、腕のつけ根もいっしょに動かす */
+  const disp = SPINE_DISP;
+  const dsp = (x, y) => { if (!disp) return [0, 0]; let b = null, bd = 1e9; for (const q of disp){ const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd){ bd = d; b = q; } } return [b[2], b[3]]; };
   const wf = t => t < .12 ? 21 - t / .12 * 3 : 18 - 13 * Math.pow((t - .12) / .88, 1.2);
   const body = ribbon(Sp, wf);
   const belly = ribbon(Sp.filter(s => s.t < .9), wf, .3, .42);
@@ -1728,8 +1741,16 @@ function petDragon(v, mood, stage = 5){
   const arm = (a, b, cc) => `<path d="M${pp(a)} Q${pp(b)} ${pp(cc)}" stroke="${OL}" stroke-width="8.4" fill="none" stroke-linecap="round"/><path d="M${pp(a)} Q${pp(b)} ${pp(cc)}" stroke="${C}" stroke-width="5.2" fill="none" stroke-linecap="round"/>`;
   const holds = stage >= 6;
   const orb = (x, y) => { const id = puid(); return `<defs><radialGradient id="${id}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd77a"/><stop offset="1" stop-color="#f0a540"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="4.6" fill="url(#${id})" ${S(1.4)}/><ellipse cx="${x-1.4}" cy="${y-1.6}" rx="1.3" ry=".8" fill="#fff"/>`; };
-  const legsB = `<g data-p="armA">${arm([30, 80], [22, 86], [16, 90]) + claw(14, 90, 70)}</g><g data-p="armB">${arm([82, 66], [84, 74], [80, 78]) + claw(79, 79, 20)}</g>`;
-  const legsF = `<g data-p="armC">${arm([40, 78], [36, 92], [30, 98]) + claw(29, 99, 30) + (holds ? orb(20, 96) : '')}</g><g data-p="armD">${arm([92, 74], [96, 80], [94, 85]) + claw(93, 86, 10)}</g>`;
+  /* 腕：肩とひじの2つの関節（曲線を半分に分けて、ひじから先を別に動かす） */
+  const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const armG = (k, a, b, cc, clawS) => {
+    const m1 = half(a, b), m2 = half(b, cc), mid = half(m1, m2); DRAGON_ELBOW[k] = mid; DRAGON_SHOULDER[k] = a;
+    const q = (p0, p1, p2, w, col) => `<path d="M${pp(p0)} Q${pp(p1)} ${pp(p2)}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    const [dx, dy] = dsp(a[0], a[1]), tr = `translate(${f1(dx)} ${f1(dy)})`;
+    return `<g transform="${tr}"><g data-p="${k}">${q(a, m1, mid, 8.4, OL)}<g data-p="${k}2">${q(mid, m2, cc, 8.4, OL)}</g></g><g data-p="${k}">${q(a, m1, mid, 5.2, C)}<g data-p="${k}2">${q(mid, m2, cc, 5.2, C)}${clawS}</g></g></g>`;
+  };
+  const legsB = armG('armA', [30, 80], [22, 86], [16, 90], claw(14, 90, 70)) + armG('armB', [82, 66], [84, 74], [80, 78], claw(79, 79, 20));
+  const legsF = armG('armC', [40, 78], [36, 92], [30, 98], claw(29, 99, 30) + (holds ? orb(20, 96) : '')) + armG('armD', [92, 74], [96, 80], [94, 85], claw(93, 86, 10));
   /* 頭（左向き） */
   const rot = (mood === 'happy' ? -6 : 0) + droop * 1.6;
   let eye;
@@ -1741,8 +1762,8 @@ function petDragon(v, mood, stage = 5){
     <path d="${fluff(12, -6, 13, 15, 9, .5, .3)}" fill="${M}" ${S()}/><path d="M14 -14 q3 4 2 9 M18 -6 q2 4 0 8 M10 2 q3 3 2 7" fill="none" stroke="#3b3a39" stroke-width="1" stroke-linecap="round"/>
     <path d="M-7 -19 C-9 -25 -13 -29 -16 -30 C-14 -27 -12 -24 -12 -21 M-12 -24 C-15 -24 -17 -22 -18 -19" fill="none" stroke="${OL}" stroke-width="4.4" stroke-linecap="round"/><path d="M-7 -19 C-9 -25 -13 -29 -16 -30 C-14 -27 -12 -24 -12 -21 M-12 -24 C-15 -24 -17 -22 -18 -19" fill="none" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M2 -20 C3 -27 8 -32 11 -33 C9 -29 9 -26 10 -23 M9 -28 C12 -29 15 -28 16 -26" fill="none" stroke="${OL}" stroke-width="4.4" stroke-linecap="round"/><path d="M2 -20 C3 -27 8 -32 11 -33 C9 -29 9 -26 10 -23 M9 -28 C12 -29 15 -28 16 -26" fill="none" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M-28 ${2 + mouthOpen} C-22 ${4 + mouthOpen} -12 ${4 + mouthOpen} -4 ${2 + mouthOpen * .6} L2 2 L-26 1 Z" fill="#e9784a" ${S(1.4)}/>
-    <path d="M-27 ${1.6 + mouthOpen} C-27 ${6 + mouthOpen} -20 ${7 + mouthOpen} -12 ${6 + mouthOpen} C-6 ${5.4 + mouthOpen} -1 ${4 + mouthOpen} 2 2" fill="${C}" ${S()}/>
+    <g data-p="jaw"><path d="M-28 ${2 + mouthOpen} C-22 ${4 + mouthOpen} -12 ${4 + mouthOpen} -4 ${2 + mouthOpen * .6} L2 2 L-26 1 Z" fill="#e9784a" ${S(1.4)}/>
+    <path d="M-27 ${1.6 + mouthOpen} C-27 ${6 + mouthOpen} -20 ${7 + mouthOpen} -12 ${6 + mouthOpen} C-6 ${5.4 + mouthOpen} -1 ${4 + mouthOpen} 2 2" fill="${C}" ${S()}/></g>
     <path d="M9 -3 C11 -14 4 -21 -5 -21 C-12 -21 -15 -15 -19 -13 C-25 -11.6 -30 -11 -32 -7 C-34 -3 -31 1 -27 1.4 L-14 2 C-5 2.6 7 4 9 -3 Z" fill="${C}" ${S()}/>
     <path d="M-23 1.6 l1 2.4 l1 -2.4 M-16 2 l1 2.2 l1 -2.2" fill="#fff" ${S(.8)}/>
     <path d="M-31 -8 c-1 -1.4 .4 -2.6 1.6 -1.6" fill="none" ${S(1.2)}/>
@@ -1795,7 +1816,7 @@ function petG(p, stage, mood, bonus = 1, photo = false){
   const anchor = sp === 'koi' ? 62 : 114;
   const limp = mood === 'limp' && !cool ? ' translate(0 14) scale(1.06 .84)' : '';
   const sweat = mood === 'limp' && !cool ? `<path d="M92 40 q-3 6 0 9 q3 -3 0 -9" fill="#8cc8f0"/>` : '';
-  const shadow = sp === 'koi' ? '' : `<ellipse cx="60" cy="115" rx="${f1(30*s)}" ry="4" fill="#000" opacity=".1"/>`;
+  const shadow = sp === 'koi' ? '' : `<ellipse class="psh" cx="60" cy="115" rx="${f1(30*s)}" ry="4" fill="#000" opacity=".1"/>`;
   return `${aura}${shadow}<g transform="translate(60 ${anchor}) scale(${s.toFixed(3)}) translate(-60 -${anchor})${limp}">${body}${petAcc(sp, stage, v)}</g>${sweat}`;
 }
 
@@ -2111,45 +2132,61 @@ const ROAM_SPEC = {
   hover: {t: [2000, 4000]}, turn: {t: [1800, 1800]}, surface: {t: [2600, 2600]},
   hoverd: {t: [2000, 4000]}, roar: {t: [1500, 1500]}, perch: {t: [3500, 6000]},
   wobble: {t: [1600, 1600]}, rest: {t: [2000, 4000]}, talk: {t: [3200, 3200]},
+  belly: {t: [4200, 6000]}, sidelie: {t: [6000, 10000]}, back: {t: [3500, 6000]}, yawn: {t: [2000, 2000]}, bark: {t: [1300, 1300]}, meow: {t: [1300, 1300]},
+  flip: {t: [1600, 1600]}, dbelly: {t: [3500, 5000]}, screw: {t: [1800, 1800]},
 };
 const ROAM_W = {
-  dog: {trot: 8, zoom: 1, sniff: 3, wag: 2.5, look: 1.5, tilt: 2, lie: 1.5, playbow: 1.2, shake: 1, sit: 1, sleep: .8, hop: 1.2, hop2: .6, scratch: 1},
-  cat: {walk: 6, creep: 2, loaf: 2.5, look: 1.5, tilt: 1.5, groom: 2.5, arch: 1.5, knead: 1, lie: 1.2, sleep: 2, jump: 1, dash: .7},
-  koi: {swim: 8, glide: 3, hover: 3, turn: 2, surface: 1.5, dart: 1.2},
-  dragon: {fly: 7, hoverd: 3, loop: 1.5, swoop: 2, roar: 1, perch: 1.5, sleep: 1},
+  dog: {trot: 8, zoom: 1, sniff: 3, wag: 2.5, look: 1.5, tilt: 2, lie: 1.5, playbow: 1.2, shake: 1, sit: 1, sleep: .8, hop: 1.2, hop2: .6, scratch: 1, belly: 1, sidelie: .8, back: 1.2, yawn: .8, bark: 1},
+  cat: {walk: 6, creep: 2, loaf: 2.5, look: 1.5, tilt: 1.5, groom: 2.5, arch: 1.5, knead: 1, lie: 1.2, sleep: 2, jump: 1, dash: .7, belly: 1, sidelie: 1.2, back: 1.2, yawn: .8, meow: 1},
+  koi: {swim: 8, glide: 3, hover: 3, turn: 2, surface: 1.5, dart: 1.2, flip: .8},
+  dragon: {fly: 7, hoverd: 3, loop: 1.5, swoop: 2, roar: 1, perch: 1.5, sleep: 1, dbelly: 1, screw: 1},
   egg: {wobble: 3, roll: 3, hop: 1.5, rest: 2.5},
 };
 /* その場で動く（ホームの一番上のペット）：移動しない動きだけ */
 const CARD_W = {
-  dog: {idle: 3, wag: 3, tilt: 2.5, look: 1.5, sniff: 1.5, lie: 1.5, playbow: 1, shake: 1, hop: 1.2, scratch: .8, sleep: .6},
-  cat: {idle: 3, tilt: 2, look: 1.5, groom: 2.5, loaf: 2, knead: 1.2, arch: 1.2, lie: 1, jump: .8, sleep: 1},
-  koi: {swim: 5, hover: 3, turn: 1.5, surface: 1.2},
-  dragon: {hoverd: 5, fly: 2, roar: 1, perch: 1.2},
+  dog: {idle: 3, wag: 3, tilt: 2.5, look: 1.5, sniff: 1.5, lie: 1.5, playbow: 1, shake: 1, hop: 1.2, scratch: .8, sleep: .6, belly: 1, sidelie: .7, back: 1, yawn: .8, bark: 1},
+  cat: {idle: 3, tilt: 2, look: 1.5, groom: 2.5, loaf: 2, knead: 1.2, arch: 1.2, lie: 1, jump: .8, sleep: 1, belly: .9, sidelie: 1, back: 1, yawn: .8, meow: 1},
+  koi: {swim: 5, hover: 3, turn: 1.5, surface: 1.2, flip: .6},
+  dragon: {hoverd: 5, fly: 2, roar: 1, perch: 1.2, dbelly: .8, screw: .8},
   egg: {wobble: 3, hop: 1, rest: 3},
 };
 const ROAM_MOVE = new Set(Object.keys(ROAM_SPEC).filter(k => ROAM_SPEC[k].sp));
 const RIGP = {
-  dog: {head: [62, 74], tail: [42, 86], G: 107.6, H: 15, eyes: 46, body: [62, 106]},
-  cat: {head: [60, 86], tail: [76, 108], G: 114.6, H: 6, eyes: 64, body: [60, 112]},
-  dragon: {head: [38, 52], arms: {armA: [30, 80], armB: [82, 66], armC: [40, 78], armD: [92, 74]}, eyes: -10},
+  dog: {head: [62, 74], tail: [42, 86], G: 107.6, H: 15, eyes: 46, body: [62, 106], earL: [42, 33], earR: [82, 32], mouth: [66, 56], nose: [66, 51],
+    hip: {leg1: [60.7, 92], leg2: [71.7, 92], legB: [74.7, 92]}},
+  cat: {head: [60, 86], tail: [76, 108], G: 114.6, H: 6, eyes: 64, body: [60, 112], earL: [44, 44], earR: [76, 44], mouth: [60, 69.6], wh: [60, 70],
+    hip: {leg1: [51.5, 108], leg2: [68.5, 108], legB: [60, 108]}},
+  dragon: {eyes: -10, jaw: [2, 2], head: [38, 52]},
 };
-/* 部品に姿勢をあてはめる */
+/* 部品に姿勢をあてはめる（同じ名前の部品が複数あれば全部） */
 function rigApply(A, P){
   const R = A.parts, Q = RIGP[A.sp]; if (!R || !Q) return;
-  const f = n => (+n || 0).toFixed(2), set = (k, t) => { const g = R[k]; if (g && g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
+  const f = n => (+n || 0).toFixed(2), set = (k, t) => { const gs = R[k]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
   if (A.sp === 'dragon'){
     set('head', `translate(0 ${f(P.hty)}) rotate(${f(P.hrot)} ${Q.head[0]} ${Q.head[1]})`);
-    for (const [k, [x, y]] of Object.entries(Q.arms)) set(k, `rotate(${f((P.arms || {})[k])} ${x} ${y})`);
+    for (const k of ['armA', 'armB', 'armC', 'armD']){
+      const s0 = DRAGON_SHOULDER[k] || [0, 0], e0 = DRAGON_ELBOW[k] || [0, 0];
+      set(k, `rotate(${f((P.arms || {})[k])} ${f(s0[0])} ${f(s0[1])})`);
+      set(k + '2', `rotate(${f((P.arms || {})[k + '2'])} ${f(e0[0])} ${f(e0[1])})`);
+    }
     set('tail', `rotate(${f(P.tail)} ${f(DRAGON_TAIL[0])} ${f(DRAGON_TAIL[1])})`);
+    set('jaw', `rotate(${f(-(P.jaw || 0))} ${Q.jaw[0]} ${Q.jaw[1]})`);
   } else {
     const d = P.down || 0, [hx, hy] = Q.head, [bx, by] = Q.body, G = Q.G, auto = Math.max(.2, (Q.H - d) / Q.H);
     set('body', `translate(0 ${f(d)}) translate(${bx} ${by}) scale(${f(P.bsx ?? 1)} ${f(P.bsy ?? 1)}) translate(${-bx} ${-by})`);
     set('tail', `translate(0 ${f(d * .8)}) rotate(${f(P.tail)} ${Q.tail[0]} ${Q.tail[1]})`);
     set('head', `translate(${f(P.hx)} ${f(d + (P.hty || 0))}) rotate(${f(P.hrot)} ${hx} ${hy})`);
-    const L = P.lift || [0, 0, 0], K = P.legK ?? auto, KF = P.legKF ?? K;
-    [['leg1', L[0], KF], ['leg2', L[1], KF], ['legB', L[2], K]].forEach(([k, l, kk]) => set(k, `translate(0 ${f(-l)}) translate(0 ${G}) scale(1 ${f(kk)}) translate(0 ${-G})`));
+    const L = P.lift || [0, 0, 0], LR = P.legR || [0, 0, 0], K = P.legK ?? auto, KF = P.legKF ?? K;
+    [['leg1', 0, KF], ['leg2', 1, KF], ['legB', 2, K]].forEach(([k, i, kk]) => { const h = Q.hip[k]; kk *= (P.legKs ? P.legKs[i] : 1); set(k, `translate(0 ${f(-L[i])}) rotate(${f(LR[i])} ${h[0]} ${h[1]}) translate(0 ${G}) scale(1 ${f(kk)}) translate(0 ${-G})`); });
+    /* 耳（ピクッと動く・ねかせる）・口（あける・とじる）・鼻・ひげ */
+    set('earL', `rotate(${f(P.earL)} ${Q.earL[0]} ${Q.earL[1]})`); set('earR', `rotate(${f(-(P.earR || 0))} ${Q.earR[0]} ${Q.earR[1]})`);
+    set('mouth', `translate(${Q.mouth[0]} ${Q.mouth[1]}) scale(${f(P.mx ?? 1)} ${f(P.mouth ?? 1)}) translate(${-Q.mouth[0]} ${-Q.mouth[1]})`);
+    if (Q.nose) set('nose', `translate(0 ${f(P.nose)})`);
+    if (Q.wh) set('wh', `rotate(${f(P.wh)} ${Q.wh[0]} ${Q.wh[1]})`);
   }
   if (R.eyes) set('eyes', `translate(0 ${Q.eyes}) scale(1 ${f(Math.max(.08, P.eye ?? 1))}) translate(0 ${-Q.eyes})`);
+  /* 後ろ向き：顔をかくして、しっぽを前に */
+  const bk = !!P.back; if (A.bk !== bk){ A.bk = bk; A.box.classList.toggle('bk', bk); }
 }
 /* 動くペット（画面を歩き回るペット・一番上のペット） */
 function petActor(box, card){
@@ -2160,13 +2197,17 @@ function actorArt(A, bonus, label){
   if (A.art === key) return;
   A.art = key; A.egg = st.i <= 1; A.slow = mood === 'limp'; A.sp = A.egg ? 'egg' : G.sp; A.act = null;
   const one = () => petSvgOf(petNow(), st.i, mood, bonus, label);
-  if (A.sp === 'koi'){
-    /* 体のくねりを変えた絵を用意（大きく・小さく 各10枚） */
+  const partsOf = root => { const o = {}; root.querySelectorAll('[data-p]').forEach(g => { (o[g.dataset.p] = o[g.dataset.p] || []).push(g); }); return o; };
+  if (A.sp === 'koi' || A.sp === 'dragon'){
+    /* 背骨を細かく曲げた絵を用意：頭から尾へ波が伝わるように少しずつずらす（鯉は大小2種類×16枚、竜は16枚） */
     let h = '';
-    for (const amp of [1, .4]) for (let i = 0; i < 10; i++){ PET_BEND = Math.sin(i / 10 * Math.PI * 2) * amp; h += `<div class="kf" style="visibility:hidden">${one()}</div>`; }
-    PET_BEND = 0; A.box.innerHTML = h; A.kf = [...A.box.querySelectorAll('.kf')]; A.kshow = -1;
-  } else { A.box.innerHTML = one(); A.kf = null; }
-  A.parts = {}; A.box.querySelectorAll('[data-p]').forEach(g => { A.parts[g.dataset.p] = g; });
+    const amps = A.sp === 'koi' ? [6, 2.4] : [3.2];
+    for (const amp of amps) for (let i = 0; i < 16; i++){
+      SPINE_WAVE = A.sp === 'koi' ? {amp, pow: 1.6, k: .85, ph: i / 16} : {amp, pow: .5, k: 1.3, ph: i / 16};
+      h += `<div class="kf" style="visibility:hidden">${one()}</div>`;
+    }
+    SPINE_WAVE = null; A.box.innerHTML = h; A.kf = [...A.box.querySelectorAll('.kf')]; A.kshow = -1; A.fparts = A.kf.map(partsOf); A.parts = A.fparts[0];
+  } else { A.box.innerHTML = one(); A.kf = null; A.parts = partsOf(A.box); }
   if (A.box.parentNode && A.box.parentNode.dataset) A.box.parentNode.dataset.sp = A.sp;
 }
 function actorAct(A, k, o = {}){
@@ -2193,6 +2234,7 @@ function actorNext(A){
     if (a && a.k === 'zoom' && (a.n || 1) < 3) return actorAct(A, 'zoom', {n: (a.n || 1) + 1});
   }
   const w = Object.assign({}, (A.card ? CARD_W : ROAM_W)[A.sp] || ROAM_W.dog);
+  if (A.peek) for (const k of ['belly', 'sidelie', 'back', 'bark', 'meow']) delete w[k];   // 解説画面ではおとなしく
   if (A.slow) for (const k in w) w[k] *= ROAM_MOVE.has(k) || ['zoom', 'dash', 'hop', 'hop2', 'jump', 'loop', 'swoop', 'dart', 'playbow', 'roar', 'shake'].includes(k) ? .3 : 2;
   const tot = Object.values(w).reduce((s, b) => s + b, 0); let r = Math.random() * tot;
   for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return actorAct(A, k); }
@@ -2228,35 +2270,40 @@ function actorStep(A, dt, W){
   const br = Math.sin(T * 2.4), s = Math.sin(A.ph), as = Math.abs(s), bell = Math.sin(u * Math.PI), ease = Math.min(1, u * 5, (1 - u) * 5), f = A.face, side = a.side;
   P.bsy = 1 + br * .015; P.hty = br * .5;
   P.tail = SP === 'dog' ? Math.sin(T * 2.2) * 8 : SP === 'cat' ? Math.sin(T * 1.2) * 9 : 0;
+  /* 耳がときどきピクッ・ひげがそよぐ・あごは閉じたまま（細かい部品のふだんの動き） */
+  if (!A.earAt || now > A.earAt){ A.earT0 = now; A.earSide = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : 2; A.earAt = now + RAND(1800, 5200); }
+  const ef = now - (A.earT0 || 0) < 280 ? Math.sin((now - A.earT0) / 280 * Math.PI) * 15 : 0;
+  P.earL = Math.sin(T * 1.3) * 2 - (A.earSide !== 1 ? ef : 0); P.earR = Math.sin(T * 1.1 + 1) * 2 - (A.earSide !== 0 ? ef : 0);
+  P.mouth = 1; P.mx = 1; P.nose = 0; P.wh = Math.sin(T * .8) * 2.5; P.legR = [0, 0, 0]; P.jaw = 0; let org = '';
   /* ためてから跳ぶ：しゃがむ(ため) → 跳ぶ(足がのびる) → 着地(ひざを曲げて受け止める) */
   const hop = (uu, H) => {
     if (uu < .32){ const e = Math.sin(uu / .32 * Math.PI / 2); P.down = 6 * e; P.hty += 1.5 * e; P.tail -= 14 * e; P.eye = Math.min(P.eye, 1 - .3 * e); }
     else if (uu < .82){ const q = (uu - .32) / .5; ty = -4 * H * q * (1 - q); P.legK = 1 + .14 * Math.sin(q * Math.PI); P.lift = [-1.5, -1.5, -1.5].map(x => x * Math.sin(q * Math.PI)); P.hty -= 2 * Math.sin(q * Math.PI); P.tail += 18 * Math.sin(q * Math.PI); }
     else { const e = Math.sin((uu - .82) / .18 * Math.PI); P.down = 4.5 * e; }
   };
-  const step = h => { P.lift = [Math.max(0, s) * h, Math.max(0, -s) * h, Math.max(0, s) * h]; P.down += as * .8; P.hty += -as * .6; P.hrot += s * 2.5; };
+  const step = h => { P.lift = [Math.max(0, s) * h, Math.max(0, -s) * h, Math.max(0, s) * h]; P.legR = [s * 7, -s * 7, s * 5]; P.legKs = P.lift.map(l => 1 - l * .025); P.earL -= as * 4; P.earR -= as * 4; P.down += as * .8; P.hty += -as * .6; P.hrot += s * 2.5; };
   switch (k){
     case 'trot': step(4); P.tail = Math.sin(T * 12) * 16; break;
     case 'zoom': step(6); P.tail = Math.sin(T * 16) * 20; rot = -A.v / 40; P.hty += 1; break;
     case 'walk': step(SP === 'cat' ? 3 : 3.5); if (SP === 'cat') P.tail = -12 + Math.sin(T * 2) * 6; break;
     case 'dash': step(5); P.tail = -20; rot = -A.v / 45; break;
-    case 'sniff': step(1.5); P.hty += 6 * Math.max(ease, .6); P.hrot += Math.sin(T * 11) * 3; P.tail = Math.sin(T * 9) * 10; break;
-    case 'creep': step(1.4); P.down = SP === 'cat' ? 4 : 6; P.hty += 3; P.tail = 24 + Math.sin(T * 3) * 4; break;
-    case 'wiggleb': P.down = 4; P.hty += 3; P.tail = 24 + Math.sin(el2 / 1000 * 25) * 10; rot = Math.sin(el2 / 1000 * 22) * 2.2; P.lift = [0, 0, Math.max(0, Math.sin(el2 / 1000 * 22)) * 1.5]; break;
+    case 'sniff': step(1.5); P.hty += 6 * Math.max(ease, .6); P.hrot += Math.sin(T * 11) * 3; P.nose = Math.max(0, Math.sin(T * 22)) * -.9; P.earL += 6; P.earR += 6; P.tail = Math.sin(T * 9) * 10; break;
+    case 'creep': step(1.4); P.earL -= 4; P.earR -= 4; P.wh = 6; P.down = 6; P.hty += 3; P.tail = 24 + Math.sin(T * 3) * 4; break;
+    case 'wiggleb': P.earL += 10; P.earR += 10; P.down = 6; P.hty += 3; P.tail = 24 + Math.sin(el2 / 1000 * 25) * 10; rot = Math.sin(el2 / 1000 * 22) * 2.2; P.lift = [0, 0, Math.max(0, Math.sin(el2 / 1000 * 22)) * 1.5]; break;
     case 'pounce': { const d0 = Math.abs(a.tx - a.x0) || 1, q = Math.min(1, Math.abs(A.x - a.x0) / d0); ty = -4 * 20 * q * (1 - q); P.legK = 1.15; P.lift = [3, 3, -1.5]; P.tail = -25; P.hty -= 2; break; }
     case 'wag': P.tail = Math.sin(T * 14) * 24; rot = Math.sin(T * 7) * 1.4; P.hrot = Math.sin(T * 3.5) * 5; P.lift = [0, Math.max(0, Math.sin(T * 3)) * 1.5, 0]; break;
-    case 'tilt': P.hrot = 15 * side * Math.min(1, u * 4, (1 - u) * 4); P.hty += -1.5 * bell; P.tail = SP === 'dog' ? Math.sin(T * 10) * 10 : P.tail; break;   // 首をかしげる
+    case 'tilt': P.hrot = 15 * side * Math.min(1, u * 4, (1 - u) * 4); P.earL += (side > 0 ? 10 : -6) * bell; P.earR += (side > 0 ? -6 : 10) * bell; P.mouth = 1 - .25 * bell; P.hty += -1.5 * bell; P.tail = SP === 'dog' ? Math.sin(T * 10) * 10 : P.tail; break;   // 首をかしげる
     case 'look': P.hrot = 7 * Math.sin(u * Math.PI * 2); break;
-    case 'lie': { const e = Math.min(1, u * 3, (1 - u) * 4); P.down = (SP === 'cat' ? 4 : 10) * e; P.hty += 4 * e; P.hrot = 9 * e * side; P.tail = SP === 'dog' ? 34 * e + Math.sin(T * 2) * 4 : 30 * e; P.bsx = 1 + .06 * e; P.legK = 1 - .72 * e; break; } // 寝そべる
-    case 'sleep': { const e = Math.min(1, u * 3, (1 - u) * 4); P.down = (SP === 'dragon' ? 0 : SP === 'cat' ? 4 : 10) * e; P.hty += 5 * e + br * 1.2 * e; P.hrot = (SP === 'dragon' ? -14 : 12 * side) * e; P.tail = SP === 'dragon' ? 0 : 36 * e; P.eye = 1 - e; P.bsy = 1 + br * .03 * e; P.legK = SP === 'dragon' ? 1 : 1 - .75 * e; break; }
+    case 'lie': { const e = Math.min(1, u * 3, (1 - u) * 4); P.earL -= 10 * e; P.earR -= 10 * e; P.legR = [-12 * e, 12 * e, 0]; P.down = 10 * e; P.hty += 4 * e; P.hrot = 9 * e * side; P.tail = SP === 'dog' ? 34 * e + Math.sin(T * 2) * 4 : 30 * e; P.bsx = 1 + .06 * e; P.legK = 1 - .72 * e; break; } // 寝そべる
+    case 'sleep': { const e = Math.min(1, u * 3, (1 - u) * 4); P.earL -= 16 * e; P.earR -= 16 * e; P.mouth = 1 - .3 * e; P.wh = 0; P.down = (SP === 'dragon' ? 0 : 10) * e; P.hty += 5 * e + br * 1.2 * e; P.hrot = (SP === 'dragon' ? -14 : 12 * side) * e; P.tail = SP === 'dragon' ? 0 : 36 * e; P.eye = 1 - e; P.bsy = 1 + br * .03 * e; P.legK = SP === 'dragon' ? 1 : 1 - .75 * e; break; }
     case 'sit': { const e = ease; P.down = 2 * e; P.eye = Math.min(P.eye, 1 - .35 * e); break; }
-    case 'loaf': { const e = Math.min(1, u * 4, (1 - u) * 4); P.down = 3.5 * e; P.legK = 1 - .8 * e; P.hty += 1.5 * e; P.bsx = 1 + .05 * e; P.eye = Math.min(P.eye, 1 - .45 * e * (Math.sin(T * .7) > .6 ? 1.6 : 1)); P.tail = 26 * e; break; } // 香箱座り（ゆっくりまばたき）
-    case 'groom': { const e = Math.min(1, u * 4, (1 - u) * 4); P.hrot = 14 * e * side; P.hty += 3 * e + Math.abs(Math.sin(T * 9)) * 1.2 * e; P.lift = [(side > 0 ? 7 : 0) * e + Math.sin(T * 9) * e, (side < 0 ? 7 : 0) * e, 0]; P.eye = 1 - .65 * e; break; }
-    case 'arch': if (u < .5){ const e = Math.sin(u * 2 * Math.PI); P.bsy = 1 + .14 * e; P.bsx = .96; P.hty -= 3 * e; P.tail = -30 * e; } else { const e = Math.sin((u - .5) * 2 * Math.PI); P.down = 3 * e; P.legKF = .5; P.hty += 5 * e; P.eye = 1 - .8 * e; P.tail = -15 * e; } break;
-    case 'knead': P.lift = [Math.max(0, Math.sin(T * 6)) * 4, Math.max(0, -Math.sin(T * 6)) * 4, 0]; P.eye = .35; P.hrot = Math.sin(T * 3) * 3; P.down = 1.5; break; // ふみふみ
-    case 'playbow': { const e = Math.min(1, u * 4, (1 - u) * 2.5); P.legKF = 1 - .55 * e; P.hty += 7 * e; P.tail = Math.sin(T * 16) * 26 * e; if (u > .75) hop((u - .75) / .25, 9); break; } // 遊びに誘うおじぎ
-    case 'shake': { const w = Math.sin(u * Math.PI * 16) * (1 - u); P.hrot = w * 16; rot = w * 6; P.tail = w * 30; P.eye = .3; P.bsx = 1 + Math.abs(w) * .04; break; } // ブルブル
-    case 'scratch': { const e = ease; P.lift = [0, 0, (5 + Math.sin(T * 26) * 3) * e]; P.hrot = 10 * e; P.hty += 2 * e; P.eye = 1 - .6 * e; P.down = 2 * e; break; } // 後ろ足でかく
+    case 'loaf': { const e = Math.min(1, u * 4, (1 - u) * 4); P.down = 6 * e; P.legK = 1 - .8 * e; P.hty += 1.5 * e; P.bsx = 1 + .05 * e; P.eye = Math.min(P.eye, 1 - .45 * e * (Math.sin(T * .7) > .6 ? 1.6 : 1)); P.tail = 26 * e; break; } // 香箱座り（ゆっくりまばたき）
+    case 'groom': { const e = Math.min(1, u * 4, (1 - u) * 4); P.mouth = 1 + .35 * e * Math.abs(Math.sin(T * 9)); P.legR = [side > 0 ? -25 * e : 0, side < 0 ? 25 * e : 0, 0]; P.legKs = [side > 0 ? 1 - .3 * e : 1, side < 0 ? 1 - .3 * e : 1, 1]; P.hrot = 14 * e * side; P.hty += 3 * e + Math.abs(Math.sin(T * 9)) * 1.2 * e; P.lift = [(side > 0 ? 7 : 0) * e + Math.sin(T * 9) * e, (side < 0 ? 7 : 0) * e, 0]; P.eye = 1 - .65 * e; break; }
+    case 'arch': if (u < .5){ const e = Math.sin(u * 2 * Math.PI); P.mouth = 1 + .9 * e; P.earL -= 14 * e; P.earR -= 14 * e; P.bsy = 1 + .14 * e; P.bsx = .96; P.hty -= 3 * e; P.tail = -30 * e; } else { const e = Math.sin((u - .5) * 2 * Math.PI); P.down = 5 * e; P.legKF = .5; P.hty += 5 * e; P.eye = 1 - .8 * e; P.tail = -15 * e; } break;
+    case 'knead': P.lift = [Math.max(0, Math.sin(T * 6)) * 4, Math.max(0, -Math.sin(T * 6)) * 4, 0]; P.legKs = P.lift.map(l => 1 - l * .04); P.earL -= 6; P.earR -= 6; P.eye = .35; P.hrot = Math.sin(T * 3) * 3; P.down = 1.5; break; // ふみふみ
+    case 'playbow': { const e = Math.min(1, u * 4, (1 - u) * 2.5); P.mouth = 1 + .35 * e; P.earL += 8 * e; P.earR += 8 * e; P.legR = [-14 * e, 14 * e, 0]; P.legKF = 1 - .55 * e; P.hty += 7 * e; P.tail = Math.sin(T * 16) * 26 * e; if (u > .75) hop((u - .75) / .25, 9); break; } // 遊びに誘うおじぎ
+    case 'shake': { const w = Math.sin(u * Math.PI * 16) * (1 - u); P.earL = P.earR = w * 30; P.wh = w * 12; P.hrot = w * 16; rot = w * 6; P.tail = w * 30; P.eye = .3; P.bsx = 1 + Math.abs(w) * .04; break; } // ブルブル
+    case 'scratch': { const e = ease; P.legR = [0, 0, (-25 + Math.sin(T * 26) * 8) * e]; P.earL -= 12 * e; P.mouth = 1 + .3 * e; P.lift = [0, 0, (5 + Math.sin(T * 26) * 3) * e]; P.hrot = 10 * e; P.hty += 2 * e; P.eye = 1 - .6 * e; P.down = 2 * e; break; } // 後ろ足でかく
     case 'hop': if (A.egg) { hop(u, 8); sy = 1 - P.down * .02; break; } hop(u, A.card ? 10 : 20); break;
     case 'hop2': hop((u * 2) % 1, A.card ? 9 : 18); break;
     case 'jump': hop(u, A.card ? 14 : 34); break;
@@ -2264,35 +2311,69 @@ function actorStep(A, dt, W){
     case 'swim': case 'glide': case 'dart': case 'hover': case 'turn': case 'surface': {
       const fast = k === 'dart' || beat, amp = fast || k === 'turn' ? 0 : 1;   // 0＝大きくくねる
       A.kph += dt * (k === 'dart' ? 3.2 : fast ? 2.4 : k === 'hover' ? .5 : k === 'glide' ? .7 : .9);
-      A.kidx = (amp ? 10 : 0) + Math.floor(((A.kph % 1) + 1) % 1 * 10);
+      A.kidx = (amp ? 16 : 0) + Math.floor(((A.kph % 1) + 1) % 1 * 16);
       ty = Math.sin(T * .9) * 4; rot = (k === 'turn' ? 14 * bell * f : Math.sin(T * 1.5) * 2);
       if (k === 'surface'){ sy = 1 + (u > .35 && u < .8 ? Math.abs(Math.sin(T * 11)) * .05 : 0); }
       break; }
     /* 竜：腕で空をかき、しっぽをなびかせて宙を泳ぐ */
     case 'fly': case 'hoverd': case 'loop': case 'swoop': {
       const sp = k === 'hoverd' ? 2.6 : 4;
-      P.arms = {armA: Math.sin(T * sp) * 22, armB: Math.sin(T * sp + Math.PI) * 18, armC: Math.sin(T * sp + Math.PI) * 24, armD: Math.sin(T * sp) * 18};
+      P.arms = {armA: Math.sin(T * sp) * 22, armB: Math.sin(T * sp + Math.PI) * 18, armC: Math.sin(T * sp + Math.PI) * 24, armD: Math.sin(T * sp) * 18,   // 肩
+        armA2: Math.sin(T * sp - .9) * 26, armB2: Math.sin(T * sp + Math.PI - .9) * 22, armC2: Math.sin(T * sp + Math.PI - .9) * 28, armD2: Math.sin(T * sp - .9) * 22}; // ひじは少し遅れて曲がる
+      P.jaw = Math.max(0, Math.sin(T * .9)) * 5;
       P.tail = Math.sin(T * 3) * 20; P.hrot = Math.sin(T * 1.7 + 1) * 6;
       ty = Math.sin(T * (k === 'hoverd' ? 2 : 1.7)) * (A.card ? 4 : k === 'hoverd' ? 7 : 10); rot = k === 'fly' ? Math.cos(T * 1.7) * 6 * -f : Math.sin(T) * 3; sk = Math.sin(T * 3.4) * (k === 'fly' ? 4 : 2);
-      if (k === 'loop' && !A.card){ const q = Math.min(1, Math.abs(A.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); rot = 360 * q * -f; ty = -(1 - Math.cos(2 * Math.PI * q)) * 26; P.arms = {armA: 30, armB: 30, armC: 30, armD: 30}; }
-      if (k === 'swoop' && !A.card){ const q = Math.min(1, Math.abs(A.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); A.alt = 50 - 42 * Math.sin(q * Math.PI); rot = 16 * f * Math.cos(q * Math.PI); P.arms = {armA: 35, armB: 35, armC: 35, armD: 35}; P.tail = -20; }
+      if (k === 'loop' && !A.card){ const q = Math.min(1, Math.abs(A.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); rot = 360 * q * -f; ty = -(1 - Math.cos(2 * Math.PI * q)) * 26; P.arms = {armA: 30, armB: 30, armC: 30, armD: 30, armA2: 35, armB2: 35, armC2: 35, armD2: 35}; }
+      if (k === 'swoop' && !A.card){ const q = Math.min(1, Math.abs(A.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); A.alt = 50 - 42 * Math.sin(q * Math.PI); rot = 16 * f * Math.cos(q * Math.PI); P.arms = {armA: 35, armB: 35, armC: 35, armD: 35, armA2: 40, armB2: 40, armC2: 40, armD2: 40}; P.tail = -20; P.jaw = 8; }
       break; }
-    case 'roar': { const e = Math.min(1, u * 5, (1 - u) * 3); P.hrot = 20 * e; P.hty = -2 * e; P.arms = {armA: -25 * e, armB: -20 * e, armC: -30 * e, armD: -20 * e}; P.tail = 25 * e + Math.sin(T * 20) * 4 * e; ty = Math.sin(T * 2) * 4; sx = 1 + Math.sin(T * 30) * .01 * e; break; }
-    case 'perch': { const e = ease; P.hrot = -6 * e + Math.sin(T * 1.2) * 3; P.tail = Math.sin(T * 1.5) * 10; P.arms = {armA: -8 * e, armB: -6 * e, armC: -10 * e, armD: -6 * e}; break; }
+    case 'roar': { const e = Math.min(1, u * 5, (1 - u) * 3); P.hrot = 20 * e; P.hty = -2 * e; P.arms = {armA: -25 * e, armB: -20 * e, armC: -30 * e, armD: -20 * e, armA2: -30 * e, armB2: -25 * e, armC2: -35 * e, armD2: -25 * e}; P.jaw = 26 * e + Math.sin(T * 24) * 2 * e; P.tail = 25 * e + Math.sin(T * 20) * 4 * e; ty = Math.sin(T * 2) * 4; sx = 1 + Math.sin(T * 30) * .01 * e; break; }
+    case 'perch': { const e = ease; P.hrot = -6 * e + Math.sin(T * 1.2) * 3; P.tail = Math.sin(T * 1.5) * 10; P.arms = {armA: -8 * e, armB: -6 * e, armC: -10 * e, armD: -6 * e, armA2: 20 * e, armC2: 20 * e}; break; }
+    /* 仰向け：ころんと転がっておなかを見せ、足をばたばた（絵の中心で回す） */
+    case 'belly': { const e = Math.min(1, u * 3.5, (1 - u) * 3.5), ee = e * e * (3 - 2 * e); org = '50% 58%';
+      rot = 180 * ee * side; ty = 4 * ee;
+      const kk = i => Math.sin(T * 8 + i * 2.1);
+      P.lift = [0, 1, 2].map(i => -(1.5 + kk(i) * 1.5) * ee); P.legR = [0, 1, 2].map(i => kk(i) * 16 * ee); P.legKs = [0, 1, 2].map(i => 1 + kk(i + 1) * .08 * ee);
+      P.tail = Math.sin(T * 12) * 22; P.mouth = 1 + .45 * ee; P.eye = Math.min(P.eye, 1 - .45 * ee); P.earL -= 22 * ee; P.earR -= 22 * ee; P.hrot = Math.sin(T * 2) * 8 * ee; P.wh = Math.sin(T * 6) * 5; break; }
+    /* 横向きに寝る：ごろんと横になって、ゆっくり呼吸 */
+    case 'sidelie': { const e = Math.min(1, u * 3, (1 - u) * 4), ee = e * e * (3 - 2 * e); org = '50% 58%';
+      rot = 90 * ee * side; ty = 6 * ee;
+      P.legR = [16 * ee, 10 * ee, 8 * ee]; P.legKs = [1 - .15 * ee, 1 - .1 * ee, 1]; P.bsy = 1 + br * .04 * ee; P.hty += br * 1.2 * ee;
+      P.eye = u > .25 && u < .9 ? .08 : Math.min(P.eye, 1 - .8 * ee); P.earL -= 20 * ee; P.earR -= 20 * ee; P.tail = 30 * ee + Math.sin(T * 1.2) * 3; P.mouth = 1 - .25 * ee; P.wh = 0; break; }
+    /* 後ろ向き：くるっと向きを変えて背中を見せ、ときどき肩ごしにふり返る */
+    case 'back': { const q = Math.min(1, u / .12, (1 - u) / .12); sx = Math.max(.06, Math.abs(Math.cos(q * Math.PI))); P.back = q > .5;
+      const peek = Math.sin(u * Math.PI * 3); P.hrot = (P.back ? 9 * Math.max(0, peek) * side : 0); P.hx = P.back ? 2 * Math.max(0, peek) * side : 0;
+      P.tail = Math.sin(T * (SP === 'dog' ? 10 : 2)) * (SP === 'dog' ? 22 : 14); P.earL += P.back ? 6 * Math.max(0, peek) : 0; P.earR += P.back ? 6 * Math.max(0, -peek) : 0; break; }
+    /* あくび：目を閉じ、口を大きくあけ、耳を後ろへ */
+    case 'yawn': { const e = Math.sin(Math.min(1, u * 1.15) * Math.PI); P.mouth = 1 + 1.3 * e; P.mx = 1 - .15 * e; P.eye = Math.min(P.eye, 1 - .92 * e); P.hty -= 2.5 * e; P.hrot = 4 * e * side; P.earL -= 18 * e; P.earR -= 18 * e; P.bsy = 1 + .04 * e; break; }
+    /* ほえる（犬）・鳴く（猫） */
+    case 'bark': { const pu = Math.max(0, Math.sin(u * Math.PI * 6)) * (u < .85 ? 1 : 0); P.mouth = .7 + pu * 1.1; P.hty -= pu * 2.5; P.lift = [pu * 2, pu * 2, 0]; P.earL += 8; P.earR += 8; P.tail = Math.sin(T * 14) * 18; P.down = -pu * .8; break; }
+    case 'meow': { const e = Math.sin(Math.min(1, u * 1.3) * Math.PI); P.mouth = 1 + .9 * Math.max(0, Math.sin(u * Math.PI * 2.6)) * e; P.mx = 1 - .1 * e; P.hty -= 3 * e; P.hrot = -5 * e * side; P.eye = Math.min(P.eye, 1 - .3 * e); P.earL += 6 * e; P.earR += 6 * e; P.tail = -15 * e; break; }
+    /* 鯉：水面から跳ねて体をひねる */
+    case 'flip': { A.kph += dt * 2.6; A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); const q = u; ty = -4 * (A.card ? 12 : 34) * q * (1 - q); sy = Math.cos(2 * Math.PI * q); rot = 30 * f * Math.sin(Math.PI * q); break; }
+    /* 竜：おなかを上にして漂う・きりもみ飛行 */
+    case 'dbelly': { const e = Math.min(1, u * 3, (1 - u) * 3), ee = e * e * (3 - 2 * e); sy = Math.cos(Math.PI * ee); ty = Math.sin(T * 1.6) * 5;
+      P.arms = {armA: Math.sin(T * 2) * 15, armB: Math.sin(T * 2 + 2) * 12, armC: Math.sin(T * 2 + 1) * 15, armD: Math.sin(T * 2 + 3) * 12, armA2: 20 + Math.sin(T * 2 - .8) * 15, armC2: 20 + Math.sin(T * 2 + .2) * 15};
+      P.tail = Math.sin(T * 1.4) * 18; P.eye = Math.min(P.eye, 1 - .5 * ee); P.jaw = 6 * ee; P.hrot = Math.sin(T * 1.1) * 6; break; }
+    case 'screw': { sy = Math.cos(2 * Math.PI * 2 * u); rot = Math.sin(u * Math.PI) * 12 * -f; ty = -Math.sin(u * Math.PI) * (A.card ? 4 : 16);
+      P.arms = {armA: 32, armB: 32, armC: 32, armD: 32, armA2: 38, armB2: 38, armC2: 38, armD2: 38}; P.tail = Math.sin(T * 6) * 22; P.jaw = 10 * Math.sin(u * Math.PI); break; }
     /* たまご */
     case 'wobble': rot = Math.sin(u * Math.PI * 6) * 14 * (1 - u); break;
     case 'roll': rot = Math.sin(A.ph * .7) * 14; break;
     case 'rest': sy = 1 + br * .02; break;
     default: if (SP === 'dragon'){ P.arms = {armA: Math.sin(T * 2) * 8, armC: Math.sin(T * 2 + 1) * 8}; P.tail = Math.sin(T * 1.5) * 12; ty = Math.sin(T * 2) * 4; }
   }
+  /* 竜：背骨のうねりの絵を順に切りかえる（飛ぶときは速く、休むときはゆっくり） */
+  if (SP === 'dragon'){ A.kph += dt * ({fly: 1.3, swoop: 1.8, loop: 1.5, screw: 1.6, hoverd: .8, roar: .5}[k] || .35); A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); }
   if (a.dur && u >= 1) actorNext(A);
   if (A.egg && k === 'hop'){ sx = 1 + P.down * .015; }
   /* 鯉の絵の切りかえ */
-  if (A.kf){ const i = A.kidx ?? 10; if (i !== A.kshow){ if (A.kshow >= 0 && A.kf[A.kshow]) A.kf[A.kshow].style.visibility = 'hidden'; A.kf[i].style.visibility = 'visible'; A.kshow = i; } }
+  if (A.kf){ const i = Math.min(A.kf.length - 1, A.kidx ?? 0); if (i !== A.kshow){ if (A.kshow >= 0 && A.kf[A.kshow]) A.kf[A.kshow].style.visibility = 'hidden'; A.kf[i].style.visibility = 'visible'; A.kshow = i; A.parts = A.fparts[i]; } }
   const C = A.calm;
   if (C < 1){ ty *= C; rot *= C; sk *= C; P.tail *= C; P.hrot *= C; }
   rigApply(A, P);
-  return {ty, rot, sx, sy, sk};
+  const rl = !!org || Math.abs(sy) < .9 && (k === 'dbelly' || k === 'screw' || k === 'flip'); if (A.rl !== rl){ A.rl = rl; A.box.classList.toggle('rl', rl); }
+  if (Math.abs(sy) < .3) sy = sy < 0 ? -.3 : .3;   // 真横になる一瞬は線に見えないよう少し厚みを残す
+  return {ty, rot, sx, sy, sk, org};
 }
 /* ---- 画面を歩き回るペット ---- */
 function roamInit(){
@@ -2302,7 +2383,7 @@ function roamInit(){
   document.body.appendChild(el);
   const now = Date.now();
   const A = petActor(el.querySelector('.rig'), false); A.x = 30;
-  A.onAct = k => { el.querySelector('.rzz').hidden = k !== 'sleep'; el.querySelector('.rbb').hidden = k !== 'surface'; if (k === 'roar') setTimeout(() => roam && roam.A.act && roam.A.act.k === 'roar' && roamSay('ガオー！', 1400), 300); };
+  A.onAct = k => { el.querySelector('.rzz').hidden = k !== 'sleep' && k !== 'sidelie'; if (k === 'bark' || k === 'meow') setTimeout(() => roam && roam.mode === 'free' && roam.A.act && roam.A.act.k === k && roamSay(k === 'bark' ? 'ワン！ワン！' : 'ニャ〜ン', 1300), 250); el.querySelector('.rbb').hidden = k !== 'surface'; if (k === 'roar') setTimeout(() => roam && roam.A.act && roam.A.act.k === 'roar' && roamSay('ガオー！', 1400), 300); };
   roam = {el, A, talkAt: now + 6000, bubTo: 0, mode: '', peekAt: now + 60000, last: 0};
   el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); actorAct(A, roamTapAct()); });
   petLoopStart();
@@ -2324,15 +2405,17 @@ function roamTick(dt = .016){
   const base = SP === 'koi' ? 'rotate(-70deg)' : '';
   if (m === 'study'){
     /* 解答後の解説画面：左はしから顔を出す。まばたき・首かしげなど、その場の動きだけ */
-    if (!A.card){ A.card = true; A.act = null; A.faceT = A.face = 1; }
+    if (!A.card){ A.card = true; A.peek = true; A.act = null; A.faceT = A.face = 1; }
     const o = actorStep(A, dt, W);
+    if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
     p.style.transform = `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.rot * .5).toFixed(2)}deg) scale(-1, 1) ${base}`;
     if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
-  if (A.card){ A.card = false; A.act = null; }
+  if (A.card){ A.card = false; A.peek = false; A.act = null; }
   if (now > roam.talkAt && (!A.act || !ROAM_MOVE.has(A.act.k) && !['hop', 'hop2', 'jump', 'shake', 'loop', 'roar', 'playbow'].includes(A.act.k))){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; actorAct(A, SP === 'dragon' ? 'hoverd' : SP === 'koi' ? 'hover' : SP === 'egg' ? 'rest' : Math.random() < .5 ? 'tilt' : 'wag'); }
   const o = actorStep(A, dt, W);
+  if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
   el.style.transform = `translateX(${A.x.toFixed(1)}px)`;
   const fx = -A.face;
   p.style.transform = `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
@@ -2350,6 +2433,7 @@ function cardTick(dt){
   const st = petStage();
   actorArt(cardA, sizeBonus(), st.i >= 2 ? SPECIES[G.sp].v[G.v].n : `${SPECIES[G.sp].name}の卵`);
   const o = actorStep(cardA, dt, 200), SP = cardA.sp;
+  if (cardA.box._org !== o.org){ cardA.box._org = o.org; cardA.box.style.transformOrigin = o.org; }
   cardA.box.style.transform = `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
 }
 window.__pet = {card: () => cardA, roam: () => roam && roam.A, act: (A, k) => actorAct(A, k)}; /* テスト用 */
