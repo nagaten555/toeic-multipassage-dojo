@@ -182,7 +182,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
 .micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
 #roam{position:fixed;left:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;width:64px;height:64px;pointer-events:auto;transition:opacity .4s}
-#roam .rpet{position:relative;width:64px;height:64px;transform-origin:50% 92%;will-change:transform}#roam .rsh{position:absolute;left:12px;bottom:-3px;width:40px;height:8px;border-radius:50%;background:#000;opacity:.2;filter:blur(1.5px)}#roam.r-study .rsh{display:none}#roam .rzz{position:absolute;left:46px;bottom:52px;font:700 14px/1 system-ui,sans-serif;color:var(--muted,#888);pointer-events:none}#roam .rzz i,#roam .rzz b{font-style:normal;display:inline-block}#roam .rzz{animation:zz 2.4s ease-in-out infinite}#roam .rzz i{font-size:.8em;animation:zz 2.4s .4s ease-in-out infinite}#roam .rzz b{font-size:.65em;animation:zz 2.4s .8s ease-in-out infinite}@keyframes zz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}#roam .rpet svg{width:100%;height:100%;display:block}
+#roam .rpet{position:relative;width:64px;height:64px;transform-origin:50% 92%;will-change:transform}#roam .rsh{position:absolute;left:12px;bottom:-3px;width:40px;height:8px;border-radius:50%;background:#000;opacity:.2;filter:blur(1.5px)}#roam.r-study .rsh{display:none}#roam .rzz{position:absolute;left:46px;bottom:52px;font:700 14px/1 system-ui,sans-serif;color:var(--muted,#888);pointer-events:none}#roam .rzz i,#roam .rzz b{font-style:normal;display:inline-block}#roam .rzz{animation:zz 2.4s ease-in-out infinite}#roam .rzz i{font-size:.8em;animation:zz 2.4s .4s ease-in-out infinite}#roam .rzz b{font-size:.65em;animation:zz 2.4s .8s ease-in-out infinite}#roam[data-sp=koi] .rpet,#roam[data-sp=dragon] .rpet{transform-origin:50% 55%}#roam .rbb{position:absolute;left:22px;bottom:70px;width:24px;height:30px;pointer-events:none}#roam .rbb i{position:absolute;bottom:0;width:7px;height:7px;border:1.5px solid #8fc3e8;border-radius:50%;animation:bb 1.6s ease-in infinite;opacity:0}#roam .rbb i:nth-child(1){left:2px}#roam .rbb i:nth-child(2){left:11px;width:5px;height:5px;animation-delay:.5s}#roam .rbb i:nth-child(3){left:6px;animation-delay:1s}@keyframes bb{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}@keyframes zz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}#roam .rpet svg{width:100%;height:100%;display:block}
 #roam .rbub{position:absolute;bottom:68px;left:-8px;width:max-content;max-width:min(240px,70vw);background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.45;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #roam .rbub::after{content:"";position:absolute;left:28px;bottom:-9px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
 #roam .rbub.rt{left:auto;right:-8px}#roam .rbub.rt::after{left:auto;right:28px}
@@ -289,8 +289,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.28.0';
+const APP_VERSION = '2.29.1';
 const CHANGELOG = [
+  ['2.29.1','2026-12-07','長文：今日の練習を途中でやめて再開したとき、すでに解いた分をとばして続きから出題するように（練習を終えていればダブルから）。途中で終了したセットも優先して続きから。'],
+  ['2.29.0','2026-12-07','ペット：動物ごとに動きを変えました。犬は小走り・におい・おじぎ・ブルブル・ズーミー、猫は忍び寄って跳びかかる・香箱座り・毛づくろい・のび・ふみふみ、鯉は尾びれでけって泳ぐ・ただよう・Uターン・水面でパクパク、竜はアニメ風に宙を泳ぐ・宙返り・急降下・ほえる。'],
   ['2.28.0','2026-12-07','ペット：動きをなめらかに（毎フレーム描画・加速と減速）。歩く・走る・見回す・座る・眠る（zzz）・跳ねる・よろこぶ・のび・毛づくろいなど、いろいろな動きをするように。たまごは揺れたり転がったり。'],
   ['2.27.3','2026-12-06','単語：右上の「今日の学習数 / 目標」が、答えた直後に増えるように（次の単語に進むまで1つ少なく見えていた不具合を修正）。'],
   ['2.27.2','2026-12-05','長文：途中で終了したセットも、答えた問題は正答率に入れるように（1日の目標より多くても少なくても、解いた分はすべて集計）。'],
@@ -1862,7 +1864,7 @@ const isMile = n => MILES.includes(n) || (n > 365 && n % 365 === 0);
 const SEC_PER_WORD = 70 * 60 / 220; // 220語で約70分（毎日の実績）
 const fmtMin = sec => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
 const MPN = () => P.np + P.nd + P.nt;
-const estMP = () => pickSets('practice', P.np).concat(pickSets('double', P.nd)).concat(pickSets('triple', P.nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0);
+const estMP = (full) => { const [np, nd, nt] = full ? [P.np, P.nd, P.nt] : mpRemain(); return pickSets('practice', np).concat(pickSets('double', nd)).concat(pickSets('triple', nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0); };
 /* 単語：目標達成までに実際にかかった時間（直近7回）から1語あたりの時間を出す。実績がなければ初期値 */
 function vPace(){
   const L = Object.keys(V.log).sort().map(k => V.log[k]).filter(l => l.gsec > 0 && l.gn > 0).slice(-7);
@@ -2085,100 +2087,175 @@ function roamMode(){
 function roamInit(){
   if (roam || G.roam === false || !G.named) return;
   const el = document.createElement('div'); el.id = 'roam'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rbub" hidden></div><div class="rsh"></div><div class="rzz" hidden>z<i>z</i><b>z</b></div><div class="rpet"></div>';
+  el.innerHTML = '<div class="rbub" hidden></div><div class="rsh"></div><div class="rzz" hidden>z<i>z</i><b>z</b></div><div class="rbb" hidden><i></i><i></i><i></i></div><div class="rpet"></div>';
   document.body.appendChild(el);
   const now = Date.now();
-  roam = {el, x: 30, v: 0, face: 1, faceT: 1, ph: 0, t: 0, talkAt: now + 6000, bubTo: 0, mode: '', peekAt: now + 60000, art: '', act: null, last: 0,
+  roam = {el, x: 30, v: 0, face: 1, faceT: 1, ph: 0, alt: 0, altT: 0, t: 0, talkAt: now + 6000, bubTo: 0, mode: '', peekAt: now + 60000, art: '', act: null, last: 0,
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1};
-  el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); roamAct(Math.random() < .5 ? 'hop' : 'wiggle'); });
+  el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); roamAct(roamTapAct()); });
   const loop = t => { if (!roam) return; const dt = Math.min(.05, roam.last ? (t - roam.last) / 1000 : .016); roam.last = t; roamTick(dt); roam.raf = requestAnimationFrame(loop); };
   roam.raf = requestAnimationFrame(loop);
 }
 function roamStop(){ if (!roam) return; cancelAnimationFrame(roam.raf); roam.el.remove(); roam = null; }
 function roamArt(){
   const st = petStage(), mood = petMood(), key = `${G.sp}${G.v}${st.i}${mood}`;
-  if (roam.art !== key){ roam.art = key; roam.el.querySelector('.rpet').innerHTML = petSvgOf(petNow(), st.i, mood, 1, G.pet || 'ペット'); roam.egg = st.i <= 1; roam.slow = mood === 'limp'; }
+  if (roam.art !== key){ roam.art = key; roam.el.querySelector('.rpet').innerHTML = petSvgOf(petNow(), st.i, mood, 1, G.pet || 'ペット'); roam.egg = st.i <= 1; roam.slow = mood === 'limp'; roam.sp = roam.egg ? 'egg' : G.sp; roam.act = null; roam.el.dataset.sp = roam.sp; }
 }
 function roamSay(t, ms = 5500){
   const b = roam.el.querySelector('.rbub'); b.textContent = t; b.hidden = false; b.classList.toggle('rt', roam.mode === 'free' && roam.x > window.innerWidth / 2); roam.bubTo = Date.now() + ms;
 }
-function roamHop(){ roamAct('hop'); }
-/* 次の動きを決める。生き物らしく：歩く・走る・立ち止まって見回す・座る・寝る・跳ねる・よろこぶ・のびをする */
+function roamHop(){ roamAct(roamTapAct()); }
 const RAND = (a, b) => a + Math.random() * (b - a);
+/* 動物ごとの動き。実際の動物の動きを参考に：
+   犬：小走り（トロット）・においをかぐ・遊びに誘うおじぎ（プレイバウ）・ブルブル体をふる・しっぽを振る・ぐるぐる走り回る（ズーミー）
+   猫：しなやかな歩き・ゆっくり忍び寄って、おしりをふって、跳びかかる・香箱座り・毛づくろい・背中を丸めるのび・ふみふみ・高いジャンプ
+   鯉：上から見た姿で泳ぐ。尾びれで加速しては、すーっと進む（加速とすべり）・大きくゆっくりUターン・止まってただよう・水面で口をパクパク（泡）・急にすばやく泳ぐ
+   竜：アニメの竜のように、宙を体をくねらせて泳ぐように飛ぶ・宙に浮いてゆらゆら・宙返り・急降下して舞い上がる・ほえる・地面に降りて休む */
+const ROAM_SPEC = {
+  // 移動する動き：sp＝速さ(px/秒)、d＝移動距離
+  trot: {sp: 62, d: [70, 240]}, sniff: {sp: 16, d: [30, 70]}, zoom: {sp: 175, legs: 3},
+  walk: {sp: 40, d: [60, 220]}, creep: {sp: 15, d: [40, 80]}, pounce: {sp: 230, d: [60, 90]}, dash: {sp: 185, legs: 1},
+  swim: {sp: 42, d: [90, 260]}, glide: {sp: 24, d: [50, 140]}, dart: {sp: 175, d: [120, 220]},
+  fly: {sp: 56, d: [100, 280]}, swoop: {sp: 105, d: [120, 240]}, loop: {sp: 34, d: [50, 80]},
+  roll: {sp: 26, d: [40, 110]},
+  // その場の動き：t＝長さ(ms)
+  idle: {t: [1500, 3500]}, look: {t: [2600, 2600]}, sit: {t: [3500, 6000]}, sleep: {t: [6000, 11000]}, hop: {t: [620, 620]}, hop2: {t: [1150, 1150]},
+  playbow: {t: [1600, 1600]}, shake: {t: [900, 900]}, wag: {t: [1600, 2600]}, scratch: {t: [1400, 1400]},
+  loaf: {t: [4000, 8000]}, groom: {t: [2200, 3600]}, arch: {t: [2000, 2000]}, knead: {t: [2200, 3200]}, wiggleb: {t: [900, 1300]}, jump: {t: [900, 900]},
+  hover: {t: [2000, 4000]}, turn: {t: [1800, 1800]}, surface: {t: [2600, 2600]},
+  hoverd: {t: [2000, 4000]}, roar: {t: [1400, 1400]}, perch: {t: [3500, 6000]},
+  wobble: {t: [1600, 1600]}, rest: {t: [2000, 4000]}, talk: {t: [3200, 3200]},
+};
+const ROAM_W = {
+  dog: {trot: 8, zoom: 1.2, sniff: 3, wag: 3, look: 2, playbow: 1.5, shake: 1, sit: 2, sleep: 1, hop: 1.2, hop2: .8, scratch: 1},
+  cat: {walk: 6, creep: 2, loaf: 3, look: 2, groom: 2.5, arch: 1.5, knead: 1, sit: 1.5, sleep: 2.5, jump: 1, dash: .8},
+  koi: {swim: 8, glide: 3, hover: 3, turn: 2, surface: 1.5, dart: 1.2},
+  dragon: {fly: 7, hoverd: 3, loop: 1.5, swoop: 2, roar: 1, perch: 1.5, sleep: 1},
+  egg: {wobble: 3, roll: 3, hop: 1.5, rest: 2.5},
+};
+const ROAM_MOVE = new Set(Object.keys(ROAM_SPEC).filter(k => ROAM_SPEC[k].sp));
+function roamTapAct(){ return {dog: Math.random() < .5 ? 'hop2' : 'playbow', cat: Math.random() < .5 ? 'jump' : 'knead', koi: 'surface', dragon: Math.random() < .5 ? 'loop' : 'roar', egg: 'wobble'}[roam.sp] || 'hop'; }
 function roamAct(k, o = {}){
-  const W = window.innerWidth, max = Math.max(10, W - 70), now = performance.now();
-  const dur = {walk: 0, run: 0, idle: RAND(1500, 3500), look: 2600, sit: RAND(3500, 6000), sleep: RAND(6000, 10000), hop: 620, hop2: 1150, wiggle: 1100, stretch: 1700, scratch: 1400,
-    wobble: 1600, roll: 0, rest: RAND(2000, 4000), talk: 3200}[k] ?? 1500;
-  let tx = roam.x;
-  if (k === 'walk' || k === 'roll'){ const d = RAND(60, Math.min(260, W * .6)) * (Math.random() < .5 ? -1 : 1); tx = Math.max(6, Math.min(max, roam.x + d)); if (Math.abs(tx - roam.x) < 30) tx = roam.x < max / 2 ? Math.min(max, roam.x + 120) : Math.max(6, roam.x - 120); }
-  if (k === 'run') tx = roam.x < max / 2 ? RAND(max * .6, max) : RAND(6, max * .4);
-  roam.act = {k, t0: now, dur, tx, ...o};
+  const W = window.innerWidth, max = Math.max(10, W - 70), sp = ROAM_SPEC[k] || {t: [1500, 1500]};
+  let tx = roam.x, dur = 0;
+  if (sp.t) dur = RAND(sp.t[0], sp.t[1]);
+  if (sp.legs){ tx = roam.x < max / 2 ? RAND(max * .65, max) : RAND(6, max * .35); }
+  else if (sp.d){
+    const d = RAND(sp.d[0], Math.min(sp.d[1], W * .7)), dir = k === 'pounce' || k === 'creep' ? (o.dir || roam.faceT) : (Math.random() < .5 ? -1 : 1);
+    tx = Math.max(6, Math.min(max, roam.x + d * dir));
+    if (Math.abs(tx - roam.x) < 25) tx = Math.max(6, Math.min(max, roam.x - d * dir));
+  }
+  roam.act = {k, t0: performance.now(), dur, tx, x0: roam.x, ...o};
   roam.el.querySelector('.rzz').hidden = k !== 'sleep';
+  roam.el.querySelector('.rbb').hidden = k !== 'surface';
+  /* 高さ：鯉は水の中（少し浮く）、竜は空中、休むときは地面へ */
+  roam.altT = roam.sp === 'koi' ? (k === 'surface' ? 46 : 16) : roam.sp === 'dragon' ? (k === 'perch' || k === 'sleep' ? 0 : k === 'hoverd' ? RAND(40, 60) : RAND(30, 55)) : 0;
+  if (k === 'roar') setTimeout(() => roam && roam.act && roam.act.k === 'roar' && roamSay('ガオー！', 1400), 300);
 }
 function roamNext(){
-  if (roam.egg){ const r = Math.random(); return roamAct(r < .3 ? 'wobble' : r < .6 ? 'roll' : r < .75 ? 'hop' : 'rest'); }
-  const w = roam.slow ? {walk: 3, idle: 3, look: 1, sit: 4, sleep: 4, stretch: 1} : {walk: 9, run: 2, idle: 3, look: 3, sit: 2, sleep: 1, hop: 2, hop2: 1, wiggle: 2, stretch: 1.5, scratch: 1.5};
-  const tot = Object.values(w).reduce((a, b) => a + b, 0); let r = Math.random() * tot;
+  const a = roam.act;
+  /* 続きのある動き：猫の忍び寄り → おしりふり → 跳びかかり、犬のズーミーは何往復か */
+  if (a && a.k === 'creep') return roamAct('wiggleb', {dir: roam.faceT});
+  if (a && a.k === 'wiggleb') return roamAct('pounce', {dir: a.dir});
+  if (a && a.k === 'zoom' && (a.n || 1) < 3) return roamAct('zoom', {n: (a.n || 1) + 1});
+  const w = Object.assign({}, ROAM_W[roam.sp] || ROAM_W.dog);
+  if (roam.slow) for (const k in w) w[k] *= ROAM_MOVE.has(k) || ['zoom', 'dash', 'hop', 'hop2', 'jump', 'loop', 'swoop', 'dart', 'playbow', 'roar'].includes(k) ? .3 : 2;
+  const tot = Object.values(w).reduce((s, b) => s + b, 0); let r = Math.random() * tot;
   for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return roamAct(k); }
   roamAct('idle');
 }
 function roamTick(dt = .016){
   if (!roam) return;
   const m = roamMode(), el = roam.el, now = Date.now(), W = window.innerWidth;
-  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; el.querySelector('.rzz').hidden = true; if (m === 'study'){ roam.peekAt = now + 400; roam.peekTo = 0; roam.nAns = (roam.nAns || 0) + 1; } else { roam.el.classList.remove('peek'); roam.act = null; } }
+  if (m !== roam.mode){ roam.mode = m; el.className = 'r-' + m; el.querySelector('.rbub').hidden = true; el.querySelector('.rzz').hidden = true; el.querySelector('.rbb').hidden = true; if (m === 'study'){ roam.peekAt = now + 400; roam.peekTo = 0; roam.nAns = (roam.nAns || 0) + 1; } else { roam.el.classList.remove('peek'); roam.act = null; } }
   if (m === 'hide') return;
   roamArt();
   if (roam.bubTo && now > roam.bubTo){ el.querySelector('.rbub').hidden = true; roam.bubTo = 0; }
-  const p = el.querySelector('.rpet'), sh = el.querySelector('.rsh'), T = performance.now() / 1000, C = roam.calm;
+  const p = el.querySelector('.rpet'), sh = el.querySelector('.rsh'), T = performance.now() / 1000, C = roam.calm, SP = roam.sp;
+  /* 絵の向き：犬・猫は正面、竜は右向き、鯉は上から見た姿（頭が上）なので横向きに回して泳がせる */
+  const base = SP === 'koi' ? 'rotate(-70deg)' : '', flip = SP === 'dragon' ? 1 : -1;
   if (m === 'study'){
-    /* 解答後の解説画面：左はしから顔を出す（ゆっくり呼吸）。ひとことは3問に1回くらい（タップの邪魔をしない） */
-    p.style.transform = `rotate(${(Math.sin(T * 1.3) * 3 * C).toFixed(2)}deg) scale(-1, ${(1 + Math.sin(T * 2.2) * .02 * C).toFixed(3)})`;
+    p.style.transform = `rotate(${(Math.sin(T * 1.3) * 3 * C).toFixed(2)}deg) scale(${flip === 1 ? 1 : -1}, ${(1 + Math.sin(T * 2.2) * .02 * C).toFixed(3)}) ${SP === 'koi' ? 'rotate(-70deg)' : ''}`;
     if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
-  /* ホームなど：動きを選んで、なめらかに（毎フレーム）動かす */
-  if (now > roam.talkAt && (!roam.act || !['hop', 'hop2', 'wiggle'].includes(roam.act.k))){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; roamAct('talk'); }
+  if (now > roam.talkAt && (!roam.act || !ROAM_MOVE.has(roam.act.k) && !['hop', 'hop2', 'jump', 'shake', 'loop', 'roar'].includes(roam.act.k))){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; roamAct(SP === 'dragon' ? 'hoverd' : SP === 'koi' ? 'hover' : 'talk'); }
   if (!roam.act) roamNext();
-  const a = roam.act, u = a.dur ? Math.min(1, (performance.now() - a.t0) / a.dur) : 0, max = Math.max(10, W - 70);
-  /* 速さ：目的地に向かって加速し、近づくとゆっくり止まる */
-  let vd = 0;
-  if (a.k === 'walk' || a.k === 'run' || a.k === 'roll'){
-    const dx = a.tx - roam.x, top = a.k === 'run' ? 150 : a.k === 'roll' ? 26 : roam.slow ? 22 : 48;
-    vd = Math.sign(dx) * top * Math.min(1, Math.abs(dx) / (a.k === 'run' ? 70 : 40));
-    if (Math.abs(dx) < 1.5 && Math.abs(roam.v) < 6){ roam.act = null; }
+  const a = roam.act, k = a.k, el2 = performance.now() - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - 70), spec = ROAM_SPEC[k] || {};
+  /* 速さ：目的地へ加速し、近づくとゆっくり止まる。鯉は「尾びれでけって → すべる」をくり返す */
+  let vd = 0, beat = 0;
+  if (ROAM_MOVE.has(k)){
+    const dx = a.tx - roam.x; let top = spec.sp * (roam.slow ? .5 : 1);
+    if (k === 'swim'){ const c = (el2 / 1000) % 1.5; beat = c < .45 ? 1 : 0; top *= beat ? 1.7 : .45; }
+    vd = Math.sign(dx) * top * Math.min(1, Math.abs(dx) / (top > 120 ? 70 : 40));
+    if (Math.abs(dx) < 1.5 && Math.abs(roam.v) < 6) roam.act = null;
   }
-  roam.v += (vd - roam.v) * Math.min(1, dt * (a.k === 'run' ? 3 : 4));
+  const acc = SP === 'koi' ? (beat || k === 'dart' ? 5 : 1.2) : k === 'pounce' ? 12 : SP === 'dragon' ? 2.2 : 4;
+  roam.v += (vd - roam.v) * Math.min(1, dt * acc);
   roam.x = Math.max(6, Math.min(max, roam.x + roam.v * dt));
   if (Math.abs(roam.v) > 3) roam.faceT = Math.sign(roam.v);
-  if (a.k === 'look'){ roam.faceT = u < .3 ? roam.faceT : u < .65 ? -(a.f0 ?? (a.f0 = roam.faceT)) : (a.f0 ?? roam.faceT); }
-  roam.face += (roam.faceT - roam.face) * Math.min(1, dt * 9);
-  roam.ph += Math.abs(roam.v) * dt / (a.k === 'run' ? 9 : 6.5);
-  /* 姿勢：上下（ty）・かたむき（rot）・のび縮み（sx, sy） */
-  let ty = 0, rot = 0, sx = 1, sy = 1 + Math.sin(T * 2.4) * .022;      // 呼吸
-  const s = Math.abs(Math.sin(roam.ph));
-  if (a.k === 'walk' || a.k === 'run'){ const amp = a.k === 'run' ? 7 : roam.slow ? 1.5 : 3.5; ty = -s * amp; rot = Math.sin(roam.ph) * (a.k === 'run' ? 6 : 3.5) - roam.v / 40; sy = 1 + s * .04; sx = 1 - s * .02; }
-  else if (a.k === 'roll'){ rot = Math.sin(roam.ph * .7) * 14; }
-  else if (a.k === 'wobble'){ rot = Math.sin(u * Math.PI * 6) * 14 * (1 - u); }
-  else if (a.k === 'sit'){ const e = Math.min(1, u * 6, (1 - u) * 6); sy = 1 - .09 * e + Math.sin(T * 1.6) * .015; sx = 1 + .06 * e; }
-  else if (a.k === 'sleep'){ const e = Math.min(1, u * 5, (1 - u) * 5); sy = 1 - .14 * e + Math.sin(T * 1.1) * .03 * e; sx = 1 + .08 * e; rot = 4 * e * roam.face; }
-  else if (a.k === 'stretch'){ const e = Math.sin(u * Math.PI); sx = 1 + .14 * e; sy = 1 - .1 * e; rot = -6 * e * roam.face; }
-  else if (a.k === 'scratch'){ rot = Math.sin(u * Math.PI * 9) * 5 * Math.sin(u * Math.PI); ty = -Math.abs(Math.sin(u * Math.PI * 9)) * 1.5; }
-  else if (a.k === 'wiggle'){ rot = Math.sin(u * Math.PI * 6) * 11 * (1 - u * .6); ty = -Math.abs(Math.sin(u * Math.PI * 3)) * 6; }
-  else if (a.k === 'hop' || a.k === 'hop2'){
-    /* しゃがむ → 跳ぶ（少しのびる）→ 着地でつぶれる */
-    const n = a.k === 'hop2' ? 2 : 1, uu = (u * n) % 1, H = roam.egg ? 8 : 20;
-    if (uu < .18){ const e = uu / .18; sy = 1 - .14 * e; sx = 1 + .1 * e; }
-    else if (uu < .86){ const q = (uu - .18) / .68; ty = -4 * H * q * (1 - q); sy = 1 + .1 * Math.sin(q * Math.PI); sx = 1 - .06 * Math.sin(q * Math.PI); }
-    else { const e = Math.sin((uu - .86) / .14 * Math.PI); sy = 1 - .12 * e; sx = 1 + .08 * e; }
+  if (k === 'look'){ a.f0 = a.f0 ?? roam.faceT; roam.faceT = u < .3 ? a.f0 : u < .65 ? -a.f0 : a.f0; }
+  if (k === 'turn'){ a.f0 = a.f0 ?? roam.faceT; roam.faceT = u < .25 ? a.f0 : -a.f0; }
+  roam.face += (roam.faceT - roam.face) * Math.min(1, dt * (SP === 'koi' ? 2.6 : SP === 'dragon' ? 4 : SP === 'cat' ? 7 : 9));
+  roam.ph += Math.abs(roam.v) * dt / ({trot: 4.5, zoom: 9, walk: 7.5, dash: 10, sniff: 4, creep: 6}[k] || 6.5);
+  roam.alt += (roam.altT - roam.alt) * Math.min(1, dt * (k === 'swoop' ? 0 : 1.8));
+  /* 姿勢：上下（ty）・かたむき（rot）・のび縮み（sx, sy）・体のくねり（sk） */
+  let ty = 0, rot = 0, sx = 1, sy = 1 + Math.sin(T * 2.4) * .022, sk = 0;
+  const f = roam.face, s = Math.abs(Math.sin(roam.ph)), bell = Math.sin(u * Math.PI), ease = Math.min(1, u * 6, (1 - u) * 6);
+  const hopArc = (uu, H) => { if (uu < .18){ const e = uu / .18; sy = 1 - .14 * e; sx = 1 + .1 * e; } else if (uu < .86){ const q = (uu - .18) / .68; ty = -4 * H * q * (1 - q); sy = 1 + .1 * Math.sin(q * Math.PI); sx = 1 - .06 * Math.sin(q * Math.PI); } else { const e = Math.sin((uu - .86) / .14 * Math.PI); sy = 1 - .12 * e; sx = 1 + .08 * e; } };
+  switch (k){
+    /* 犬 */
+    case 'trot': ty = -s * 3.2; rot = Math.sin(roam.ph) * 2.2 + Math.sin(T * 13) * 1.2; sy = 1 + s * .04; break;             // 弾むような小走り＋しっぽ
+    case 'zoom': ty = -s * 7; rot = Math.sin(roam.ph) * 6 - roam.v / 30; sx = 1.06; sy = .95; break;                        // 前のめりで全力疾走
+    case 'sniff': rot = 9 * f * ease + Math.sin(T * 14) * 1.3; ty = -Math.abs(Math.sin(T * 7)) * .8; break;                  // 鼻を下げてクンクン
+    case 'wag': rot = Math.sin(T * 12) * 2.2; ty = -Math.abs(Math.sin(T * 6)) * 1.2; break;                                     // しっぽを振って体ごとゆれる
+    case 'playbow': { const e = Math.min(1, u * 5, (1 - u) * 3); rot = 15 * f * e; sx = 1 + .09 * e; sy = 1 - .1 * e; if (u > .78) hopArc((u - .78) / .22, 10); break; }
+    case 'shake': rot = Math.sin(u * Math.PI * 16) * 13 * (1 - u); sx = 1 + .05 * Math.abs(Math.sin(u * Math.PI * 16)); break; // ブルブル
+    /* 猫 */
+    case 'walk': ty = -s * (SP === 'cat' ? 1.3 : 3.5); rot = Math.sin(roam.ph) * (SP === 'cat' ? 1.5 : 3.5); sy = 1 + s * .02; break; // しなやかに
+    case 'creep': sy = .84; sx = 1.09; rot = 4 * f; ty = -Math.abs(Math.sin(roam.ph)) * .5; break;                              // 低い姿勢で忍び寄る
+    case 'wiggleb': sy = .84; sx = 1.09; rot = 4 * f + Math.sin(el2 / 1000 * 22) * 2.5; break;                                   // おしりふりふり
+    case 'pounce': { const d0 = Math.abs(a.tx - a.x0) || 1, q = Math.min(1, Math.abs(roam.x - a.x0) / d0); ty = -4 * 20 * q * (1 - q); sx = 1.13; sy = .9; rot = -8 * f * (1 - q * 2); break; }
+    case 'dash': ty = -s * 5; rot = Math.sin(roam.ph) * 4 - roam.v / 35; sx = 1.05; break;
+    case 'loaf': sy = .86 + Math.sin(T * 1.4) * .012; sx = 1.07; break;                                                       // 香箱座り
+    case 'groom': rot = 7 * f * ease + Math.sin(T * 9) * 3 * ease; ty = -Math.abs(Math.sin(T * 9)) * .8; break;                // 毛づくろい
+    case 'arch': if (u < .5){ const e = Math.sin(u * 2 * Math.PI); sy = 1 + .09 * e; sx = .93 + .07 * (1 - e); } else { const e = Math.sin((u - .5) * 2 * Math.PI); sx = 1 + .15 * e; sy = 1 - .1 * e; rot = 9 * f * e; } break; // 背中を丸めて → 前足をのばす
+    case 'knead': sy = .94; ty = -Math.abs(Math.sin(T * 6)) * 1.3; rot = Math.sin(T * 6) * 1.4; break;                           // ふみふみ
+    case 'jump': hopArc(u, 34); break;                                                                                           // 高く跳ぶ
+    /* 鯉（上から見た姿） */
+    case 'swim': sk = Math.sin(T * (beat ? 15 : 5)) * (beat ? 9 : 3.5); rot = Math.sin(T * (beat ? 15 : 5)) * (beat ? 4 : 1.5); ty = Math.sin(T * .9) * 4; break;
+    case 'glide': sk = Math.sin(T * 3) * 2.5; rot = Math.sin(T * 1.5) * 3; ty = Math.sin(T * .8) * 5; break;
+    case 'dart': sk = Math.sin(T * 20) * 10 * Math.max(.3, 1 - Math.abs(roam.x - a.x0) / 150); ty = Math.sin(T * .9) * 3; break;
+    case 'hover': sk = Math.sin(T * 2.4) * 2; ty = Math.sin(T * 1.1) * 4; sy = 1 + Math.sin(T * 3) * .02; break;                  // ただよう
+    case 'turn': sk = Math.sin(T * 6) * 5 * bell; rot = 14 * bell * f; ty = Math.sin(T * 1.1) * 4; break;                        // ゆっくりUターン
+    case 'surface': sk = Math.sin(T * 3) * 2; sy = 1 + (u > .35 && u < .8 ? Math.abs(Math.sin(T * 11)) * .07 : 0); sx = 1 + (u > .35 && u < .8 ? .04 : 0); break; // 水面でパクパク
+    /* 竜（アニメ風に宙を泳ぐ） */
+    case 'fly': ty = Math.sin(T * 1.7) * 10; rot = Math.cos(T * 1.7) * 7 * -f; sk = Math.sin(T * 3.4) * 5; sy = 1 + Math.sin(T * 5) * .035; break;
+    case 'hoverd': ty = Math.sin(T * 2) * 7; rot = Math.sin(T * 1) * 4; sk = Math.sin(T * 2.6) * 3; sy = 1 + Math.sin(T * 4) * .05; break;
+    case 'loop': { const q = Math.min(1, Math.abs(roam.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); rot = 360 * q * -f; ty = -(1 - Math.cos(2 * Math.PI * q)) * 26; break; }   // 宙返り
+    case 'swoop': { const q = Math.min(1, Math.abs(roam.x - a.x0) / (Math.abs(a.tx - a.x0) || 1)); roam.alt = 50 - 42 * Math.sin(q * Math.PI); rot = 16 * f * Math.cos(q * Math.PI); sk = Math.sin(T * 4) * 4; break; } // 急降下して舞い上がる
+    case 'roar': { const e = Math.min(1, u * 5, (1 - u) * 3); rot = -12 * f * e; sx = 1 + .1 * e + Math.sin(T * 30) * .015 * e; sy = 1 + .06 * e; ty = Math.sin(T * 2) * 4; break; }
+    case 'perch': { const e = Math.min(1, u * 5, (1 - u) * 5); sy = 1 - .06 * e; sx = 1 + .04 * e; break; }
+    /* 共通 */
+    case 'run': ty = -s * 7; rot = Math.sin(roam.ph) * 6 - roam.v / 40; break;
+    case 'sit': sy = 1 - .09 * ease + Math.sin(T * 1.6) * .015; sx = 1 + .06 * ease; break;
+    case 'sleep': sy = 1 - .14 * ease + Math.sin(T * 1.1) * .03 * ease; sx = 1 + .08 * ease; rot = 4 * ease * f; break;
+    case 'scratch': rot = Math.sin(u * Math.PI * 9) * 5 * bell; ty = -Math.abs(Math.sin(u * Math.PI * 9)) * 1.5; break;
+    case 'hop': hopArc(u, roam.egg ? 8 : 20); break;
+    case 'hop2': hopArc((u * 2) % 1, 18); break;
+    case 'wobble': rot = Math.sin(u * Math.PI * 6) * 14 * (1 - u); break;
+    case 'roll': rot = Math.sin(roam.ph * .7) * 14; break;
   }
-  if (a.dur && u >= 1) roam.act = null;
-  ty *= C; rot *= C;
+  if (a.dur && u >= 1) roamNext();
+  ty *= C; rot *= C; sk *= C;
+  const lift = roam.alt;
   el.style.transform = `translateX(${roam.x.toFixed(1)}px)`;
-  /* 絵は左向きが基本。face=1（右向き）のとき左右反転。向きを変えるときは、なめらかに裏返る */
-  const fx = -roam.face;
-  p.style.transform = `translateY(${ty.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(fx * sx).toFixed(3)}, ${sy.toFixed(3)})`;
-  const k = Math.max(.45, 1 + ty / 45);
-  sh.style.transform = `scale(${(k * sx).toFixed(3)}, ${k.toFixed(3)})`; sh.style.opacity = (.22 * k).toFixed(3);
+  /* 向きを変えるときは、なめらかに裏返る */
+  const fx = flip * roam.face;
+  p.style.transform = `translateY(${(ty - lift).toFixed(2)}px) rotate(${rot.toFixed(2)}deg) skewY(${sk.toFixed(2)}deg) scale(${(fx * sx).toFixed(3)}, ${sy.toFixed(3)}) ${base}`;
+  /* 影：高く上がるほど小さく薄く。鯉は水の中なのでうっすら */
+  const h = lift - ty, kk = Math.max(.35, 1 - h / 80);
+  sh.style.transform = `scale(${(kk * sx).toFixed(3)}, ${kk.toFixed(3)})`; sh.style.opacity = ((SP === 'koi' ? .08 : .22) * kk).toFixed(3);
 }
 
 /* 写真を画像にして保存・共有 */
@@ -2272,17 +2349,25 @@ function onboard(){
 function pickSets(kind, n){
   const last = {}; records.forEach(r => last[r.id] = r);
   const sets = allSets().filter(x => x.kind === kind);
-  const fresh = sets.filter(x => !last[x.id]);
+  /* 途中で終了したセットを最優先（続きから解ける） */
+  let dr = {}; try { dr = drafts(); } catch (e) {}
+  const fresh = sets.filter(x => !last[x.id]).sort((a, b) => (dr[b.id] ? 1 : 0) - (dr[a.id] ? 1 : 0));
   const done = sets.filter(x => last[x.id]).map(x => { const r = last[x.id]; return [x, r.ok.filter(Boolean).length / r.ok.length, new Date(r.at).getTime()]; }).sort((a,b) => a[1]-b[1] || a[2]-b[2]).map(a => a[0]);
   return fresh.concat(done).slice(0, n).map(x => x.id);
 }
 function sessionLabel(){
   const g = goalStatus(); const t = `練習${P.np}・ダブル${P.nd}・トリプル${P.nt}`;
   if (!MPN()) return '設定で出題数を選んでください';
-  return `${g.mpDone ? 'もう一度練習する' : '今日の練習を始める'}（${t}・目安${fmtMin(estMP())}）`;
+  const r = mpRemain(), started = !g.mpDone && (g.p + g.d + g.t) > 0;
+  const rt = [['練習', r[0]], ['ダブル', r[1]], ['トリプル', r[2]]].filter(x => x[1]).map(x => x.join('')).join('・');
+  return `${g.mpDone ? 'もう一度練習する' : started ? '続きから始める' : '今日の練習を始める'}（${started ? 'のこり ' + rt : t}・目安${fmtMin(estMP())}）`;
 }
+/* 今日まだ解いていない分（練習・ダブル・トリプル）。目標を達成していたら、もう1回分 */
+function mpRemain(){ const g = goalStatus(); return g.mpDone ? [P.np, P.nd, P.nt] : [Math.max(0, P.np - g.p), Math.max(0, P.nd - g.d), Math.max(0, P.nt - g.t)]; }
 function startSession(){
-  const q = pickSets('practice', P.np).concat(pickSets('double', P.nd)).concat(pickSets('triple', P.nt)); if (!q.length) return;
+  /* 今日すでに解いた分はとばして、続きから出題する（例：練習を終えていればダブルから） */
+  const [np, nd, nt] = mpRemain();
+  const q = pickSets('practice', np).concat(pickSets('double', nd)).concat(pickSets('triple', nt)); if (!q.length) return;
   sess = {q, i: 1}; start(q[0], true);
 }
 function setsPage(){
@@ -2325,7 +2410,7 @@ function settingsPage(from){
   const mpSec = `<section id="s-mp"><h2>長文問題（マルチプルパッセージ）</h2>
     <div class="field"><span>1回の練習で出題する数</span>
       <div class="inl"><label>練習 <select id="np">${[0,1,2,3,4,5].map(n => opt(n, P.np)).join('')}</select></label><label>ダブル <select id="nd">${[0,1,2,3,4,5].map(n => opt(n, P.nd)).join('')}</select></label><label>トリプル <select id="nt">${[0,1,2,3,4,5].map(n => opt(n, P.nt)).join('')}</select></label></div>
-      <span class="est" id="estMP">目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）</span>
+      <span class="est" id="estMP">目安の時間：約${fmtMin(estMP(true))}（練習約3分・ダブル約5分・トリプル約6分）</span>
       <span class="hint">練習→ダブル→トリプルの順に続けて出題します。この数が1日の目標になります。未挑戦のセット、次に正答率の低いセットから自動で選びます。初期設定は練習1・ダブル1・トリプル1です。</span></div></section>`;
   const vSec = `<section id="s-vocab"><h2>単語トレーニング</h2>
     <div class="field"><span>1回の出題数</span>
@@ -2362,7 +2447,7 @@ function settingsPage(from){
   $('#setBack').onclick = back;
   $('#stScoreOk').onclick = () => { if (!readScores(document, 'st')) return; saveG(); toast('点数を保存しました'); };
   const refreshCal = () => { $('#gcal').href = gcalUrl(); };
-  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP())}（練習約3分・ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}${vEstNote()}`; };
+  const refreshEst = () => { $('#estMP').textContent = `目安の時間：約${fmtMin(estMP(true))}（練習約3分・ダブル約5分・トリプル約6分）`; $('#estV').textContent = `目安の時間：約${fmtMin(estV())}${vEstNote()}`; };
   $('#np').onchange = e => { P.np = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nd').onchange = e => { P.nd = +e.target.value; saveP(); refreshCal(); refreshEst(); };
   $('#nt').onchange = e => { P.nt = +e.target.value; saveP(); refreshCal(); refreshEst(); };
