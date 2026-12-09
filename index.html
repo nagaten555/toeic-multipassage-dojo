@@ -286,6 +286,19 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 .hwl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hwl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.hwl .say{border:1px solid var(--line);background:var(--card);border-radius:8px;width:38px;height:38px}.hfull{margin-top:10px}.hfull summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px}
 .hblank{display:inline-block;color:var(--red);font-weight:700;letter-spacing:-.1em;padding:0 2px}.hblank sup{font-size:11px;letter-spacing:0}
 .mnav button{white-space:nowrap}@media(max-width:440px){.mnav button{padding:8px 10px;font-size:15px}.mnav .brand>span{display:none}}
+.vtime{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:16px 18px;margin:18px 0}
+.vtime h2{margin:0 0 10px;font-size:20px}
+.vtstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.vtstats div{background:var(--card);border-radius:10px;padding:7px 9px}.vtstats .vtsum{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.vtstats b{display:block;font-size:18px;line-height:1.3}.vtstats small{font-size:13px;font-weight:400;color:var(--mute)}
+.vtstats span{display:block;font-size:11.5px;line-height:1.35;color:var(--mute)}
+.vtcmp{display:block;font-weight:700}.vtcmp.up{color:var(--ok)}.vtcmp.dn{color:var(--red)}
+.vtsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+.vtg{stroke:var(--line);stroke-width:1}.vtl{fill:var(--mute);font-size:10px}.vtc{fill:var(--red)}
+.vthit{fill:transparent;cursor:pointer}.vtb{fill:light-dark(#3b4bb0,#8d9cf0);cursor:pointer}.vtb.on{fill:var(--ok)}
+.vtline{fill:none;stroke:var(--red);stroke-width:2.2;stroke-linejoin:round;pointer-events:none}.vtdot{fill:var(--red);pointer-events:none}
+.vttip{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:1.6em}.vtall{margin:6px 0 0;font-size:14px}
+.vtime .tabs{flex-wrap:nowrap;gap:4px}.vtime .tab{flex:1;padding:6px 4px;font-size:14px;min-height:38px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -304,8 +317,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.34.0';
+const APP_VERSION = '2.35.0';
 const CHANGELOG = [
+  ['2.35.0','2026-12-09','単語：ホームに「勉強時間」を追加。1週間・1ヶ月・3ヶ月・6ヶ月・1年で切り替えて、合計・1日平均・勉強した日数・最長連続と、棒グラフ＋積み上げの線で続けた時間が見られます（時間の記録は2.20.0から）。'],
   ['2.34.0','2026-12-09','鯉ペット：泳ぎ方を池の鯉らしく。尾をゆったり振って進み、スーッとすべる。向きを変えるときは体をしならせて弧をえがいて回るように（ジャンプはこれまでどおり）。'],
   ['2.33.2','2026-12-09','聞取り：ホーム画面下の説明文を削除しました。'],
   ['2.33.1','2026-12-09','タブ名を「ヒアリング」から「聞取り」に変更し、「長文問題」「単語」に続く3つ目のタブにまとめました。'],
@@ -906,9 +920,10 @@ function vhome(){
       <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語は5分後から復習が始まります。初めて見て正解した単語は1か月後から。6か月後の復習でも正解すると記憶済みになります。</p></div>
   </div></header>
   <main class="wrap">
+    ${vtimeHtml()}
     <p class="muted">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
   </main>`;
-  bindNav();
+  bindNav(); bindVtime();
   if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
   $('#vlistBtn').onclick = () => { window.scrollTo(0,0); vlist(); };
   $('#vSet').onclick = () => settingsPage('vocab');
@@ -1914,6 +1929,85 @@ const mileName = n => MNAME[n] || (n % 365 === 0 ? `${n/365}年` : `${n}日`);
 const isMile = n => MILES.includes(n) || (n > 365 && n % 365 === 0);
 const SEC_PER_WORD = 70 * 60 / 220; // 220語で約70分（毎日の実績）
 const fmtMin = sec => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
+/* 単語の勉強時間グラフ（V.log[日].sec を集計。v2.35.0） */
+let vtPer = 'w';
+const VT_PER = [['w','1週間'],['m','1ヶ月'],['3m','3ヶ月'],['6m','6ヶ月'],['y','1年']];
+const fmtHM = sec => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
+const vtSec = k => { const l = V.log[k]; return l && l.sec > 0 ? l.sec : 0; };
+function vtRange(per, back = 0){
+  /* back=1 は直前の同じ長さの期間 */
+  const end = bizDate(); end.setHours(12,0,0,0); let start;
+  if (per === 'y'){ start = new Date(end.getFullYear(), end.getMonth() - 11, 1, 12); }
+  else { start = new Date(end); start.setDate(end.getDate() - ({w:7, m:30, '3m':91, '6m':182}[per]) + 1); }
+  const n = Math.round((end - start) / 86400000) + 1;
+  if (back){ end.setDate(end.getDate() - n * back); start.setDate(start.getDate() - n * back); }
+  const days = []; for (let i = 0; i < n; i++){ const x = new Date(start); x.setDate(start.getDate() + i); const k = dayKey(x); days.push({k, d: x, sec: vtSec(k)}); }
+  return days;
+}
+function vtBuckets(per, days){
+  const md = d => `${d.getMonth()+1}/${d.getDate()}`, wd = '日月火水木金土';
+  if (per === 'w') return days.map(x => ({sec: x.sec, lab: wd[x.d.getDay()], tip: `${md(x.d)}（${wd[x.d.getDay()]}）`}));
+  if (per === 'm') return days.map(x => ({sec: x.sec, lab: md(x.d), tip: md(x.d)}));
+  if (per === 'y'){ const m = new Map(); days.forEach(x => { const k = x.k.slice(0,7); if (!m.has(k)) m.set(k, {sec: 0, lab: `${x.d.getMonth()+1}月`, tip: `${x.d.getFullYear()}年${x.d.getMonth()+1}月`}); m.get(k).sec += x.sec; }); return [...m.values()]; }
+  /* 3ヶ月・6ヶ月は週ごと（今日で終わる7日ずつ） */
+  const out = []; for (let e = days.length; e > 0; e -= 7){ const g = days.slice(Math.max(0, e - 7), e); out.unshift({sec: g.reduce((a,x) => a + x.sec, 0), lab: md(g[0].d), tip: `${md(g[0].d)}〜${md(g[g.length-1].d)}の週`}); }
+  return out;
+}
+function vtChart(per, B){
+  const W = 360, H = 200, L = 34, R = 36, T = 10, Bm = 24, cw = W - L - R, ch = H - T - Bm;
+  const maxS = Math.max(60, ...B.map(b => b.sec)), useH = maxS > 7200;
+  const unit = useH ? 3600 : 60, mx = maxS / unit, step = (useH ? [0.5,1,2,5,10,20,50] : [1,5,10,15,30]).find(v => v * 4 >= mx) || Math.ceil(mx / 4), top = step * 4;
+  const cum = []; B.reduce((a,b,i) => (cum[i] = a + b.sec), 0); const cMax = Math.max(60, cum[cum.length-1] || 0) / 60;
+  const cStep = [5,10,15,30,60,90,120,180,300,600,900,1200,1800,3000,6000].find(v => v * 4 >= cMax) || Math.ceil(cMax / 240) * 60, cTop = cStep * 4 * 60;
+  const bw = cw / B.length, gap = Math.min(6, bw * 0.25), y = s => T + ch - s / unit / top * ch, yc = s => T + ch - s / cTop * ch;
+  const every = Math.ceil(B.length / ({w:7, m:6, '3m':7, '6m':7, y:12}[per]));
+  let g = '';
+  for (let i = 0; i <= 4; i++){ const v = top * i / 4, yy = T + ch - ch * i / 4; g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="vtg"/><text x="${L-6}" y="${yy+4}" text-anchor="end" class="vtl">${+v.toFixed(1)}${useH ? 'h' : '分'}</text>`;
+    const cv = cTop * i / 4; g += `<text x="${W-R+4}" y="${yy+4}" class="vtl vtc">${cv >= 3600 ? +(cv/3600).toFixed(1) + 'h' : Math.round(cv/60) + '分'}</text>`; }
+  B.forEach((b,i) => { const x = L + i * bw + gap / 2, w = Math.max(1, bw - gap), yy = y(b.sec);
+    g += `<rect x="${x}" y="${T}" width="${bw - gap/2}" height="${ch}" class="vthit" data-i="${i}"/>`;
+    if (b.sec > 0) g += `<rect x="${x}" y="${yy}" width="${w}" height="${T + ch - yy}" rx="${Math.min(3, w/3)}" class="vtb" data-i="${i}"/>`;
+    if ((B.length - 1 - i) % every === 0) g += `<text x="${x + w/2}" y="${H - 8}" text-anchor="middle" class="vtl">${b.lab}</text>`; });
+  const pts = cum.map((c,i) => `${(L + i * bw + bw/2).toFixed(1)},${yc(c).toFixed(1)}`).join(' ');
+  g += `<polyline points="${pts}" class="vtline"/>`;
+  if (B.length <= 31) cum.forEach((c,i) => { g += `<circle cx="${L + i * bw + bw/2}" cy="${yc(c)}" r="2.6" class="vtdot"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="vtsvg" role="img" aria-label="勉強時間のグラフ">${g}</svg>`;
+}
+function vtimeHtml(){
+  const days = vtRange(vtPer), prev = vtRange(vtPer, 1), B = vtBuckets(vtPer, days);
+  const allK = Object.keys(V.log).filter(k => vtSec(k) > 0).sort(), first = allK[0];
+  const tot = days.reduce((a,x) => a + x.sec, 0), ptot = prev.reduce((a,x) => a + x.sec, 0);
+  const sd = days.filter(x => x.sec > 0).length;
+  /* 平均は記録開始日以降の日数で割る（それより前の日は記録がないため） */
+  const span = first ? days.filter(x => x.k >= first).length : 0, avg = span ? tot / span : 0;
+  let run = 0, best = 0; days.forEach(x => { run = x.sec > 0 ? run + 1 : 0; best = Math.max(best, run); });
+  const allT = allK.reduce((a,k) => a + vtSec(k), 0);
+  const fd = first ? `${+first.slice(5,7)}/${+first.slice(8)}` : '';
+  const cmp = ptot > 0 && (!first || prev[0].k >= first) ? (() => { const r = Math.round((tot - ptot) / ptot * 100); return `<span class="vtcmp ${r >= 0 ? 'up' : 'dn'}">前の${VT_PER.find(p => p[0] === vtPer)[1]}より ${r >= 0 ? '+' : ''}${r}%</span>`; })() : '';
+  return `<section class="vtime" id="vtime">
+    <h2>勉強時間</h2>
+    <div class="tabs" role="group" aria-label="期間">${VT_PER.map(([k,t]) => `<button class="tab" data-vt="${k}" aria-pressed="${k === vtPer}">${t}</button>`).join('')}</div>
+    ${allK.length ? `<div class="vtstats">
+      <div><b>${fmtHM(tot)}</b><span>合計${cmp}</span></div>
+      <div><b>${fmtHM(avg)}</b><span>1日平均${span < days.length ? `（${fd}からの${span}日）` : ''}</span></div>
+      <div><b>${sd}<small>/${span || days.length}日</small></b><span>勉強した日</span></div>
+      <div><b>${sd ? fmtHM(tot / sd) : '0分'}</b><span>勉強した日の平均</span></div>
+      <div><b>${best}<small>日</small></b><span>最長連続（この期間）</span></div>
+      <div class="vtsum"><b>${fmtHM(allT)}</b><span>これまでの累計（${fd}から${allK.length}日）</span></div>
+    </div>
+    ${vtChart(vtPer, B)}
+    <p class="vttip" id="vtTip">棒＝${vtPer === 'y' ? '月' : vtPer[0] === '3' || vtPer[0] === '6' ? '週' : '日'}ごとの勉強時間（左の目盛り）、赤い線＝期間の始めからの積み上げ（右の目盛り）。棒をタップすると、その時間が出ます。</p>`
+    : `<p class="muted">まだ勉強時間の記録がありません。単語の学習をすると、ここに時間がたまっていきます。</p>`}
+  </section>`;
+}
+function bindVtime(){
+  const el = $('#vtime'); if (!el) return;
+  el.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => { vtPer = b.dataset.vt; el.outerHTML = vtimeHtml(); bindVtime(); });
+  const B = vtBuckets(vtPer, vtRange(vtPer));
+  el.querySelectorAll('.vthit,.vtb').forEach(r => r.onclick = () => { const i = +r.dataset.i, b = B[i];
+    el.querySelectorAll('.vtb.on').forEach(x => x.classList.remove('on')); const bar = el.querySelector(`.vtb[data-i="${i}"]`); if (bar) bar.classList.add('on');
+    $('#vtTip').textContent = `${b.tip}：${b.sec > 0 ? fmtHM(b.sec) : '記録なし'}`; });
+}
 const MPN = () => P.np + P.nd + P.nt;
 const estMP = (full) => { const [np, nd, nt] = full ? [P.np, P.nd, P.nt] : mpRemain(); return pickSets('practice', np).concat(pickSets('double', nd)).concat(pickSets('triple', nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0); };
 /* 単語：目標達成までに実際にかかった時間（直近7回）から1語あたりの時間を出す。実績がなければ初期値 */
