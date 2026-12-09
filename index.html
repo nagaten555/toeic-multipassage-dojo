@@ -286,6 +286,19 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 .hwl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hwl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.hwl .say{border:1px solid var(--line);background:var(--card);border-radius:8px;width:38px;height:38px}.hfull{margin-top:10px}.hfull summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px}
 .hblank{display:inline-block;color:var(--red);font-weight:700;letter-spacing:-.1em;padding:0 2px}.hblank sup{font-size:11px;letter-spacing:0}
 .mnav button{white-space:nowrap}@media(max-width:440px){.mnav button{padding:8px 10px;font-size:15px}.mnav .brand>span{display:none}}
+.vtime{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:16px 18px;margin:18px 0}
+.vtime h2{margin:0 0 10px;font-size:20px}
+.vtstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.vtstats div{background:var(--card);border-radius:10px;padding:7px 9px}.vtstats .vtsum{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.vtstats b{display:block;font-size:18px;line-height:1.3}.vtstats small{font-size:13px;font-weight:400;color:var(--mute)}
+.vtstats span{display:block;font-size:11.5px;line-height:1.35;color:var(--mute)}
+.vtcmp{display:block;font-weight:700}.vtcmp.up{color:var(--ok)}.vtcmp.dn{color:var(--red)}
+.vtsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+.vtg{stroke:var(--line);stroke-width:1}.vtl{fill:var(--mute);font-size:10px}.vtc{fill:var(--red)}
+.vthit{fill:transparent;cursor:pointer}.vtb{fill:light-dark(#3b4bb0,#8d9cf0);cursor:pointer}.vtb.on{fill:var(--ok)}
+.vtline{fill:none;stroke:var(--red);stroke-width:2.2;stroke-linejoin:round;pointer-events:none}.vtdot{fill:var(--red);pointer-events:none}
+.vttip{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:1.6em}.vtall{margin:6px 0 0;font-size:14px}
+.vtime .tabs{flex-wrap:nowrap;gap:4px}.vtime .tab{flex:1;padding:6px 4px;font-size:14px;min-height:38px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -304,8 +317,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.33.2';
+const APP_VERSION = '2.35.0';
 const CHANGELOG = [
+  ['2.35.0','2026-12-09','単語：ホームに「勉強時間」を追加。1週間・1ヶ月・3ヶ月・6ヶ月・1年で切り替えて、合計・1日平均・勉強した日数・最長連続と、棒グラフ＋積み上げの線で続けた時間が見られます（時間の記録は2.20.0から）。'],
+  ['2.34.0','2026-12-09','鯉ペット：泳ぎ方を池の鯉らしく。尾をゆったり振って進み、スーッとすべる。向きを変えるときは体をしならせて弧をえがいて回るように（ジャンプはこれまでどおり）。'],
   ['2.33.2','2026-12-09','聞取り：ホーム画面下の説明文を削除しました。'],
   ['2.33.1','2026-12-09','タブ名を「ヒアリング」から「聞取り」に変更し、「長文問題」「単語」に続く3つ目のタブにまとめました。'],
   ['2.33.0','2026-12-09','ヒアリングを「聞取り」だけにしました。問題は長文12本の台本から出題し、答えたあとの解説で、その文が出てくる長文（前後の文・全文・音声）、単語リスト121語のうち文中の単語、同じ聞き取りポイントが出てくるほかの長文を表示します。聞取りは練習用で、TOEICの出題形式ではありません。'],
@@ -905,9 +920,10 @@ function vhome(){
       <p style="font-size:13px;opacity:.85;margin:10px 0 0">間違えた単語は5分後から復習が始まります。初めて見て正解した単語は1か月後から。6か月後の復習でも正解すると記憶済みになります。</p></div>
   </div></header>
   <main class="wrap">
+    ${vtimeHtml()}
     <p class="muted">例文はすべてこのアプリ用のオリジナルです。学習記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
   </main>`;
-  bindNav();
+  bindNav(); bindVtime();
   if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
   $('#vlistBtn').onclick = () => { window.scrollTo(0,0); vlist(); };
   $('#vSet').onclick = () => settingsPage('vocab');
@@ -1642,8 +1658,10 @@ function petCat(v, mood){
 /* ---- 鯉（上から見た錦鯉：大きくしなる体、筋の入った透けるひれ） ---- */
 const rnd = (seed, i) => { const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
 let PET_BEND = 0;
+/* 泳ぐ姿勢（上から見た鯉）：まっすぐの背骨を、曲がる向きに合わせて左右にしならせる。KOI_SWIM = {bend: -1.5〜1.5} */
+let KOI_SWIM = null;
 function petKoi(v, mood, stage = 5, photo = false){
-  const C = {
+  const C = KOI_SWIM ? (b => [[58 + b * 3, 4], [58 + b * 16, 34], [58 + b * 16, 66], [58 + b * 3, 96]])(KOI_SWIM.bend) : {
     happy:  [[82, 16], [18, 12], [16, 96], [84, 94]],
     normal: [[76, 12], [26, 20], [22, 92], [80, 100]],
     sad:    [[66, 12], [36, 34], [40, 84], [70, 104]],
@@ -1669,7 +1687,7 @@ function petKoi(v, mood, stage = 5, photo = false){
   }).join('');
   /* 尾びれ */
   const E = S[S.length - 1], d = [E.tx, E.ty], n = [E.nx, E.ny];
-  const sway = (mood === 'happy' ? 7 : mood === 'limp' ? -2 : 4) + 9 * bd;
+  const sway = (KOI_SWIM ? 0 : mood === 'happy' ? 7 : mood === 'limp' ? -2 : 4) + 9 * bd;
   const q = (a, b) => [E.x + d[0] * a + n[0] * (b + sway * a / 30), E.y + d[1] * a + n[1] * (b + sway * a / 30)];
   const TP = [q(-3, 3), q(6, 11), q(17, 20), q(28, 22), q(25, 15), q(21, 8), q(17, 1), q(21, -7), q(25, -14), q(28, -21), q(17, -19), q(6, -10), q(-3, -3)];
   const tail = smoothPath(TP, true);
@@ -1911,6 +1929,85 @@ const mileName = n => MNAME[n] || (n % 365 === 0 ? `${n/365}年` : `${n}日`);
 const isMile = n => MILES.includes(n) || (n > 365 && n % 365 === 0);
 const SEC_PER_WORD = 70 * 60 / 220; // 220語で約70分（毎日の実績）
 const fmtMin = sec => { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
+/* 単語の勉強時間グラフ（V.log[日].sec を集計。v2.35.0） */
+let vtPer = 'w';
+const VT_PER = [['w','1週間'],['m','1ヶ月'],['3m','3ヶ月'],['6m','6ヶ月'],['y','1年']];
+const fmtHM = sec => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m/60)}時間${m%60 ? `${m%60}分` : ''}` : `${m}分`; };
+const vtSec = k => { const l = V.log[k]; return l && l.sec > 0 ? l.sec : 0; };
+function vtRange(per, back = 0){
+  /* back=1 は直前の同じ長さの期間 */
+  const end = bizDate(); end.setHours(12,0,0,0); let start;
+  if (per === 'y'){ start = new Date(end.getFullYear(), end.getMonth() - 11, 1, 12); }
+  else { start = new Date(end); start.setDate(end.getDate() - ({w:7, m:30, '3m':91, '6m':182}[per]) + 1); }
+  const n = Math.round((end - start) / 86400000) + 1;
+  if (back){ end.setDate(end.getDate() - n * back); start.setDate(start.getDate() - n * back); }
+  const days = []; for (let i = 0; i < n; i++){ const x = new Date(start); x.setDate(start.getDate() + i); const k = dayKey(x); days.push({k, d: x, sec: vtSec(k)}); }
+  return days;
+}
+function vtBuckets(per, days){
+  const md = d => `${d.getMonth()+1}/${d.getDate()}`, wd = '日月火水木金土';
+  if (per === 'w') return days.map(x => ({sec: x.sec, lab: wd[x.d.getDay()], tip: `${md(x.d)}（${wd[x.d.getDay()]}）`}));
+  if (per === 'm') return days.map(x => ({sec: x.sec, lab: md(x.d), tip: md(x.d)}));
+  if (per === 'y'){ const m = new Map(); days.forEach(x => { const k = x.k.slice(0,7); if (!m.has(k)) m.set(k, {sec: 0, lab: `${x.d.getMonth()+1}月`, tip: `${x.d.getFullYear()}年${x.d.getMonth()+1}月`}); m.get(k).sec += x.sec; }); return [...m.values()]; }
+  /* 3ヶ月・6ヶ月は週ごと（今日で終わる7日ずつ） */
+  const out = []; for (let e = days.length; e > 0; e -= 7){ const g = days.slice(Math.max(0, e - 7), e); out.unshift({sec: g.reduce((a,x) => a + x.sec, 0), lab: md(g[0].d), tip: `${md(g[0].d)}〜${md(g[g.length-1].d)}の週`}); }
+  return out;
+}
+function vtChart(per, B){
+  const W = 360, H = 200, L = 34, R = 36, T = 10, Bm = 24, cw = W - L - R, ch = H - T - Bm;
+  const maxS = Math.max(60, ...B.map(b => b.sec)), useH = maxS > 7200;
+  const unit = useH ? 3600 : 60, mx = maxS / unit, step = (useH ? [0.5,1,2,5,10,20,50] : [1,5,10,15,30]).find(v => v * 4 >= mx) || Math.ceil(mx / 4), top = step * 4;
+  const cum = []; B.reduce((a,b,i) => (cum[i] = a + b.sec), 0); const cMax = Math.max(60, cum[cum.length-1] || 0) / 60;
+  const cStep = [5,10,15,30,60,90,120,180,300,600,900,1200,1800,3000,6000].find(v => v * 4 >= cMax) || Math.ceil(cMax / 240) * 60, cTop = cStep * 4 * 60;
+  const bw = cw / B.length, gap = Math.min(6, bw * 0.25), y = s => T + ch - s / unit / top * ch, yc = s => T + ch - s / cTop * ch;
+  const every = Math.ceil(B.length / ({w:7, m:6, '3m':7, '6m':7, y:12}[per]));
+  let g = '';
+  for (let i = 0; i <= 4; i++){ const v = top * i / 4, yy = T + ch - ch * i / 4; g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="vtg"/><text x="${L-6}" y="${yy+4}" text-anchor="end" class="vtl">${+v.toFixed(1)}${useH ? 'h' : '分'}</text>`;
+    const cv = cTop * i / 4; g += `<text x="${W-R+4}" y="${yy+4}" class="vtl vtc">${cv >= 3600 ? +(cv/3600).toFixed(1) + 'h' : Math.round(cv/60) + '分'}</text>`; }
+  B.forEach((b,i) => { const x = L + i * bw + gap / 2, w = Math.max(1, bw - gap), yy = y(b.sec);
+    g += `<rect x="${x}" y="${T}" width="${bw - gap/2}" height="${ch}" class="vthit" data-i="${i}"/>`;
+    if (b.sec > 0) g += `<rect x="${x}" y="${yy}" width="${w}" height="${T + ch - yy}" rx="${Math.min(3, w/3)}" class="vtb" data-i="${i}"/>`;
+    if ((B.length - 1 - i) % every === 0) g += `<text x="${x + w/2}" y="${H - 8}" text-anchor="middle" class="vtl">${b.lab}</text>`; });
+  const pts = cum.map((c,i) => `${(L + i * bw + bw/2).toFixed(1)},${yc(c).toFixed(1)}`).join(' ');
+  g += `<polyline points="${pts}" class="vtline"/>`;
+  if (B.length <= 31) cum.forEach((c,i) => { g += `<circle cx="${L + i * bw + bw/2}" cy="${yc(c)}" r="2.6" class="vtdot"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="vtsvg" role="img" aria-label="勉強時間のグラフ">${g}</svg>`;
+}
+function vtimeHtml(){
+  const days = vtRange(vtPer), prev = vtRange(vtPer, 1), B = vtBuckets(vtPer, days);
+  const allK = Object.keys(V.log).filter(k => vtSec(k) > 0).sort(), first = allK[0];
+  const tot = days.reduce((a,x) => a + x.sec, 0), ptot = prev.reduce((a,x) => a + x.sec, 0);
+  const sd = days.filter(x => x.sec > 0).length;
+  /* 平均は記録開始日以降の日数で割る（それより前の日は記録がないため） */
+  const span = first ? days.filter(x => x.k >= first).length : 0, avg = span ? tot / span : 0;
+  let run = 0, best = 0; days.forEach(x => { run = x.sec > 0 ? run + 1 : 0; best = Math.max(best, run); });
+  const allT = allK.reduce((a,k) => a + vtSec(k), 0);
+  const fd = first ? `${+first.slice(5,7)}/${+first.slice(8)}` : '';
+  const cmp = ptot > 0 && (!first || prev[0].k >= first) ? (() => { const r = Math.round((tot - ptot) / ptot * 100); return `<span class="vtcmp ${r >= 0 ? 'up' : 'dn'}">前の${VT_PER.find(p => p[0] === vtPer)[1]}より ${r >= 0 ? '+' : ''}${r}%</span>`; })() : '';
+  return `<section class="vtime" id="vtime">
+    <h2>勉強時間</h2>
+    <div class="tabs" role="group" aria-label="期間">${VT_PER.map(([k,t]) => `<button class="tab" data-vt="${k}" aria-pressed="${k === vtPer}">${t}</button>`).join('')}</div>
+    ${allK.length ? `<div class="vtstats">
+      <div><b>${fmtHM(tot)}</b><span>合計${cmp}</span></div>
+      <div><b>${fmtHM(avg)}</b><span>1日平均${span < days.length ? `（${fd}からの${span}日）` : ''}</span></div>
+      <div><b>${sd}<small>/${span || days.length}日</small></b><span>勉強した日</span></div>
+      <div><b>${sd ? fmtHM(tot / sd) : '0分'}</b><span>勉強した日の平均</span></div>
+      <div><b>${best}<small>日</small></b><span>最長連続（この期間）</span></div>
+      <div class="vtsum"><b>${fmtHM(allT)}</b><span>これまでの累計（${fd}から${allK.length}日）</span></div>
+    </div>
+    ${vtChart(vtPer, B)}
+    <p class="vttip" id="vtTip">棒＝${vtPer === 'y' ? '月' : vtPer[0] === '3' || vtPer[0] === '6' ? '週' : '日'}ごとの勉強時間（左の目盛り）、赤い線＝期間の始めからの積み上げ（右の目盛り）。棒をタップすると、その時間が出ます。</p>`
+    : `<p class="muted">まだ勉強時間の記録がありません。単語の学習をすると、ここに時間がたまっていきます。</p>`}
+  </section>`;
+}
+function bindVtime(){
+  const el = $('#vtime'); if (!el) return;
+  el.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => { vtPer = b.dataset.vt; el.outerHTML = vtimeHtml(); bindVtime(); });
+  const B = vtBuckets(vtPer, vtRange(vtPer));
+  el.querySelectorAll('.vthit,.vtb').forEach(r => r.onclick = () => { const i = +r.dataset.i, b = B[i];
+    el.querySelectorAll('.vtb.on').forEach(x => x.classList.remove('on')); const bar = el.querySelector(`.vtb[data-i="${i}"]`); if (bar) bar.classList.add('on');
+    $('#vtTip').textContent = `${b.tip}：${b.sec > 0 ? fmtHM(b.sec) : '記録なし'}`; });
+}
 const MPN = () => P.np + P.nd + P.nt;
 const estMP = (full) => { const [np, nd, nt] = full ? [P.np, P.nd, P.nt] : mpRemain(); return pickSets('practice', np).concat(pickSets('double', nd)).concat(pickSets('triple', nt)).reduce((a, id) => a + (setById(id)?.targetSec || 300), 0); };
 /* 単語：目標達成までに実際にかかった時間（直近7回）から1語あたりの時間を出す。実績がなければ初期値 */
@@ -2221,12 +2318,14 @@ function actorArt(A, bonus, label){
   A.art = key; A.egg = st.i <= 1; A.slow = mood === 'limp'; A.sp = A.egg ? 'egg' : G.sp; A.act = null;
   const one = () => petSvgOf(petNow(), st.i, mood, bonus, label);
   const partsOf = root => { const o = {}; root.querySelectorAll('[data-p]').forEach(g => { (o[g.dataset.p] = o[g.dataset.p] || []).push(g); }); return o; };
-  if (A.sp === 'koi' || A.sp === 'dragon'){
-    /* 背骨を細かく曲げた絵を用意：頭から尾へ波が伝わるように少しずつずらす（鯉は大小2種類×16枚、竜は16枚） */
+  if (A.sp === 'koi'){
+    /* 鯉：泳ぐ姿（尾の振り幅×波の位置×体のしなり）の絵を、必要になったときに作って覚えておく */
+    A.kc = new Map(); A.kone = one; A.kshowK = ''; A.kf = null; A.parts = {}; A.box.innerHTML = '';
+  } else if (A.sp === 'dragon'){
+    /* 背骨を細かく曲げた絵を用意：頭から尾へ波が伝わるように少しずつずらす（竜は16枚） */
     let h = '';
-    const amps = A.sp === 'koi' ? [6, 2.4] : [3.2];
-    for (const amp of amps) for (let i = 0; i < 16; i++){
-      SPINE_WAVE = A.sp === 'koi' ? {amp, pow: 1.6, k: .85, ph: i / 16} : {amp, pow: .5, k: 1.3, ph: i / 16};
+    for (let i = 0; i < 16; i++){
+      SPINE_WAVE = {amp: 3.2, pow: .5, k: 1.3, ph: i / 16};
       h += `<div class="kf" style="visibility:hidden">${one()}</div>`;
     }
     SPINE_WAVE = null; A.box.innerHTML = h; A.kf = [...A.box.querySelectorAll('.kf')]; A.kshow = -1; A.fparts = A.kf.map(partsOf); A.parts = A.fparts[0];
@@ -2263,9 +2362,79 @@ function actorNext(A){
   for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return actorAct(A, k); }
   actorAct(A, 'idle');
 }
+/* 鯉の絵を切りかえる（作った絵は覚えておく） */
+function koiFrame(A, key, wave, bend){
+  if (A.kshowK === key) return;
+  let s = A.kc.get(key);
+  if (s == null){ SPINE_WAVE = wave; KOI_SWIM = bend == null ? null : {bend}; try { s = A.kone(); } finally { SPINE_WAVE = null; KOI_SWIM = null; } A.kc.set(key, s); }
+  A.box.innerHTML = s; A.kshowK = key;
+}
+/* 鯉の泳ぎ（上から見た池の鯉）：
+   ・向きは急に変えず、進みたい方へ少しずつ舵を切る。曲がるときは体を曲がる側へしならせる
+   ・尾を数回ゆったり振って進み、そのあと体をのばしてスーッとすべる（振る→すべる のくり返し）
+   ・尾の振りは頭から尾へ伝わる波。速く泳ぐときほど大きく速く、すべるときは小さくゆっくり
+   ・Uターンは向きを反転させず、弧をえがいてぐるっと回る */
+const KOI_AMP = [1.2, 2.6, 4, 5.4];
+const wrapDeg = d => ((d + 180) % 360 + 360) % 360 - 180;
+function koiStep(A, a, dt, W, now){
+  const k = a.k, T = now / 1000, el = (now - a.t0) / 1000, u = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 0, max = Math.max(10, W - 70), card = A.card, D = Math.PI / 180;
+  const cbase = () => A.peek ? -15 : (A.face > 0 ? -15 : 195);
+  if (A.hd == null || A.kleg){ A.hd = card ? cbase() : (A.face > 0 ? 0 : 180); A.kleg = false; A.om = A.om || 0; A.th = A.th ?? .3; A.spd = 0; A.bend = A.bend || 0; A.cb = cbase(); }
+  if (!a.init){
+    a.init = 1;
+    if (card){ if (k === 'turn' && !A.peek) A.cb = wrapDeg(A.cb + 180 + RAND(-20, 20)); else if (A.peek) A.cb = -15; }
+    else {
+      if (k === 'turn') a.tx = Math.max(6, Math.min(max, A.x - Math.cos(A.hd * D) * RAND(70, 130)));
+      a.ty = k === 'surface' ? 40 : k === 'hover' ? A.alt : RAND(2, 40);
+    }
+  }
+  /* 進みたい向き */
+  let des, dist = 99;
+  const wander = Math.sin(T * .35 + a.side) * 18 + Math.sin(T * .9) * 6;
+  if (card) des = A.cb + wander;
+  else if (k === 'hover' || k === 'surface'){ des = (A.hdW ?? A.hd) + Math.sin(T * .5) * 25 * dt; A.hdW = des; A.alt += (a.ty - A.alt) * Math.min(1, dt * .6); }
+  else { const dx = a.tx - A.x, dy = -(a.ty - A.alt); dist = Math.hypot(dx, dy); des = Math.atan2(dy, dx) / D;
+    des = dx >= 0 ? Math.max(-20, Math.min(20, des)) : 180 + Math.max(-20, Math.min(20, wrapDeg(des - 180))); }   // 池の下のほうを横に泳ぐので、上下へは浅い角度で
+  if (k !== 'hover' && k !== 'surface') A.hdW = null;
+  /* 舵を切る：曲がる速さには上限があり、なめらかに変わる */
+  const maxW = (k === 'dart' ? 150 : k === 'turn' ? 100 : card ? 45 : 70) * (A.slow ? .5 : 1);
+  let dh = wrapDeg(des - A.hd);
+  if (Math.abs(dh) > 110){   // Uターン：上下の余裕がある側へ回る
+    const sg = (card ? (A.cb > 90 || A.cb < -90 ? -1 : 1) : (A.alt > 23 ? 1 : -1)) * (Math.cos(A.hd * D) >= 0 ? 1 : -1);
+    if (Math.sign(dh) !== sg) dh -= Math.sign(dh) * 360;
+  }
+  const omT = Math.max(-maxW, Math.min(maxW, dh * 1.2));
+  A.om += (omT - A.om) * Math.min(1, dt * 4); A.hd = wrapDeg(A.hd + A.om * dt);
+  /* 尾を振る強さ：振る→すべる をくり返す */
+  const cyc = (el + (a.side > 0 ? .8 : 0)) % 2.8;
+  const thT = (k === 'dart' ? 1 : k === 'swim' ? (cyc < 1.5 ? .8 : .12) : k === 'turn' ? .55 : k === 'glide' ? .1 : .12) * (A.slow ? .6 : 1);
+  A.th += (thT - A.th) * Math.min(1, dt * 1.6);
+  if (!card){
+    let spdT = {swim: 10 + 52 * A.th, glide: 14, dart: 170 * A.th, turn: 34, hover: 4, surface: 6}[k] ?? 6;
+    if (dist < 50) spdT *= .2 + .8 * dist / 50;
+    A.spd += (spdT - A.spd) * Math.min(1, dt * (spdT > A.spd ? 2 : .6));   // すべるときはゆっくり減速
+    A.x = Math.max(6, Math.min(max, A.x + Math.cos(A.hd * D) * A.spd * dt));
+    A.alt = Math.max(0, Math.min(46, A.alt - Math.sin(A.hd * D) * A.spd * dt));
+    A.v = Math.cos(A.hd * D) * A.spd;
+    if ((k === 'swim' || k === 'glide' || k === 'dart' || k === 'turn') && (dist < 8 || el > 14)) A.act = null;
+  }
+  const fc = Math.cos(A.hd * D) >= 0 ? 1 : -1; A.face = A.faceT = fc;   // 跳ねるときの向き・吹き出しの位置用
+  /* 尾の振り（頭から尾へ伝わる波）としなり */
+  A.kph += dt * (.35 + 1.4 * A.th) * (k === 'dart' ? 1.5 : 1) * (A.slow ? .6 : 1);
+  const bT = Math.max(-1.5, Math.min(1.5, -A.om / 40));
+  A.bend += (bT - A.bend) * Math.min(1, dt * 4);
+  const ai = Math.min(3, Math.floor(A.th * 4.4)), pi = Math.floor(((A.kph % 1) + 1) % 1 * 16), bi = Math.round(A.bend * 2);
+  koiFrame(A, `${ai}_${pi}_${bi}`, {amp: KOI_AMP[ai], pow: 1.6, k: .85, ph: pi / 16}, bi / 2);
+  const C = A.calm;
+  let sy = 1;
+  if (k === 'surface' && u > .35 && u < .8) sy = 1 + Math.abs(Math.sin(T * 11)) * .05;
+  if (a.dur && u >= 1) actorNext(A);
+  return {ty: (card ? Math.sin(T * .9) * 3 : 0) * C, rot: -Math.sin(2 * Math.PI * A.kph) * 1.5 * A.th * C, sx: 1, sy, sk: 0, org: '50% 50%', kr: A.hd + 90};
+}
 /* 1フレーム進める。外側（絵全体）の動き {ty, rot, sx, sy, sk} を返し、部品の姿勢は rigApply で */
 function actorStep(A, dt, W){
   if (!A.act) actorNext(A);
+  if (A.sp === 'koi' && A.act.k !== 'flip') return koiStep(A, A.act, dt, W, performance.now());
   const a = A.act, k = a.k, now = performance.now(), el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - 70), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
   let vd = 0, beat = 0;
   if (SP === 'koi' && (k === 'swim' || A.card && k !== 'hover')){ const c = (el2 / 1000) % 1.5; beat = c < .45 ? 1 : 0; }
@@ -2372,7 +2541,7 @@ function actorStep(A, dt, W){
     case 'bark': { const pu = Math.max(0, Math.sin(u * Math.PI * 6)) * (u < .85 ? 1 : 0); P.mouth = .7 + pu * 1.1; P.hty -= pu * 2.5; P.lift = [pu * 2, pu * 2, 0]; P.earL += 8; P.earR += 8; P.tail = Math.sin(T * 14) * 18; P.down = -pu * .8; break; }
     case 'meow': { const e = Math.sin(Math.min(1, u * 1.3) * Math.PI); P.mouth = 1 + .9 * Math.max(0, Math.sin(u * Math.PI * 2.6)) * e; P.mx = 1 - .1 * e; P.hty -= 3 * e; P.hrot = -5 * e * side; P.eye = Math.min(P.eye, 1 - .3 * e); P.earL += 6 * e; P.earR += 6 * e; P.tail = -15 * e; break; }
     /* 鯉：水面から跳ねて体をひねる */
-    case 'flip': { A.kph += dt * 2.6; A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); const q = u; ty = -4 * (A.card ? 12 : 34) * q * (1 - q); sy = Math.cos(2 * Math.PI * q); rot = 30 * f * Math.sin(Math.PI * q); break; }
+    case 'flip': { A.kph += dt * 2.6; A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); if (A.kc){ A.kleg = true; koiFrame(A, 'L' + A.kidx, {amp: 6, pow: 1.6, k: .85, ph: A.kidx / 16}, null); } const q = u; ty = -4 * (A.card ? 12 : 34) * q * (1 - q); sy = Math.cos(2 * Math.PI * q); rot = 30 * f * Math.sin(Math.PI * q); break; }
     /* 竜：おなかを上にして漂う・きりもみ飛行 */
     case 'dbelly': { const e = Math.min(1, u * 3, (1 - u) * 3), ee = e * e * (3 - 2 * e); sy = Math.cos(Math.PI * ee); ty = Math.sin(T * 1.6) * 5;
       P.arms = {armA: Math.sin(T * 2) * 15, armB: Math.sin(T * 2 + 2) * 12, armC: Math.sin(T * 2 + 1) * 15, armD: Math.sin(T * 2 + 3) * 12, armA2: 20 + Math.sin(T * 2 - .8) * 15, armC2: 20 + Math.sin(T * 2 + .2) * 15};
@@ -2431,7 +2600,7 @@ function roamTick(dt = .016){
     if (!A.card){ A.card = true; A.peek = true; A.act = null; A.faceT = A.face = 1; }
     const o = actorStep(A, dt, W);
     if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
-    p.style.transform = `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.rot * .5).toFixed(2)}deg) scale(-1, 1) ${base}`;
+    p.style.transform = o.kr != null ? `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.kr + o.rot * .5).toFixed(2)}deg)` : `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.rot * .5).toFixed(2)}deg) scale(-1, 1) ${base}`;
     if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
@@ -2441,7 +2610,7 @@ function roamTick(dt = .016){
   if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
   el.style.transform = `translateX(${A.x.toFixed(1)}px)`;
   const fx = -A.face;
-  p.style.transform = `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
+  p.style.transform = o.kr != null ? `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${o.sx.toFixed(3)}, ${o.sy.toFixed(3)})` : `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
   const h = A.alt - o.ty, kk = Math.max(.35, 1 - h / 80);
   sh.style.transform = `scale(${kk.toFixed(3)}, ${kk.toFixed(3)})`; sh.style.opacity = ((SP === 'koi' ? .08 : .22) * kk).toFixed(3);
 }
@@ -2457,7 +2626,7 @@ function cardTick(dt){
   actorArt(cardA, sizeBonus(), st.i >= 2 ? SPECIES[G.sp].v[G.v].n : `${SPECIES[G.sp].name}の卵`);
   const o = actorStep(cardA, dt, 200), SP = cardA.sp;
   if (cardA.box._org !== o.org){ cardA.box._org = o.org; cardA.box.style.transformOrigin = o.org; }
-  cardA.box.style.transform = `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
+  cardA.box.style.transform = o.kr != null ? `translateY(${o.ty.toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${(.92 * o.sx).toFixed(3)}, ${(.92 * o.sy).toFixed(3)})` : `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
 }
 window.__pet = {card: () => cardA, roam: () => roam && roam.A, act: (A, k) => actorAct(A, k)}; /* テスト用 */
 /* 1つのループで両方を動かす */
