@@ -320,8 +320,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.35.0';
+const APP_VERSION = '2.35.1';
 const CHANGELOG = [
+  ['2.35.1','2026-12-09','単語の勉強時間：「勉強した日の平均」を「今日の勉強時間」に変えました。'],
   ['2.35.0','2026-12-09','単語：ホームに「勉強時間」を追加。1週間・1ヶ月・3ヶ月・6ヶ月・1年で切り替えて、合計・1日平均・勉強した日数・最長連続と、棒グラフ＋積み上げの線で続けた時間が見られます（時間の記録は2.20.0から）。'],
   ['2.34.0','2026-12-09','鯉ペット：泳ぎ方を池の鯉らしく。尾をゆったり振って進み、スーッとすべる。向きを変えるときは体をしならせて弧をえがいて回るように（ジャンプはこれまでどおり）。'],
   ['2.33.2','2026-12-09','聞取り：ホーム画面下の説明文を削除しました。'],
@@ -1995,7 +1996,7 @@ function vtimeHtml(){
       <div><b>${fmtHM(tot)}</b><span>合計${cmp}</span></div>
       <div><b>${fmtHM(avg)}</b><span>1日平均${span < days.length ? `（${fd}からの${span}日）` : ''}</span></div>
       <div><b>${sd}<small>/${span || days.length}日</small></b><span>勉強した日</span></div>
-      <div><b>${sd ? fmtHM(tot / sd) : '0分'}</b><span>勉強した日の平均</span></div>
+      <div><b>${fmtHM(vtSec(today()))}</b><span>今日の勉強時間</span></div>
       <div><b>${best}<small>日</small></b><span>最長連続（この期間）</span></div>
       <div class="vtsum"><b>${fmtHM(allT)}</b><span>これまでの累計（${fd}から${allK.length}日）</span></div>
     </div>
