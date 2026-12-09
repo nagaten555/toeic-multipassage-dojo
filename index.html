@@ -304,8 +304,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.33.2';
+const APP_VERSION = '2.34.0';
 const CHANGELOG = [
+  ['2.34.0','2026-12-09','鯉ペット：泳ぎ方を池の鯉らしく。尾をゆったり振って進み、スーッとすべる。向きを変えるときは体をしならせて弧をえがいて回るように（ジャンプはこれまでどおり）。'],
   ['2.33.2','2026-12-09','聞取り：ホーム画面下の説明文を削除しました。'],
   ['2.33.1','2026-12-09','タブ名を「ヒアリング」から「聞取り」に変更し、「長文問題」「単語」に続く3つ目のタブにまとめました。'],
   ['2.33.0','2026-12-09','ヒアリングを「聞取り」だけにしました。問題は長文12本の台本から出題し、答えたあとの解説で、その文が出てくる長文（前後の文・全文・音声）、単語リスト121語のうち文中の単語、同じ聞き取りポイントが出てくるほかの長文を表示します。聞取りは練習用で、TOEICの出題形式ではありません。'],
@@ -1642,8 +1643,10 @@ function petCat(v, mood){
 /* ---- 鯉（上から見た錦鯉：大きくしなる体、筋の入った透けるひれ） ---- */
 const rnd = (seed, i) => { const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
 let PET_BEND = 0;
+/* 泳ぐ姿勢（上から見た鯉）：まっすぐの背骨を、曲がる向きに合わせて左右にしならせる。KOI_SWIM = {bend: -1.5〜1.5} */
+let KOI_SWIM = null;
 function petKoi(v, mood, stage = 5, photo = false){
-  const C = {
+  const C = KOI_SWIM ? (b => [[58 + b * 3, 4], [58 + b * 16, 34], [58 + b * 16, 66], [58 + b * 3, 96]])(KOI_SWIM.bend) : {
     happy:  [[82, 16], [18, 12], [16, 96], [84, 94]],
     normal: [[76, 12], [26, 20], [22, 92], [80, 100]],
     sad:    [[66, 12], [36, 34], [40, 84], [70, 104]],
@@ -1669,7 +1672,7 @@ function petKoi(v, mood, stage = 5, photo = false){
   }).join('');
   /* 尾びれ */
   const E = S[S.length - 1], d = [E.tx, E.ty], n = [E.nx, E.ny];
-  const sway = (mood === 'happy' ? 7 : mood === 'limp' ? -2 : 4) + 9 * bd;
+  const sway = (KOI_SWIM ? 0 : mood === 'happy' ? 7 : mood === 'limp' ? -2 : 4) + 9 * bd;
   const q = (a, b) => [E.x + d[0] * a + n[0] * (b + sway * a / 30), E.y + d[1] * a + n[1] * (b + sway * a / 30)];
   const TP = [q(-3, 3), q(6, 11), q(17, 20), q(28, 22), q(25, 15), q(21, 8), q(17, 1), q(21, -7), q(25, -14), q(28, -21), q(17, -19), q(6, -10), q(-3, -3)];
   const tail = smoothPath(TP, true);
@@ -2221,12 +2224,14 @@ function actorArt(A, bonus, label){
   A.art = key; A.egg = st.i <= 1; A.slow = mood === 'limp'; A.sp = A.egg ? 'egg' : G.sp; A.act = null;
   const one = () => petSvgOf(petNow(), st.i, mood, bonus, label);
   const partsOf = root => { const o = {}; root.querySelectorAll('[data-p]').forEach(g => { (o[g.dataset.p] = o[g.dataset.p] || []).push(g); }); return o; };
-  if (A.sp === 'koi' || A.sp === 'dragon'){
-    /* 背骨を細かく曲げた絵を用意：頭から尾へ波が伝わるように少しずつずらす（鯉は大小2種類×16枚、竜は16枚） */
+  if (A.sp === 'koi'){
+    /* 鯉：泳ぐ姿（尾の振り幅×波の位置×体のしなり）の絵を、必要になったときに作って覚えておく */
+    A.kc = new Map(); A.kone = one; A.kshowK = ''; A.kf = null; A.parts = {}; A.box.innerHTML = '';
+  } else if (A.sp === 'dragon'){
+    /* 背骨を細かく曲げた絵を用意：頭から尾へ波が伝わるように少しずつずらす（竜は16枚） */
     let h = '';
-    const amps = A.sp === 'koi' ? [6, 2.4] : [3.2];
-    for (const amp of amps) for (let i = 0; i < 16; i++){
-      SPINE_WAVE = A.sp === 'koi' ? {amp, pow: 1.6, k: .85, ph: i / 16} : {amp, pow: .5, k: 1.3, ph: i / 16};
+    for (let i = 0; i < 16; i++){
+      SPINE_WAVE = {amp: 3.2, pow: .5, k: 1.3, ph: i / 16};
       h += `<div class="kf" style="visibility:hidden">${one()}</div>`;
     }
     SPINE_WAVE = null; A.box.innerHTML = h; A.kf = [...A.box.querySelectorAll('.kf')]; A.kshow = -1; A.fparts = A.kf.map(partsOf); A.parts = A.fparts[0];
@@ -2263,9 +2268,79 @@ function actorNext(A){
   for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return actorAct(A, k); }
   actorAct(A, 'idle');
 }
+/* 鯉の絵を切りかえる（作った絵は覚えておく） */
+function koiFrame(A, key, wave, bend){
+  if (A.kshowK === key) return;
+  let s = A.kc.get(key);
+  if (s == null){ SPINE_WAVE = wave; KOI_SWIM = bend == null ? null : {bend}; try { s = A.kone(); } finally { SPINE_WAVE = null; KOI_SWIM = null; } A.kc.set(key, s); }
+  A.box.innerHTML = s; A.kshowK = key;
+}
+/* 鯉の泳ぎ（上から見た池の鯉）：
+   ・向きは急に変えず、進みたい方へ少しずつ舵を切る。曲がるときは体を曲がる側へしならせる
+   ・尾を数回ゆったり振って進み、そのあと体をのばしてスーッとすべる（振る→すべる のくり返し）
+   ・尾の振りは頭から尾へ伝わる波。速く泳ぐときほど大きく速く、すべるときは小さくゆっくり
+   ・Uターンは向きを反転させず、弧をえがいてぐるっと回る */
+const KOI_AMP = [1.2, 2.6, 4, 5.4];
+const wrapDeg = d => ((d + 180) % 360 + 360) % 360 - 180;
+function koiStep(A, a, dt, W, now){
+  const k = a.k, T = now / 1000, el = (now - a.t0) / 1000, u = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 0, max = Math.max(10, W - 70), card = A.card, D = Math.PI / 180;
+  const cbase = () => A.peek ? -15 : (A.face > 0 ? -15 : 195);
+  if (A.hd == null || A.kleg){ A.hd = card ? cbase() : (A.face > 0 ? 0 : 180); A.kleg = false; A.om = A.om || 0; A.th = A.th ?? .3; A.spd = 0; A.bend = A.bend || 0; A.cb = cbase(); }
+  if (!a.init){
+    a.init = 1;
+    if (card){ if (k === 'turn' && !A.peek) A.cb = wrapDeg(A.cb + 180 + RAND(-20, 20)); else if (A.peek) A.cb = -15; }
+    else {
+      if (k === 'turn') a.tx = Math.max(6, Math.min(max, A.x - Math.cos(A.hd * D) * RAND(70, 130)));
+      a.ty = k === 'surface' ? 40 : k === 'hover' ? A.alt : RAND(2, 40);
+    }
+  }
+  /* 進みたい向き */
+  let des, dist = 99;
+  const wander = Math.sin(T * .35 + a.side) * 18 + Math.sin(T * .9) * 6;
+  if (card) des = A.cb + wander;
+  else if (k === 'hover' || k === 'surface'){ des = (A.hdW ?? A.hd) + Math.sin(T * .5) * 25 * dt; A.hdW = des; A.alt += (a.ty - A.alt) * Math.min(1, dt * .6); }
+  else { const dx = a.tx - A.x, dy = -(a.ty - A.alt); dist = Math.hypot(dx, dy); des = Math.atan2(dy, dx) / D;
+    des = dx >= 0 ? Math.max(-20, Math.min(20, des)) : 180 + Math.max(-20, Math.min(20, wrapDeg(des - 180))); }   // 池の下のほうを横に泳ぐので、上下へは浅い角度で
+  if (k !== 'hover' && k !== 'surface') A.hdW = null;
+  /* 舵を切る：曲がる速さには上限があり、なめらかに変わる */
+  const maxW = (k === 'dart' ? 150 : k === 'turn' ? 100 : card ? 45 : 70) * (A.slow ? .5 : 1);
+  let dh = wrapDeg(des - A.hd);
+  if (Math.abs(dh) > 110){   // Uターン：上下の余裕がある側へ回る
+    const sg = (card ? (A.cb > 90 || A.cb < -90 ? -1 : 1) : (A.alt > 23 ? 1 : -1)) * (Math.cos(A.hd * D) >= 0 ? 1 : -1);
+    if (Math.sign(dh) !== sg) dh -= Math.sign(dh) * 360;
+  }
+  const omT = Math.max(-maxW, Math.min(maxW, dh * 1.2));
+  A.om += (omT - A.om) * Math.min(1, dt * 4); A.hd = wrapDeg(A.hd + A.om * dt);
+  /* 尾を振る強さ：振る→すべる をくり返す */
+  const cyc = (el + (a.side > 0 ? .8 : 0)) % 2.8;
+  const thT = (k === 'dart' ? 1 : k === 'swim' ? (cyc < 1.5 ? .8 : .12) : k === 'turn' ? .55 : k === 'glide' ? .1 : .12) * (A.slow ? .6 : 1);
+  A.th += (thT - A.th) * Math.min(1, dt * 1.6);
+  if (!card){
+    let spdT = {swim: 10 + 52 * A.th, glide: 14, dart: 170 * A.th, turn: 34, hover: 4, surface: 6}[k] ?? 6;
+    if (dist < 50) spdT *= .2 + .8 * dist / 50;
+    A.spd += (spdT - A.spd) * Math.min(1, dt * (spdT > A.spd ? 2 : .6));   // すべるときはゆっくり減速
+    A.x = Math.max(6, Math.min(max, A.x + Math.cos(A.hd * D) * A.spd * dt));
+    A.alt = Math.max(0, Math.min(46, A.alt - Math.sin(A.hd * D) * A.spd * dt));
+    A.v = Math.cos(A.hd * D) * A.spd;
+    if ((k === 'swim' || k === 'glide' || k === 'dart' || k === 'turn') && (dist < 8 || el > 14)) A.act = null;
+  }
+  const fc = Math.cos(A.hd * D) >= 0 ? 1 : -1; A.face = A.faceT = fc;   // 跳ねるときの向き・吹き出しの位置用
+  /* 尾の振り（頭から尾へ伝わる波）としなり */
+  A.kph += dt * (.35 + 1.4 * A.th) * (k === 'dart' ? 1.5 : 1) * (A.slow ? .6 : 1);
+  const bT = Math.max(-1.5, Math.min(1.5, -A.om / 40));
+  A.bend += (bT - A.bend) * Math.min(1, dt * 4);
+  const ai = Math.min(3, Math.floor(A.th * 4.4)), pi = Math.floor(((A.kph % 1) + 1) % 1 * 16), bi = Math.round(A.bend * 2);
+  koiFrame(A, `${ai}_${pi}_${bi}`, {amp: KOI_AMP[ai], pow: 1.6, k: .85, ph: pi / 16}, bi / 2);
+  const C = A.calm;
+  let sy = 1;
+  if (k === 'surface' && u > .35 && u < .8) sy = 1 + Math.abs(Math.sin(T * 11)) * .05;
+  if (a.dur && u >= 1) actorNext(A);
+  return {ty: (card ? Math.sin(T * .9) * 3 : 0) * C, rot: -Math.sin(2 * Math.PI * A.kph) * 1.5 * A.th * C, sx: 1, sy, sk: 0, org: '50% 50%', kr: A.hd + 90};
+}
 /* 1フレーム進める。外側（絵全体）の動き {ty, rot, sx, sy, sk} を返し、部品の姿勢は rigApply で */
 function actorStep(A, dt, W){
   if (!A.act) actorNext(A);
+  if (A.sp === 'koi' && A.act.k !== 'flip') return koiStep(A, A.act, dt, W, performance.now());
   const a = A.act, k = a.k, now = performance.now(), el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - 70), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
   let vd = 0, beat = 0;
   if (SP === 'koi' && (k === 'swim' || A.card && k !== 'hover')){ const c = (el2 / 1000) % 1.5; beat = c < .45 ? 1 : 0; }
@@ -2372,7 +2447,7 @@ function actorStep(A, dt, W){
     case 'bark': { const pu = Math.max(0, Math.sin(u * Math.PI * 6)) * (u < .85 ? 1 : 0); P.mouth = .7 + pu * 1.1; P.hty -= pu * 2.5; P.lift = [pu * 2, pu * 2, 0]; P.earL += 8; P.earR += 8; P.tail = Math.sin(T * 14) * 18; P.down = -pu * .8; break; }
     case 'meow': { const e = Math.sin(Math.min(1, u * 1.3) * Math.PI); P.mouth = 1 + .9 * Math.max(0, Math.sin(u * Math.PI * 2.6)) * e; P.mx = 1 - .1 * e; P.hty -= 3 * e; P.hrot = -5 * e * side; P.eye = Math.min(P.eye, 1 - .3 * e); P.earL += 6 * e; P.earR += 6 * e; P.tail = -15 * e; break; }
     /* 鯉：水面から跳ねて体をひねる */
-    case 'flip': { A.kph += dt * 2.6; A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); const q = u; ty = -4 * (A.card ? 12 : 34) * q * (1 - q); sy = Math.cos(2 * Math.PI * q); rot = 30 * f * Math.sin(Math.PI * q); break; }
+    case 'flip': { A.kph += dt * 2.6; A.kidx = Math.floor(((A.kph % 1) + 1) % 1 * 16); if (A.kc){ A.kleg = true; koiFrame(A, 'L' + A.kidx, {amp: 6, pow: 1.6, k: .85, ph: A.kidx / 16}, null); } const q = u; ty = -4 * (A.card ? 12 : 34) * q * (1 - q); sy = Math.cos(2 * Math.PI * q); rot = 30 * f * Math.sin(Math.PI * q); break; }
     /* 竜：おなかを上にして漂う・きりもみ飛行 */
     case 'dbelly': { const e = Math.min(1, u * 3, (1 - u) * 3), ee = e * e * (3 - 2 * e); sy = Math.cos(Math.PI * ee); ty = Math.sin(T * 1.6) * 5;
       P.arms = {armA: Math.sin(T * 2) * 15, armB: Math.sin(T * 2 + 2) * 12, armC: Math.sin(T * 2 + 1) * 15, armD: Math.sin(T * 2 + 3) * 12, armA2: 20 + Math.sin(T * 2 - .8) * 15, armC2: 20 + Math.sin(T * 2 + .2) * 15};
@@ -2431,7 +2506,7 @@ function roamTick(dt = .016){
     if (!A.card){ A.card = true; A.peek = true; A.act = null; A.faceT = A.face = 1; }
     const o = actorStep(A, dt, W);
     if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
-    p.style.transform = `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.rot * .5).toFixed(2)}deg) scale(-1, 1) ${base}`;
+    p.style.transform = o.kr != null ? `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.kr + o.rot * .5).toFixed(2)}deg)` : `translateY(${(o.ty * .5).toFixed(2)}px) rotate(${(o.rot * .5).toFixed(2)}deg) scale(-1, 1) ${base}`;
     if (!roam.peekTo && now > roam.peekAt){ roam.peekTo = 1; el.classList.add('peek'); if (roam.nAns % 3 === 1) setTimeout(() => roam && roam.mode === 'study' && roamSay(TIPS_STUDY[Math.floor(Math.random() * TIPS_STUDY.length)], 4000), 500); }
     return;
   }
@@ -2441,7 +2516,7 @@ function roamTick(dt = .016){
   if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
   el.style.transform = `translateX(${A.x.toFixed(1)}px)`;
   const fx = -A.face;
-  p.style.transform = `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
+  p.style.transform = o.kr != null ? `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${o.sx.toFixed(3)}, ${o.sy.toFixed(3)})` : `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
   const h = A.alt - o.ty, kk = Math.max(.35, 1 - h / 80);
   sh.style.transform = `scale(${kk.toFixed(3)}, ${kk.toFixed(3)})`; sh.style.opacity = ((SP === 'koi' ? .08 : .22) * kk).toFixed(3);
 }
@@ -2457,7 +2532,7 @@ function cardTick(dt){
   actorArt(cardA, sizeBonus(), st.i >= 2 ? SPECIES[G.sp].v[G.v].n : `${SPECIES[G.sp].name}の卵`);
   const o = actorStep(cardA, dt, 200), SP = cardA.sp;
   if (cardA.box._org !== o.org){ cardA.box._org = o.org; cardA.box.style.transformOrigin = o.org; }
-  cardA.box.style.transform = `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
+  cardA.box.style.transform = o.kr != null ? `translateY(${o.ty.toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${(.92 * o.sx).toFixed(3)}, ${(.92 * o.sy).toFixed(3)})` : `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
 }
 window.__pet = {card: () => cardA, roam: () => roam && roam.A, act: (A, k) => actorAct(A, k)}; /* テスト用 */
 /* 1つのループで両方を動かす */
