@@ -304,8 +304,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.33.1';
+const APP_VERSION = '2.33.2';
 const CHANGELOG = [
+  ['2.33.2','2026-12-09','聞取り：ホーム画面下の説明文を削除しました。'],
   ['2.33.1','2026-12-09','タブ名を「ヒアリング」から「聞取り」に変更し、「長文問題」「単語」に続く3つ目のタブにまとめました。'],
   ['2.33.0','2026-12-09','ヒアリングを「聞取り」だけにしました。問題は長文12本の台本から出題し、答えたあとの解説で、その文が出てくる長文（前後の文・全文・音声）、単語リスト121語のうち文中の単語、同じ聞き取りポイントが出てくるほかの長文を表示します。聞取りは練習用で、TOEICの出題形式ではありません。'],
   ['2.32.0','2026-12-09','「ヒアリング」を追加（長文・単語・聞取り）。音声は端末の読み上げ機能で、速さとアクセントを選べます。'],
@@ -2815,7 +2816,7 @@ function hhome(){
       <div class="go" style="margin-top:12px"><button class="btn ghost" id="htest">▶ 音声を試す</button></div>
       ${hTts() ? '' : '<p style="font-size:13px">この端末では読み上げ機能が使えません。Chrome でお試しください。</p>'}
     </div>
-    <p class="muted">問題・長文の台本・単語の例文はすべてこのアプリ用のオリジナルです（Googleドライブ「practice of hearing」の授業テーマを参考に作成）。音声は端末の読み上げ機能を使うため、端末によって声が変わります。記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
+    ${verHtml()}
   </main>`;
   bindNav(); bindPet();
   document.querySelectorAll('[data-hr]').forEach(b => b.onclick = () => { H.set.rate = +b.dataset.hr; saveH(); hhome(); });
