@@ -282,6 +282,8 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 .hq{margin-top:16px}.hq p{margin:0 0 8px}.hch{display:grid;gap:8px}.hopt{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;min-height:46px}.hopt b{display:inline-block;width:1.4em;color:var(--mute)}
 .hopt[aria-pressed=true]{border-color:var(--band);background:color-mix(in srgb,var(--band) 12%,var(--paper))}.hopt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}.hopt.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--paper))}.hopt:disabled{color:var(--ink);opacity:1;cursor:default}
 .hscr{display:grid;gap:4px}.hline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px;border-radius:8px;cursor:pointer}.hline.on{background:var(--hl)}.hsp{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:0 6px;height:fit-content}.hen{font:17px/1.55 "Source Serif 4",Georgia,serif}.hline .vja{margin:0;font-size:14px}
+.hexp{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.hexp h4{margin:0 0 6px;font-size:15px}.hexp p{margin:0}.hline.me{outline:2px solid color-mix(in srgb,var(--hl) 80%,var(--line))}.hline.me.on,.hline.on{background:var(--hl)}
+.hwl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.hwl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.hwl .say{border:1px solid var(--line);background:var(--card);border-radius:8px;width:38px;height:38px}.hfull{margin-top:10px}.hfull summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px}
 .hblank{display:inline-block;color:var(--red);font-weight:700;letter-spacing:-.1em;padding:0 2px}.hblank sup{font-size:11px;letter-spacing:0}
 .mnav button{white-space:nowrap}@media(max-width:440px){.mnav button{padding:8px 10px;font-size:15px}.mnav .brand>span{display:none}}
 </style>
@@ -302,9 +304,10 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.32.0';
+const APP_VERSION = '2.33.0';
 const CHANGELOG = [
-  ['2.32.0','2026-12-09','「ヒアリング」を追加。長文（会話・トークを聞いて3問に答える）、単語（発音を聞いてスペル入力・復習つき）、聞取り（英文を聞いて空所の語を入力。練習用でTOEICの出題形式ではありません）の3つ。音声は端末の読み上げ機能で、速さとアクセントを選べます。'],
+  ['2.33.0','2026-12-09','ヒアリングを「聞取り」だけにしました。問題は長文12本の台本から出題し、答えたあとの解説で、その文が出てくる長文（前後の文・全文・音声）、単語リスト121語のうち文中の単語、同じ聞き取りポイントが出てくるほかの長文を表示します。聞取りは練習用で、TOEICの出題形式ではありません。'],
+  ['2.32.0','2026-12-09','「ヒアリング」を追加（長文・単語・聞取り）。音声は端末の読み上げ機能で、速さとアクセントを選べます。'],
   ['2.31.0','2026-12-07','ペット：部品をさらに細かく。耳（ピクッと動く・ねかせる）、口（あける・あくび・ほえる）、鼻、ひげ、ひじ・ひざ・股関節を別々に動かすように。鯉と竜は背骨を細かく分けて、頭から尾へ波が伝わるようにくねらせます。新しい姿：仰向け（足をばたばた）、横向きに寝る、後ろ向き（ふり返る）、あくび、ほえる・鳴く、鯉のジャンプ宙返り、竜のおなか上向き・きりもみ飛行。'],
   ['2.30.0','2026-12-07','ペット：絵全体を動かすのをやめ、頭・目・胴・足・しっぽ・腕を別々に動かすように。まばたき、首をかしげる、寝そべる、ためてから跳ぶ、足踏み、しっぽ振り、毛づくろいなど。鯉は体をくねらせて泳ぎます。ホームの一番上のペットも、その場でいろいろ動きます。'],
   ['2.29.1','2026-12-07','長文：今日の練習を途中でやめて再開したとき、すでに解いた分をとばして続きから出題するように（練習を終えていればダブルから）。途中で終了したセットも優先して続きから。'],
@@ -557,7 +560,7 @@ function home(){
       if (data.customSets) data.customSets.forEach(addSet);
       if (data.vocab && data.vocab.cards){ Object.entries(data.vocab.cards).forEach(([k,c]) => { const m = V.cards[k]; if (!m || (c.n||0) > (m.n||0)) V.cards[k] = c; }); Object.assign(V.log, data.vocab.log || {}); saveV(); }
       if (Array.isArray(data.customWords)){ const have = new Set(customWords.map(w => w[0])); customWords = customWords.concat(data.customWords.filter(w => Array.isArray(w) && !have.has(w[0]))); save(KEY_CW, customWords); }
-      if (data.hear){ const h = data.hear; Object.entries(h.words || {}).forEach(([k,c]) => { const m = H.words[k]; if (!m || (c.n||0) > (m.n||0)) H.words[k] = c; }); Object.entries(h.long || {}).forEach(([k,r]) => { const m = H.long[k]; if (!m || (r.n||0) > (m.n||0)) H.long[k] = r; }); Object.entries(h.dict || {}).forEach(([k,r]) => { const m = H.dict[k]; if (!m || (r.n||0) > (m.n||0)) H.dict[k] = r; }); Object.assign(H.log, h.log || {}); saveH(); }
+      if (data.hear){ const h = data.hear; Object.entries(h.dq || {}).forEach(([k,r]) => { const m = H.dq[k]; if (!m || (r.n||0) > (m.n||0)) H.dq[k] = r; }); Object.assign(H.log, h.log || {}); saveH(); }
       if (data.goal && data.goal.days){ Object.assign(G.days, data.goal.days); Object.assign(G.tro, data.goal.tro || {}); saveG(); }
       toast('復元しました'); home();
     } else {
@@ -2126,7 +2129,7 @@ function roamMode(){
   if ((vf && !vf.hidden) || document.querySelector('.practice')) return 'hide';
   /* ヒアリング：入力中・選択中は出てこない */
   if (document.querySelector('body > .vkb, .hopt:not([disabled])')) return 'hide';
-  if (document.querySelector('#next2, #hnx, #hnext')) return 'study';
+  if (document.querySelector('#next2, #hnx')) return 'study';
   return 'free';
 }
 /* ===== ペットの動き =====
@@ -2687,15 +2690,13 @@ function settingsPage(from){
 
 let lastW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if (cur && !cur.vocab && !cur.done){ const y = window.scrollY; renderPractice(); window.scrollTo(0,y); } });
-/* ===== ヒアリング練習（長文・単語・聞取り）v2.32.0 =====
-   音声は端末の読み上げ機能（speechSynthesis）で再生。データは hear-data.js */
+/* ===== ヒアリング練習（長文・単語・聞取り）v2.33.0 =====
+   音声は端末の読み上げ機能（speechSynthesis）で再生。データは hear-data.js（聞取りの問題は長文12本の台本から作り、解説で長文と単語121語を使う） */
 const KEY_H = KEY_REC.split('.')[0] + '.hear.v1';
-const H = Object.assign({long:{}, words:{}, dict:{}, set:{rate:1, acc:'mix'}, log:{}}, load(KEY_H, {}));
+const H = Object.assign({dq:{}, set:{rate:1, acc:'mix'}, log:{}}, load(KEY_H, {})); H.dq = H.dq || {};
 H.set = Object.assign({rate:1, acc:'mix'}, H.set);
 const saveH = () => save(KEY_H, H);
 const HL = () => window.HEAR_LONG || [], HW = () => window.HEAR_WORDS || [], HD = () => window.HEAR_DICT || [];
-const H_LADDER = [0, 86400000, 3 * 86400000, 7 * 86400000, 14 * 86400000, 30 * 86400000];
-const H_LNAME = ['今日もう一度', '1日後', '3日後', '1週間後', '2週間後', '1か月後'];
 const hlog = () => (H.log[bizKey()] = H.log[bizKey()] || {l:0, w:0, d:0});
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let hcur = null;
@@ -2785,197 +2786,84 @@ function hKeyboard(host, onSubmit, digits){
 const hKbOff = () => document.querySelectorAll('body > .vkb').forEach(k => k.remove());
 const hNorm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[‐‑–—]/g, '-').replace(/[.,!?]/g, '').trim().replace(/\s+/g, ' ');
 
-/* ---- ホーム ---- */
+/* ---- ホーム（聞取りのみ） ---- */
 const H_NOTE = '※「聞取り」は、英語の音を聞き取る力をつけるための練習用です。TOEICの出題形式ではありません（スコアの目安にもなりません）。';
-function hstats(){
-  const now = Date.now(), ws = HW();
-  const due = ws.filter(w => { const c = H.words[w[0]]; return c && !c.done && c.due <= now; }).length;
-  const learned = ws.filter(w => H.words[w[0]]).length;
-  const lDone = HL().filter(p => H.long[p.id]).length;
-  const dOk = HD().filter((d, i) => (H.dict[i] || {}).ok).length;
-  return {due, learned, lDone, dOk, lg: hlog()};
-}
+const hdKey = d => d[3] + '.' + d[4];
 function hhome(){
   hStop(); hKbOff(); hcur = null;
-  const s = hstats();
+  const lg = hlog(), ds = HD(), ok = ds.filter(d => (H.dq[hdKey(d)] || {}).ok).length;
   $('#app').innerHTML = `${navHtml()}${petCard()}
   <header class="band"><div class="wrap hero">
     <div>
       <h1>ヒアリング<br>練習</h1>
-      <p class="sub">英語の音声を聞いて答えます。「長文」「単語」「聞取り」の3つから選んでください。</p>
+      <p class="sub">英文を聞いて、空所に入る語を入力します。答えたあとは、その文が出てくる長文（会話・トーク）と単語で解説します。</p>
       <div class="stats">
-        <div class="stat"><b>${s.lg.l}</b><span>今日の長文（本）</span></div>
-        <div class="stat"><b>${s.lg.w}</b><span>今日の単語（語）</span></div>
-        <div class="stat"><b>${s.lg.d}</b><span>今日の聞取り（文）</span></div>
+        <div class="stat"><b>${lg.d}</b><span>今日の聞取り（文）</span></div>
+        <div class="stat"><b>${ok}<small style="font-size:.5em">/${ds.length}</small></b><span>一度で聞き取れた文</span></div>
       </div>
+      <div class="go"><button class="btn red" id="hgoD">聞取りを始める（${HD_N}文）</button></div>
     </div>
   </div></header>
   <main class="wrap" style="padding-block:20px 60px">
-    <div class="hmenu">
-      <button class="hcard" id="hgoL"><b>🎧 長文</b><span>会話やアナウンスを聞いて、3つの問いに答えます（TOEIC Part 3・4のような形式）。全${HL().length}本・解いた長文 ${s.lDone}本</span></button>
-      <button class="hcard" id="hgoW"><b>🔤 単語</b><span>発音を聞いて、英単語のスペルを入力します。全${HW().length}語・学習済み ${s.learned}語${s.due ? `・<b class="hdue">復習 ${s.due}語</b>` : ''}</span></button>
-      <button class="hcard" id="hgoD"><b>✍️ 聞取り <span class="hprac">練習用</span></b><span>英文を聞いて、空所に入る語を入力します（前置詞・つながる音・数字・似た音）。全${HD().length}文・正解した文 ${s.dOk}文</span><small class="hnote">${H_NOTE}</small></button>
-    </div>
+    <p class="hnote2">${H_NOTE}</p>
     <div class="hset"><b>音声の設定</b>
-      <p style="margin:6px 0 4px;font-size:14px">速さ</p>
+      <p>速さ</p>
       <div class="hseg">${[[.8,'ゆっくり'],[1,'ふつう'],[1.15,'はやめ']].map(([r,n]) => `<button data-hr="${r}" aria-pressed="${H.set.rate===r}">${n}</button>`).join('')}</div>
-      <p style="margin:10px 0 4px;font-size:14px">アクセント（長文）</p>
+      <p>アクセント</p>
       <div class="hseg">${Object.entries(H_ACCN).map(([k,n]) => `<button data-ha="${k}" aria-pressed="${H.set.acc===k}">${n}</button>`).join('')}</div>
       <div class="go" style="margin-top:12px"><button class="btn ghost" id="htest">▶ 音声を試す</button></div>
       ${hTts() ? '' : '<p style="font-size:13px">この端末では読み上げ機能が使えません。Chrome でお試しください。</p>'}
     </div>
-    <p class="muted">問題と音声の台本はすべてこのアプリ用のオリジナルです（Googleドライブ「practice of hearing」の授業テーマを参考に作成）。音声は端末の読み上げ機能を使うため、端末によって声が変わります。記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
+    <p class="muted">問題・長文の台本・単語の例文はすべてこのアプリ用のオリジナルです（Googleドライブ「practice of hearing」の授業テーマを参考に作成）。音声は端末の読み上げ機能を使うため、端末によって声が変わります。記録は「長文問題」画面の「記録をバックアップ」に一緒に保存されます。</p>${verHtml()}
   </main>`;
   bindNav(); bindPet();
   document.querySelectorAll('[data-hr]').forEach(b => b.onclick = () => { H.set.rate = +b.dataset.hr; saveH(); hhome(); });
   document.querySelectorAll('[data-ha]').forEach(b => b.onclick = () => { H.set.acc = b.dataset.ha; saveH(); hhome(); });
   $('#htest').onclick = () => hSay([{t:'Hello. This is a listening test.', sp:'W', seed:Math.floor(Math.random()*10)}, {t:'Can you hear me clearly?', sp:'M', seed:Math.floor(Math.random()*10)}]);
-  $('#hgoL').onclick = () => { window.scrollTo(0,0); hlongList(); };
-  $('#hgoW').onclick = () => { window.scrollTo(0,0); hwStart(); };
   $('#hgoD').onclick = () => { window.scrollTo(0,0); hdStart(); };
 }
 const hBar = (ttl, right = '') => `<div class="bar"><div class="wrap"><button class="back" id="hback">← 戻る</button><span class="ttl">${ttl}</span>${right ? `<span class="timer">${right}</span>` : ''}</div></div>`;
 const hBack = (fn = hhome) => { $('#hback').onclick = () => { hStop(); hKbOff(); window.scrollTo(0,0); fn(); }; };
 
-/* ---- 長文 ---- */
-function hlongList(){
-  hStop();
-  $('#app').innerHTML = `${hBar('ヒアリング：長文')}<main class="wrap" style="padding-block:16px 60px">
-    <p class="muted">会話（2人）とトーク（1人）を聞いて答えます。先に問いを読んでから再生しましょう。音声は何回でも聞けます。</p>
-    <div class="sets">${HL().map(p => { const r = H.long[p.id]; return `<button class="set" data-hl="${p.id}"><span class="chip">${p.kind === 'conv' ? '会話' : 'トーク'}</span><span><b>${esc(p.title)}</b><br><span class="muted">${esc(p.ja)}</span></span><span class="muted">${r ? `前回 ${r.last}/3<br>${r.n}回` : '未'}</span></button>`; }).join('')}</div>
-  </main>`;
-  hBack();
-  document.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { window.scrollTo(0,0); hlong(b.dataset.hl); });
-}
-function hlong(id){
-  const p = HL().find(x => x.id === id); if (!p) return hlongList();
-  const seed = HL().indexOf(p) * 3 + 1;
-  /* 選択肢は毎回並べかえる */
-  const qs = p.qs.map(q => { const ord = shuf([0,1,2,3]); return {q:q[0], ja:q[1], ch:ord.map(i => q[2][i]), a:ord.indexOf(q[3]), pick:-1}; });
-  hcur = {p, qs, plays:0, graded:false};
-  const items = p.lines.map(l => ({t:l[1], sp:l[0], seed: l[0] === 'M' ? seed : l[0] === 'W' ? seed + 1 : seed}));
-  const draw = () => {
-    $('#app').innerHTML = `${hBar(`${esc(p.title)}`, p.kind === 'conv' ? '会話' : 'トーク')}<main class="wrap vwrap"><div class="vcard">
-      <div class="hplay"><button class="btn red" id="hplay">▶ 再生</button><button class="btn plain" id="hstop">■ 停止</button><span class="muted" id="hplays">再生 ${hcur.plays}回</span></div>
-      <div id="hst" class="muted" aria-live="polite"></div>
-      ${qs.map((q, i) => `<div class="hq"><p><b>${i + 1}.</b> ${esc(q.q)}${hcur.graded ? `<br><span class="muted">${esc(q.ja)}</span>` : ''}</p>
-        <div class="hch">${q.ch.map((c, j) => `<button class="hopt ${hcur.graded ? (j === q.a ? 'ok' : j === q.pick ? 'ng' : '') : ''}" data-q="${i}" data-c="${j}" aria-pressed="${q.pick === j}" ${hcur.graded ? 'disabled' : ''}><b>${L[j]}</b> ${esc(c)}</button>`).join('')}</div></div>`).join('')}
-      ${hcur.graded ? `<div class="vfb ${hcur.score === 3 ? 'o' : 'x'}"><b>${hcur.score} / 3 問正解</b></div>
-        <h3 style="margin:18px 0 6px">スクリプト（タップでその文を再生）</h3>
-        <div class="hscr">${p.lines.map((l, i) => `<div class="hline" data-li="${i}"><span class="hsp">${l[0] === 'M' ? '男' : l[0] === 'W' ? '女' : '話'}</span><span><span class="hen">${esc(l[1])}</span><br><span class="vja">${esc(l[2])}</span></span></div>`).join('')}</div>
-        <div class="go"><button class="btn plain" id="hagain">もう一度解く</button><button class="btn red" id="hnext">次の長文へ</button></div>`
-      : `<div class="go"><button class="btn red" id="hgrade" ${qs.every(q => q.pick >= 0) ? '' : 'disabled'}>採点する</button></div>`}
-    </div></main>`;
-    hBack(hlongList);
-    $('#hplay').onclick = () => { hcur.plays++; $('#hplays').textContent = `再生 ${hcur.plays}回`; $('#hst').textContent = '再生中…';
-      hSay(items, i => { document.querySelectorAll('.hline').forEach(x => x.classList.toggle('on', +x.dataset.li === i)); }, () => { $('#hst').textContent = ''; document.querySelectorAll('.hline.on').forEach(x => x.classList.remove('on')); }, 650); };
-    $('#hstop').onclick = () => { hStop(); $('#hst').textContent = ''; };
-    document.querySelectorAll('.hopt:not([disabled])').forEach(b => b.onclick = () => { qs[+b.dataset.q].pick = +b.dataset.c; const y = window.scrollY; draw(); window.scrollTo(0, y); });
-    if ($('#hgrade')) $('#hgrade').onclick = () => {
-      hStop(); hcur.graded = true; hcur.score = qs.filter(q => q.pick === q.a).length;
-      const r = H.long[p.id] || {n:0, best:0}; r.n++; r.last = hcur.score; r.best = Math.max(r.best, hcur.score); r.at = Date.now(); H.long[p.id] = r; hlog().l++; saveH();
-      sfx(hcur.score === 3 ? 'ok' : 'ng'); const y = window.scrollY; draw(); window.scrollTo(0, y);
-    };
-    document.querySelectorAll('.hline').forEach(x => x.onclick = () => { const i = +x.dataset.li; hSay([items[i]], () => x.classList.add('on'), () => x.classList.remove('on')); });
-    if ($('#hagain')) $('#hagain').onclick = () => { window.scrollTo(0,0); hlong(p.id); };
-    if ($('#hnext')) $('#hnext').onclick = () => { const ls = HL(), un = ls.filter(x => !H.long[x.id]); const nx = un[0] || ls[(ls.indexOf(p) + 1) % ls.length]; window.scrollTo(0,0); hlong(nx.id); };
-  };
-  draw();
-}
-
-/* ---- 単語（発音を聞いてスペル入力） ---- */
-const HW_N = 10;
-function hwStart(){
-  const now = Date.now(), ws = HW();
-  const due = shuf(ws.filter(w => { const c = H.words[w[0]]; return c && !c.done && c.due <= now; })).sort((a, b) => H.words[a[0]].s - H.words[b[0]].s);
-  const fresh = shuf(ws.filter(w => !H.words[w[0]]));
-  const q = due.slice(0, HW_N); q.push(...fresh.slice(0, HW_N - q.length));
-  if (!q.length){ toast('今やる単語はありません。明日また復習が回ってきます'); return hhome(); }
-  hcur = {q:shuf(q).map(w => ({w})), i:0, ok:0, ng:[]};
-  hwCard();
-}
-function hwCard(){
-  const c = hcur; hKbOff();
-  if (c.i >= c.q.length) return hwEnd();
-  const it = c.q[c.i], w = it.w; it.miss = it.miss || 0; it.shown = false;
-  $('#app').innerHTML = `${hBar('単語ヒアリング', `${c.i + 1} / ${c.q.length}`)}<main class="wrap vwrap"><div class="vcard">
-    <div class="hplay"><button class="btn red hbig" id="hsay">▶ 発音を聞く</button><button class="btn plain" id="hslow">🐢 ゆっくり</button><button class="btn plain" id="hsent">例文で聞く</button></div>
-    <p class="muted">聞こえた英単語のスペルを入力（${w[0].length}文字）<span id="hhint"></span></p>
-    <div class="vin ro" role="textbox" aria-readonly="true" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div>
-    <div id="hmsg" class="vmsg" aria-live="polite"></div>
-    <div class="go"><button class="btn plain" id="hmean">意味のヒント</button><button class="btn plain" id="hshow">答えを見る</button></div>
-    <div id="hfb"></div>
-  </div></main>`;
-  hBack(() => { hcur = null; hhome(); });
-  const sayW = r => hSay([{t:w[0], sp:'W', seed:c.i, rate:r}]);
-  $('#hsay').onclick = () => sayW(1); $('#hslow').onclick = () => sayW(.6);
-  $('#hsent').onclick = () => hSay([{t:w[3], sp:'W', seed:c.i}]);
-  $('#hmean').onclick = () => { $('#hhint').textContent = `　意味：${w[2]}（${w[1]}）`; };
-  $('#hshow').onclick = () => { it.shown = true; $('#hmsg').className = 'vmsg x'; $('#hmsg').innerHTML = `答えは <b>${esc(w[0])}</b>。入力してから次へ進みましょう。`; sayW(1); };
-  const kb = hKeyboard(document.querySelector('.vcard'), v => {
-    const g = hNorm(v); if (!g) return;
-    if (g === w[0].toLowerCase()) return hwResult(it, kb);
-    it.miss++; sfx('ng');
-    const ops = typeof editOps === 'function' ? editOps(g, w[0].toLowerCase()) : null;
-    $('#hmsg').className = 'vmsg x';
-    $('#hmsg').innerHTML = `× 違います（${it.miss}回目）${ops && typeof diffHtml === 'function' && ops.dist <= Math.max(2, w[0].length / 2) ? '：' + diffHtml(ops.ops) : ''}<br>もう一度聞いて入力するか、「答えを見る」を押してください。`;
-    if (it.miss === 2) $('#hhint').textContent = `　ヒント：${w[0][0]}${'_'.repeat(w[0].length - 1)}　意味：${w[2]}`;
-  });
-  setTimeout(() => { if (hcur === c) sayW(1); }, 300);
-}
-function hwResult(it, kb){
-  kb.hide(); sfx('ok');
-  const c = hcur, w = it.w, now = Date.now(), first = !it.miss && !it.shown;
-  const card = H.words[w[0]] || {s:0, n:0, miss:0};
-  card.n++; card.miss += it.miss + (it.shown ? 1 : 0); card.last = bizKey();
-  if (first){ card.s = H.words[w[0]] ? Math.min(card.s + 1, H_LADDER.length) : 2; c.ok++; }
-  else { card.s = 0; c.ng.push(w); if (!it.re){ c.q.splice(Math.min(c.q.length, c.i + 4), 0, {w, re:true}); } }
-  if (card.s >= H_LADDER.length) { card.done = true; card.due = Infinity; } else card.due = now + (card.s ? H_LADDER[card.s] : 0);
-  H.words[w[0]] = card; hlog().w++; saveH();
-  const note = card.done ? '1か月後の確認も正解。この単語は完了です！' : first ? `正解！ 次は${H_LNAME[card.s]}に復習します。` : 'このあともう一度出題します（明日以降も復習します）。';
-  $('#hmsg').innerHTML = ''; document.querySelector('.vcard .go').hidden = true;
-  $('#hfb').innerHTML = `<div class="vfb ${first ? 'o' : 'x'}"><b>${first ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
-    <p style="font-size:22px;margin:6px 0"><b>${esc(w[0])}</b> <span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
-    <p class="vsent">${esc(w[3])}</p><p class="vja">${esc(w[4])}</p><p class="muted">${esc(note)}</p>
-    <div class="go"><button class="btn plain" id="hsay2">▶ 例文を聞く</button><button class="btn red" id="hnx">次へ（Enter）</button></div>`;
-  $('#hsay2').onclick = () => hSay([{t:w[3], sp:'W', seed:c.i}]);
-  hSay([{t:w[0], sp:'W', seed:c.i}, {t:w[3], sp:'W', seed:c.i}], null, null, 500);
-  const go = () => { document.removeEventListener('keydown', ek); hStop(); c.i++; window.scrollTo(0,0); hwCard(); };
-  const ek = e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } };
-  setTimeout(() => document.addEventListener('keydown', ek), 300);
-  $('#hnx').onclick = go; $('#hback').addEventListener('click', () => document.removeEventListener('keydown', ek));
-}
-function hwEnd(){
-  const c = hcur; hKbOff(); hStop();
-  const n = new Set(c.q.map(x => x.w[0])).size;
-  $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">ヒアリング：単語</p>
-    <div class="res-top"><div class="big">${c.ok}<span style="font-size:.45em">/${n}</span></div></div>
-    <p style="margin:14px 0 0">一度で聞き取れた単語の数です。${c.ng.length ? `聞き取れなかった単語：${[...new Set(c.ng.map(w => w[0]))].map(esc).join('、')}` : 'すべて一度で聞き取れました！'}</p>
-    <div class="go"><button class="btn red" id="hwa">もう1セット</button><button class="btn ghost" id="hwh">ヒアリングへ戻る</button></div></div></header>`;
-  $('#hwa').onclick = hwStart; $('#hwh').onclick = hhome;
-}
-
-/* ---- 聞取り（練習用：英文を聞いて空所の語を入力） ---- */
+/* ---- 聞取り（練習用：英文を聞いて空所の語を入力） ----
+   HEAR_DICT: [文（{答え|別解}）, 訳, 種類, 長文ID, 行番号, 聞き取りのコツ] */
 const HD_N = 10;
 const hdAns = s => [...s.matchAll(/\{([^}]+)\}/g)].map(m => m[1].split('|'));
+const hdPass = d => HL().find(p => p.id === d[3]);
+/* 長文ごとに声を固定（会話は男女で別の声） */
+const hdItem = (p, i) => { const seed = HL().indexOf(p) * 3 + 1, sp = p.lines[i][0]; return {t:p.lines[i][1], sp, seed: sp === 'W' ? seed + 1 : seed}; };
+const H_SPN = sp => sp === 'M' ? '男' : sp === 'W' ? '女' : '話';
+/* 単語121語のうち、この文に出てくる語（変化形も含む） */
+function hdWords(text){
+  const t = new Set((text.toLowerCase().match(/[a-z'-]+/g) || []));
+  const forms = w => { w = w.toLowerCase(); return [w, w + 's', w + 'es', w + 'ed', w + 'd', w + 'ing', w.replace(/e$/, '') + 'ing', w.replace(/y$/, 'ies'), w.replace(/e$/, '') + 'ed']; };
+  return HW().filter(w => forms(w[0]).some(f => t.has(f)));
+}
+/* 同じ聞き取りポイント（答えの語）が出てくる、ほかの長文の文 */
+function hdOther(d){
+  const ans = hdAns(d[0]).map(a => a[0]).join(' ');
+  const re = new RegExp("(^|[^A-Za-z'])" + ans.replace(/[-]/g, '\\-') + "($|[^A-Za-z'])", 'i');
+  const out = [];
+  HL().forEach(p => p.lines.forEach((l, i) => { if (!(p.id === d[3] && i === d[4]) && re.test(l[1])) out.push({p, i}); }));
+  return shuf(out).slice(0, 2);
+}
 function hdStart(){
-  const ds = HD().map((d, i) => ({d, i, r:H.dict[i] || {ok:0, n:0}}));
-  /* まだ正解していない文を優先し、種類が偏らないように混ぜる */
-  const pick = shuf(ds).sort((a, b) => (a.r.ok > 0) - (b.r.ok > 0) || a.r.ok - b.r.ok).slice(0, HD_N);
+  const ds = HD().map(d => ({d, r:H.dq[hdKey(d)] || {ok:0, n:0}}));
+  /* まだ一度で正解していない文を優先 */
+  const pick = shuf(ds).sort((a, b) => (a.r.ok > 0) - (b.r.ok > 0) || a.r.n - b.r.n).slice(0, HD_N);
   hcur = {q:shuf(pick), i:0, ok:0};
   hdCard();
 }
 function hdCard(){
   const c = hcur; hKbOff();
   if (c.i >= c.q.length) return hdEnd();
-  const it = c.q[c.i], d = it.d, ans = hdAns(d[0]); it.miss = 0; it.shown = false;
-  const full = d[0].replace(/\{([^}|]+)[^}]*\}/g, '$1');
-  let bi = 0; const blanks = d[0].replace(/\{[^}]+\}/g, () => `<span class="hblank">${'＿'.repeat(3)}<sup>${++bi}</sup></span>`);
+  const it = c.q[c.i], d = it.d, ans = hdAns(d[0]), p = hdPass(d); it.miss = 0; it.shown = false;
+  let bi = 0; const blanks = esc(d[0]).replace(/\{[^}]+\}/g, () => `<span class="hblank">${'＿'.repeat(3)}<sup>${++bi}</sup></span>`);
   $('#app').innerHTML = `${hBar('聞取り（練習用）', `${c.i + 1} / ${c.q.length}`)}<main class="wrap vwrap"><div class="vcard">
     <p class="hnote2">${H_NOTE}</p>
     <div class="hplay"><button class="btn red hbig" id="hsay">▶ 聞く</button><button class="btn plain" id="hslow">🐢 ゆっくり</button><span class="chip">${esc(d[2])}</span></div>
     <p class="vsent">${blanks}</p>
-    <p class="muted">空所に入る語を入力（${ans.length}語${ans.length > 1 ? '・空白で区切って順番に' : ''}）。数字は数字でもOK。</p>
+    <p class="muted">空所に入る語を入力（${ans.length}語${ans.length > 1 ? '・空白で区切って順番に' : ''}）。数字は英語のつづりで入力。</p>
     <div class="vin ro" role="textbox" aria-readonly="true" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div>
     <div id="hmsg" class="vmsg" aria-live="polite"></div>
     <div class="go"><button class="btn plain" id="hja">日本語訳を見る</button><button class="btn plain" id="hshow">答えを見る</button></div>
@@ -2983,33 +2871,55 @@ function hdCard(){
     <div id="hfb"></div>
   </div></main>`;
   hBack(() => { hcur = null; hhome(); });
-  const sayS = r => hSay([{t:full, sp:c.i % 2 ? 'M' : 'W', seed:it.i, rate:r}]);
+  const sayS = r => hSay([Object.assign(hdItem(p, d[4]), {rate:r})]);
   $('#hsay').onclick = () => sayS(1); $('#hslow').onclick = () => sayS(.65);
   $('#hja').onclick = () => { $('#hjat').hidden = false; };
   $('#hshow').onclick = () => { it.shown = true; $('#hmsg').className = 'vmsg x'; $('#hmsg').innerHTML = `答えは <b>${esc(ans.map(a => a[0]).join(' '))}</b>。入力してから次へ進みましょう。`; };
   const kb = hKeyboard(document.querySelector('.vcard'), v => {
     const g = hNorm(v).split(' '); if (!g[0]) return;
     const ok = g.length === ans.length && ans.every((a, k) => a.some(x => hNorm(x) === g[k]));
-    if (ok) return hdResult(it, kb, full);
+    if (ok) return hdResult(it, kb);
     it.miss++; sfx('ng'); $('#hmsg').className = 'vmsg x';
     const right = ans.map((a, k) => a.some(x => hNorm(x) === g[k]));
     $('#hmsg').innerHTML = `× 違います（${it.miss}回目）${ans.length > 1 ? `：${right.map((r, k) => `${k + 1}つ目 ${r ? '○' : '×'}`).join('・')}` : ''}。もう一度聞いてみましょう。${it.miss >= 2 ? `<br>ヒント：${ans.map(a => a[0][0] + '_'.repeat(a[0].length - 1)).join(' ')}` : ''}`;
-  }, true);
+  });
   setTimeout(() => { if (hcur === c) sayS(1); }, 300);
 }
-function hdResult(it, kb, full){
+function hdResult(it, kb){
   kb.hide(); sfx('ok');
-  const c = hcur, d = it.d, first = !it.miss && !it.shown;
-  const r = H.dict[it.i] || {ok:0, n:0}; r.n++; if (first){ r.ok++; c.ok++; } H.dict[it.i] = r; hlog().d++; saveH();
+  const c = hcur, d = it.d, p = hdPass(d), li = d[4], first = !it.miss && !it.shown;
+  const k = hdKey(d), r = H.dq[k] || {ok:0, n:0}; r.n++; if (first){ r.ok++; c.ok++; } H.dq[k] = r; hlog().d++; saveH();
   const hl = esc(d[0]).replace(/\{([^}|]+)[^}]*\}/g, '<mark>$1</mark>');
-  $('#hmsg').innerHTML = ''; document.querySelector('.vcard .go').hidden = true; $('#hjat').hidden = true;
+  /* 解説1：長文の中での位置（前後の文といっしょに） */
+  const from = Math.max(0, li - 1), to = Math.min(p.lines.length - 1, li + 1);
+  const ctx = [];
+  for (let i = from; i <= to; i++) ctx.push(`<div class="hline${i === li ? ' me' : ''}" data-pl="${i}"><span class="hsp">${H_SPN(p.lines[i][0])}</span><span><span class="hen">${i === li ? hl : esc(p.lines[i][1])}</span><br><span class="vja">${esc(p.lines[i][2])}</span></span></div>`);
+  /* 解説2：単語121語のうち、この文に出てくる語 */
+  const ws = hdWords(p.lines[li][1]);
+  /* 解説3：同じ聞き取りポイントが出てくるほかの長文 */
+  const oth = hdOther(d);
+  $('#hmsg').innerHTML = ''; document.querySelector('.vcard .go').style.display = 'none'; document.querySelector('.vcard .vin').style.display = 'none'; document.querySelector('.vcard .muted').style.display = 'none'; $('#hjat').hidden = true;
   document.querySelector('.vcard .vsent').innerHTML = hl;
   $('#hfb').innerHTML = `<div class="vfb ${first ? 'o' : 'x'}"><b>${first ? '○ 正解！' : '○ 正しく入力できました'}</b></div>
     <p class="vja">${esc(d[1])}</p>
+    <div class="hexp"><h4>聞き取りのポイント</h4><p>${esc(d[5])}</p></div>
+    <div class="hexp"><h4>長文の中で聞く：${esc(p.title)}（${esc(p.ja)}・${p.kind === 'conv' ? '会話' : 'トーク'}）</h4>
+      <div class="hscr">${ctx.join('')}</div>
+      <div class="go" style="margin-top:8px"><button class="btn plain" id="hctx">▶ 前後を続けて聞く</button><button class="btn plain" id="hall">▶ 長文を全部聞く</button></div>
+      <details class="hfull"><summary>長文の台本をすべて見る</summary><div class="hscr">${p.lines.map((l, i) => `<div class="hline${i === li ? ' me' : ''}" data-pl="${i}"><span class="hsp">${H_SPN(l[0])}</span><span><span class="hen">${esc(l[1])}</span><br><span class="vja">${esc(l[2])}</span></span></div>`).join('')}</div></details>
+    </div>
+    ${ws.length ? `<div class="hexp"><h4>この文の単語（単語リストより）</h4><ul class="hwl">${ws.map((w, j) => `<li><button class="say" data-hw="${j}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="chip">${esc(w[1])}</span> ${esc(w[2])}<br><span class="muted">${esc(w[3])}（${esc(w[4])}）</span></span></li>`).join('')}</ul></div>` : ''}
+    ${oth.length ? `<div class="hexp"><h4>ほかの長文でも聞いてみよう</h4><div class="hscr">${oth.map((o, j) => `<div class="hline" data-ho="${j}"><span class="hsp">▶</span><span><span class="hen">${esc(o.p.lines[o.i][1])}</span><br><span class="vja">${esc(o.p.title)}：${esc(o.p.lines[o.i][2])}</span></span></div>`).join('')}</div></div>` : ''}
     <div class="go"><button class="btn plain" id="hsay2">▶ もう一度聞く</button><button class="btn red" id="hnx">次へ（Enter）</button></div>`;
-  $('#hsay2').onclick = () => hSay([{t:full, sp:c.i % 2 ? 'M' : 'W', seed:it.i}]);
+  const hi = (sel, on) => document.querySelectorAll(sel).forEach(x => x.classList.toggle('on', on(x)));
+  $('#hsay2').onclick = () => hSay([hdItem(p, li)]);
+  $('#hctx').onclick = () => { const ids = []; for (let i = from; i <= to; i++) ids.push(i); hSay(ids.map(i => hdItem(p, i)), j => hi('[data-pl]', x => +x.dataset.pl === ids[j]), () => hi('[data-pl]', () => false), 650); };
+  $('#hall').onclick = () => hSay(p.lines.map((l, i) => hdItem(p, i)), j => hi('[data-pl]', x => +x.dataset.pl === j), () => hi('[data-pl]', () => false), 650);
+  document.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { const i = +x.dataset.pl; hSay([hdItem(p, i)], () => hi('[data-pl]', y => +y.dataset.pl === i), () => hi('[data-pl]', () => false)); });
+  document.querySelectorAll('[data-hw]').forEach(b => b.onclick = () => { const w = ws[+b.dataset.hw]; hSay([{t:w[0], sp:'W', seed:1}, {t:w[3], sp:'W', seed:1}], null, null, 400); });
+  document.querySelectorAll('[data-ho]').forEach(x => x.onclick = () => { const o = oth[+x.dataset.ho]; hSay([hdItem(o.p, o.i)], () => x.classList.add('on'), () => x.classList.remove('on')); });
   const go = () => { document.removeEventListener('keydown', ek); hStop(); c.i++; window.scrollTo(0,0); hdCard(); };
-  const ek = e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } };
+  const ek = e => { if (e.key === 'Enter' && !e.target.closest('summary')){ e.preventDefault(); go(); } };
   setTimeout(() => document.addEventListener('keydown', ek), 300);
   $('#hnx').onclick = go; $('#hback').addEventListener('click', () => document.removeEventListener('keydown', ek));
 }
@@ -3021,7 +2931,7 @@ function hdEnd(){
     <div class="go"><button class="btn red" id="hda">もう1セット</button><button class="btn ghost" id="hdh">ヒアリングへ戻る</button></div></div></header>`;
   $('#hda').onclick = hdStart; $('#hdh').onclick = hhome;
 }
-window.__ht = {H, cur: () => hcur, ans: () => hcur && hcur.q[hcur.i] && (hcur.q[hcur.i].w ? hcur.q[hcur.i].w[0] : hdAns(hcur.q[hcur.i].d[0]).map(a => a[0]).join(' '))}; /* テスト用 */
+window.__ht = {H, cur: () => hcur, ans: () => hcur && hcur.q[hcur.i] && hdAns(hcur.q[hcur.i].d[0]).map(a => a[0]).join(' ')}; /* テスト用 */
 
 mode = load('mpdojo.mode', 'mp');
 { const pv = load('mpdojo.version', null); if (pv && pv !== APP_VERSION) setTimeout(() => toast(`バージョン ${APP_VERSION} に更新しました。記録はそのままです`), 600); save('mpdojo.version', APP_VERSION); }
