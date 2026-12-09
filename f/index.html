@@ -307,8 +307,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.33.0';
+const APP_VERSION = '2.33.1';
 const CHANGELOG = [
+  ['2.33.1','2026-12-09','タブ名を「ヒアリング」から「聞取り」に変更し、「長文問題」「単語」に続く3つ目のタブにまとめました。'],
   ['2.33.0','2026-12-09','ヒアリングを「聞取り」だけにしました。問題は長文12本の台本から出題し、答えたあとの解説で、その文が出てくる長文（前後の文・全文・音声）、単語リスト121語のうち文中の単語、同じ聞き取りポイントが出てくるほかの長文を表示します。聞取りは練習用で、TOEICの出題形式ではありません。'],
   ['2.32.0','2026-12-09','「ヒアリング」を追加（長文・単語・聞取り）。音声は端末の読み上げ機能で、速さとアクセントを選べます。'],
   ['2.25.1 F','2026-12-04','高校レベルの基本単語を483語追加（ファミリー版の追加単語は合計840語）。'],
@@ -387,7 +388,7 @@ const CHANGELOG = [
 ];
 let mode = 'mp';
 const PEG_SVG = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"> <defs> <linearGradient id="pgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3c94"/><stop offset="1" stop-color="#131a4a"/></linearGradient> <linearGradient id="pggd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0ae22"/></linearGradient> </defs> <rect width="512" height="512" rx="112" fill="url(#pgbg)"/> <g fill="#fff" opacity=".85"><circle cx="96" cy="110" r="3.5"/><circle cx="452" cy="170" r="3"/><circle cx="86" cy="300" r="2.5"/><circle cx="440" cy="400" r="2.5"/></g> <path d="M118 196l6 14 15 2-11 10 3 15-13-8-13 8 3-15-11-10 15-2z" fill="url(#pggd)"/> <path d="M228 300 L200 326 L210 356 L198 358 L186 326 L214 292Z" fill="#f2c4d8"/> <path d="M330 320 L322 372 L330 410 L314 412 L306 372 L314 318Z" fill="#f2c4d8"/> <path d="M300 214 C292 150 306 98 342 58 C346 96 362 108 384 100 C378 132 394 144 418 136 C406 170 424 180 444 176 C414 212 362 226 300 214Z" fill="#f3bcd4"/> <path d="M394 238 C440 232 468 270 456 320 C448 300 436 290 420 290 C434 312 432 340 414 356 C412 326 404 300 392 286Z" fill="url(#pggd)"/> <path fill="#ffe3ee" d="M140 168 C134 160 136 148 146 140 L188 100 L192 76 L206 98 C228 104 246 130 258 160 C270 186 284 204 300 212 C340 214 372 220 392 234 C414 250 416 290 400 312 L398 360 L410 408 L392 412 L384 364 C380 344 372 330 366 322 L352 330 L350 370 L360 410 L342 412 L332 372 C328 352 326 336 320 328 C290 334 256 330 240 318 C228 312 220 304 214 296 L184 312 L188 340 L174 344 L168 314 C190 296 196 284 200 270 C194 252 198 232 206 212 C200 196 196 186 190 178 C178 180 160 182 150 178 C144 176 140 172 140 168Z"/> <path d="M200 96 C232 96 254 124 266 156 C276 182 290 200 304 210 C278 210 262 196 252 176 C258 194 256 206 248 214 C240 190 236 168 226 148 C220 132 210 112 200 96Z" fill="url(#pggd)"/> <path d="M282 222 C266 156 278 96 318 50 C322 92 340 106 364 98 C358 132 376 146 402 136 C392 172 410 184 432 178 C404 222 344 240 282 222Z" fill="#ffeef5"/> <path d="M296 214 C290 168 300 124 322 84 M312 218 C320 178 340 148 364 124 M328 222 C350 196 376 180 404 166" stroke="#f3bcd4" stroke-width="5" fill="none" stroke-linecap="round"/> <circle cx="168" cy="136" r="6.5" fill="#131a4a"/> <path d="M146 158 q4 3 8 0" stroke="#131a4a" stroke-width="3" fill="none" stroke-linecap="round"/> <text x="256" y="478" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62" text-anchor="middle" fill="url(#pggd)" letter-spacing="3">TOEIC</text> </svg>`;
-function navHtml(){ return `<nav class="mnav"><div class="wrap"><span class="brand">${PEG_SVG}<span>TOEIC対策F</span></span><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button><button data-mode="hear" aria-current="${mode==='hear'}">ヒアリング</button></div></nav>`; }
+function navHtml(){ return `<nav class="mnav"><div class="wrap"><span class="brand">${PEG_SVG}<span>TOEIC対策F</span></span><button data-mode="mp" aria-current="${mode==='mp'}">長文問題</button><button data-mode="vocab" aria-current="${mode==='vocab'}">単語</button><button data-mode="hear" aria-current="${mode==='hear'}">聞取り</button></div></nav>`; }
 function bindNav(){ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; save('mpdojoF.mode', mode); window.scrollTo(0,0); mode === 'vocab' ? vhome() : home(); }); }
 function verHtml(){ return `<details class="ver"><summary>バージョン ${APP_VERSION}（更新履歴）</summary>${CHANGELOG.map(([v,d,t]) => `<p><b>${v}</b>（${d}）${esc(t)}</p>`).join('')}<p>更新しても学習記録はそのまま引き継がれます。</p></details>`; }
 /* 目標スコア：最初の設定（と設定画面）で入力した値を使う。未入力のときは初期値 */
@@ -2131,7 +2132,7 @@ function roamMode(){
   /* 問題を解いている間は出てこない（集中のじゃまをしない）。解答後の解説画面でだけ顔を出す */
   const vf = document.querySelector('#vf');
   if ((vf && !vf.hidden) || document.querySelector('.practice')) return 'hide';
-  /* ヒアリング：入力中・選択中は出てこない */
+  /* 聞取り：入力中・選択中は出てこない */
   if (document.querySelector('body > .vkb, .hopt:not([disabled])')) return 'hide';
   if (document.querySelector('#next2, #hnx')) return 'study';
   return 'free';
@@ -2694,7 +2695,7 @@ function settingsPage(from){
 
 let lastW = innerWidth;
 addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if (cur && !cur.vocab && !cur.done){ const y = window.scrollY; renderPractice(); window.scrollTo(0,y); } });
-/* ===== ヒアリング練習（長文・単語・聞取り）v2.33.0 =====
+/* ===== 聞取りタブ（練習用・解説に長文12本と単語121語を使う）v2.33.1 =====
    音声は端末の読み上げ機能（speechSynthesis）で再生。データは hear-data.js（聞取りの問題は長文12本の台本から作り、解説で長文と単語121語を使う） */
 const KEY_H = KEY_REC.split('.')[0] + '.hear.v1';
 const H = Object.assign({dq:{}, set:{rate:1, acc:'mix'}, log:{}}, load(KEY_H, {})); H.dq = H.dq || {};
@@ -2790,7 +2791,7 @@ function hKeyboard(host, onSubmit, digits){
 const hKbOff = () => document.querySelectorAll('body > .vkb').forEach(k => k.remove());
 const hNorm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[‐‑–—]/g, '-').replace(/[.,!?]/g, '').trim().replace(/\s+/g, ' ');
 
-/* ---- ホーム（聞取りのみ） ---- */
+/* ---- 聞取りタブのホーム ---- */
 const H_NOTE = '※「聞取り」は、英語の音を聞き取る力をつけるための練習用です。TOEICの出題形式ではありません（スコアの目安にもなりません）。';
 const hdKey = d => d[3] + '.' + d[4];
 function hhome(){
@@ -2799,7 +2800,7 @@ function hhome(){
   $('#app').innerHTML = `${navHtml()}${petCard()}
   <header class="band"><div class="wrap hero">
     <div>
-      <h1>ヒアリング<br>練習</h1>
+      <h1>聞取り<br>練習</h1>
       <p class="sub">英文を聞いて、空所に入る語を入力します。答えたあとは、その文が出てくる長文（会話・トーク）と単語で解説します。</p>
       <div class="stats">
         <div class="stat"><b>${lg.d}</b><span>今日の聞取り（文）</span></div>
@@ -2929,10 +2930,10 @@ function hdResult(it, kb){
 }
 function hdEnd(){
   const c = hcur; hKbOff(); hStop();
-  $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">ヒアリング：聞取り（練習用）</p>
+  $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">聞取り（練習用）</p>
     <div class="res-top"><div class="big">${c.ok}<span style="font-size:.45em">/${c.q.length}</span></div></div>
     <p style="margin:14px 0 0">一度で聞き取れた文の数です。</p><p style="font-size:13px;opacity:.85">${H_NOTE}</p>
-    <div class="go"><button class="btn red" id="hda">もう1セット</button><button class="btn ghost" id="hdh">ヒアリングへ戻る</button></div></div></header>`;
+    <div class="go"><button class="btn red" id="hda">もう1セット</button><button class="btn ghost" id="hdh">聞取りのホームへ</button></div></div></header>`;
   $('#hda').onclick = hdStart; $('#hdh').onclick = hhome;
 }
 window.__ht = {H, cur: () => hcur, ans: () => hcur && hcur.q[hcur.i] && hdAns(hcur.q[hcur.i].d[0]).map(a => a[0]).join(' ')}; /* テスト用 */
