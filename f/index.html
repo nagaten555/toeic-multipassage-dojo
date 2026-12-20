@@ -320,8 +320,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.36.1';
+const APP_VERSION = '2.36.2';
 const CHANGELOG = [
+  ['2.36.2','2026-12-20','単語：2語以上の熟語は、1語ずつの文字数を「2+6+2字」のように表示します（例：on behalf of）。'],
   ['2.36.1','2026-12-20','単語：2語以上の熟語の文字数は、スペースを数えないようにしました（例：on behalf of は10文字・3語）。'],
   ['2.36.0','2026-12-20','単語：2語以上の熟語は、問題の文字数のあとに語数を表示します（例：12文字・3語）。'],
   ['2.35.1','2026-12-09','単語の勉強時間：「勉強した日の平均」を「今日の勉強時間」に変えました。'],
@@ -1158,7 +1159,7 @@ function vcard(){
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
     <p class="vja">${esc(w[4])}</p>
-    <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.replace(/\s+/g, '').length}文字${ans.trim().split(/\s+/).length > 1 ? `・${ans.trim().split(/\s+/).length}語` : ''}）<span id="hintTxt"></span></p>
+    <p class="muted">色付きの部分に入る英単語を入力（${esc(w[1])}・${ans.trim().split(/\s+/).length > 1 ? ans.trim().split(/\s+/).map(x => x.length).join('+') + '字' : ans.length + '文字'}）<span id="hintTxt"></span></p>
     <form id="vf" autocomplete="off" novalidate><div class="vinrow"><div id="vin" class="vin ro" role="textbox" aria-readonly="true" tabindex="-1" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div>${FAMILY && SR ? '<button type="button" class="micb" id="mic" aria-label="発音で答える">🎤<small>発音</small></button>' : ''}</div><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
     <div id="fb"></div>
   </div></main>`;
