@@ -322,8 +322,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.38.0';
+const APP_VERSION = '2.38.1';
 const CHANGELOG = [
+  ['2.38.1','2026-12-20','単語の「今日の復習」の出題数を、設定の出題数（1日の目標数）と同じにしました。今日学習数に数えた単語を先に、次に今日答えたほかの単語（間違えた・答えを見た単語）を出します。今日の単語が設定数より少ないときは、前の日に学習した単語で補います。'],
   ['2.38.0','2026-12-20','「今日の復習」ボタンを追加（長文・単語の設定の左隣）。今日解いた長文セット・今日答えた単語を、もう一度同じ問題で出題します。長文は解答時間を記録しますが、正答率には入りません。単語は勉強時間を記録しますが、出題間隔（次の復習日）と今日の学習数は変わりません。復習中に間違えた単語は、ふだんと同じく5分後（3回続けて間違えたら1分後）にもう一度出題します。'],
   ['2.37.1','2026-12-20','単語：同じ文字が続く単語で1文字足りないとき（adress → address など）、後ろ側を「足りない」として ad_ress と表示します。'],
   ['2.37.0','2026-12-20','単語・聞取り：次の問題で答える前に、スマホの「戻る」を押すと、前の問題の解説（答えたあとの画面）を見直せます。もう一度「戻る」か「今の問題に戻る」で元の問題へ。答えたあとは「次へ」で進みます。'],
@@ -1347,12 +1348,12 @@ function vresult(it){
   card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0);
   let note;
   if (isNewCard){
-    if (counted) lg.nw++;
+    if (counted){ lg.nw++; (lg.wc || (lg.wc = [])).push(k); }
     if (firstTry){ card.s = MONTH_STAGE; card.known = true; note = '初めてで正解！ 次は1か月後に確認します。'; }
     else if (okAfterMiss){ card.s = 1; note = `スペルミスのあと正しく入力できたので正解扱いです（${it.miss}回ミス）。次は1日後に確認します。`; }
     else { card.s = 0; note = '覚えたての単語です。5分後にもう一度出題します。'; }
   } else {
-    if (counted) lg.rv++;
+    if (counted){ lg.rv++; (lg.wc || (lg.wc = [])).push(k); }
     if (firstTry || okAfterMiss){
       if (okAfterMiss){ card.s = Math.min(card.s + 1, LADDER.length - 2); note = `スペルミスのあと正しく入力できたので正解扱いです（${it.miss}回ミス）。次は${LNAME[card.s]}に復習します。`; }
       else if (card.s >= LADDER.length - 1){ card.mastered = true; note = '6か月後の確認も正解。記憶済みになりました！'; }
@@ -1410,9 +1411,15 @@ function vfbRender(c, it, w, firstTry, okAfterMiss, counted, note, weak){
 }
 
 /* ---- 今日の復習（単語・v2.38.0）：今日答えた単語をもう一度。勉強時間は記録し、出題間隔（V.cards）と今日の学習数は変えない ---- */
+/* 出題数は設定の出題数（1日の目標数）と同じ（v2.38.1）。
+   今日学習数に数えた単語 → 今日答えたほかの単語 の順。多ければ設定数まで、少なければ前の日に学習した単語（新しい日から）で補う */
 function vTodayWords(){
-  const t = today(), wm = wordMap(), lg = V.log[t] || {}, seen = new Set(), ks = [];
-  (lg.ws || []).concat(Object.keys(V.cards).filter(k => V.cards[k].last === t)).forEach(k => { if (wm.has(k) && !seen.has(k)){ seen.add(k); ks.push(k); } });
+  const t = today(), wm = wordMap(), N = V.set.count, seen = new Set(), ks = [];
+  const add = list => { for (const k of list){ if (ks.length >= N) return; if (wm.has(k) && !seen.has(k)){ seen.add(k); ks.push(k); } } };
+  const byDay = d => { const lg = V.log[d] || {}; return (lg.wc || []).concat(lg.ws || [], Object.keys(V.cards).filter(k => V.cards[k].last === d)); };
+  add(byDay(t)); if (!ks.length) return ks;
+  const days = new Set(Object.keys(V.log)); Object.values(V.cards).forEach(c => c.last && days.add(c.last));
+  for (const d of [...days].filter(d => d < t).sort().reverse()){ if (ks.length >= N) break; add(byDay(d)); }
   return ks;
 }
 function vrstart(){ REV.prev = null;
