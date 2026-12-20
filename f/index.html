@@ -325,8 +325,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.37.1';
+const APP_VERSION = '2.38.0';
 const CHANGELOG = [
+  ['2.38.0','2026-12-20','「今日の復習」ボタンを追加（長文・単語の設定の左隣）。今日解いた長文セット・今日答えた単語を、もう一度同じ問題で出題します。長文は解答時間を記録しますが、正答率には入りません。単語は勉強時間を記録しますが、出題間隔（次の復習日）と今日の学習数は変わりません。復習中に間違えた単語は、ふだんと同じく5分後（3回続けて間違えたら1分後）にもう一度出題します。'],
   ['2.37.1','2026-12-20','単語：同じ文字が続く単語で1文字足りないとき（adress → address など）、後ろ側を「足りない」として ad_ress と表示します。'],
   ['2.37.0','2026-12-20','単語・聞取り：次の問題で答える前に、スマホの「戻る」を押すと、前の問題の解説（答えたあとの画面）を見直せます。もう一度「戻る」か「今の問題に戻る」で元の問題へ。答えたあとは「次へ」で進みます。'],
   ['2.36.2','2026-12-20','単語：2語以上の熟語は、1語ずつの文字数を「2+6+2字」のように表示します（例：on behalf of）。'],
@@ -478,6 +479,11 @@ addEventListener('keydown', e => { if (!document.getElementById('rev')) return; 
 
 let records = load(KEY_REC, []);
 let custom = load(KEY_CUSTOM, []);
+/* 今日の復習（v2.38.0）：今日解いた長文セットをもう一度。解答時間は記録するが、正答率（records）には入れない */
+const KEY_RREV = KEY_REC.split('.')[0] + '.review.v1';
+let rrecs = load(KEY_RREV, []);
+function todaySetIds(){ const k = bizKey(), out = []; records.forEach(r => { if (bizKey(r.at) === k && setById(r.id) && !out.includes(r.id)) out.push(r.id); }); return out; }
+function startReview(){ const q = todaySetIds(); if (!q.length) return toast('今日はまだ解いた長文がありません'); sess = {q, i: 1, review: true}; start(q[0], true); }
 const KORD = {practice:0, double:1, triple:2};
 const KNAME = k => k==='practice' ? '練習' : k==='triple' ? 'トリプル' : 'ダブル';
 const allSets = () => { const base = (window.QUESTION_SETS || []); const ids = new Set(base.map(s => s.id)); return base.concat(custom.filter(s => !ids.has(s.id))).slice().sort((a,b) => (KORD[a.kind]??1) - (KORD[b.kind]??1) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); };
@@ -569,7 +575,7 @@ function home(){ revEnd();
   }
   const qtRows = Object.keys(QT).map(k => { const v = s.qt[k]; const a = v ? pct(...v) : null; return `<div class="row"><span>${QT[k]}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
   const crossRows = [['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ['ダブル', s.kind.double], ['トリプル', s.kind.triple]].map(([n,v]) => { const a = v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
-  const hist = records.slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(bizKey(r.at).slice(5).replace('-','/'))}</span><span>${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
+  const hist = records.concat(rrecs).sort((a,b) => new Date(a.at) - new Date(b.at)).slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(bizKey(r.at).slice(5).replace('-','/'))}</span><span>${r.review ? '<span class="chip">復習</span>' : ''}${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
   $('#app').innerHTML = `${navHtml()}${petCard()}
   <header class="band"><div class="wrap hero">
     <div>
@@ -586,6 +592,7 @@ function home(){ revEnd();
         <button class="btn red" id="goRec" ${MPN() ? '' : 'disabled'}>${sessionLabel()}</button>
         <button class="btn ghost" id="goPrac">練習（文書ごと）</button>
         <button class="btn ghost" id="setsBtn">問題セット</button>
+        <button class="btn ghost" id="goRev" ${todaySetIds().length ? '' : 'disabled'}>今日の復習${todaySetIds().length ? `（${todaySetIds().length}セット）` : ''}</button>
         <button class="btn ghost" id="mpSet">⚙ 設定</button>
       </div>
     </div>
@@ -614,10 +621,11 @@ function home(){ revEnd();
   $('#goRec').onclick = startSession;
   $('#goPrac').onclick = () => { sess = null; start(recommend('practice').id); };
   $('#setsBtn').onclick = () => { window.scrollTo(0,0); setsPage(); };
+  $('#goRev').onclick = startReview;
   $('#mpSet').onclick = () => settingsPage('mp');
   bindPet();
   let dmode = null; const box = $('#dataBox'), txt = $('#dataTxt'), msg = $('#dataMsg');
-  $('#exp').onclick = () => { dmode='exp'; box.hidden=false; txt.value = JSON.stringify({app: APP_VERSION, records, customSets: custom, vocab: V, customWords, goal: G, mpset: P, hear: H}); msg.textContent = '下の文字列をコピーして、メモアプリなどに保存してください。「実行」でクリップボードにコピーします。'; };
+  $('#exp').onclick = () => { dmode='exp'; box.hidden=false; txt.value = JSON.stringify({app: APP_VERSION, records, customSets: custom, vocab: V, customWords, goal: G, mpset: P, hear: H, rrev: rrecs}); msg.textContent = '下の文字列をコピーして、メモアプリなどに保存してください。「実行」でクリップボードにコピーします。'; };
   $('#imp').onclick = () => { dmode='imp'; box.hidden=false; txt.value=''; msg.textContent = 'バックアップした文字列を貼り付けるか、ファイルを選んで「実行」を押してください。今の記録と統合されます。'; };
   $('#addq').onclick = () => { dmode='add'; box.hidden=false; txt.value=''; msg.textContent = '問題セットのJSON（1セットまたは配列）を貼り付けるか、ファイルを選んで「実行」を押してください。形式は README.md を参照。'; };
   $('#dataFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => txt.value = t); };
@@ -628,6 +636,7 @@ function home(){ revEnd();
       const recs = Array.isArray(data) ? data : data.records || [];
       const seen = new Set(records.map(r => r.id+r.at)); recs.forEach(r => { if (r && r.id && r.at && Array.isArray(r.ok) && !seen.has(r.id+r.at)) records.push(r); });
       records.sort((a,b) => new Date(a.at)-new Date(b.at)); save(KEY_REC, records);
+      if (Array.isArray(data.rrev)){ const sn = new Set(rrecs.map(r => r.id+r.at)); data.rrev.forEach(r => { if (r && r.id && r.at && Array.isArray(r.ok) && !sn.has(r.id+r.at)) rrecs.push(r); }); rrecs.sort((a,b) => new Date(a.at)-new Date(b.at)); save(KEY_RREV, rrecs); }
       if (data.customSets) data.customSets.forEach(addSet);
       if (data.vocab && data.vocab.cards){ Object.entries(data.vocab.cards).forEach(([k,c]) => { const m = V.cards[k]; if (!m || (c.n||0) > (m.n||0)) V.cards[k] = c; }); Object.assign(V.log, data.vocab.log || {}); saveV(); }
       if (Array.isArray(data.customWords)){ const have = new Set(customWords.map(w => w[0])); customWords = customWords.concat(data.customWords.filter(w => Array.isArray(w) && !have.has(w[0]))); save(KEY_CW, customWords); }
@@ -657,11 +666,12 @@ function docHtml(p, i, ja){
   const table = p.table ? tableHtml(p.table) + (ja && ja.tb ? tableHtml(ja.tb, 'ja') : '') : '';
   return `<article class="doc" id="doc${i}"><div class="lab">文書${i+1}　${esc(p.label||'')}</div>${p.title?`<h3 class="dt">${esc(p.title)}</h3>`:''}${ja ? J(ja.t) : ''}${head}${table}${(p.paras||[]).map((t, j)=>`<p>${esc(t)}</p>${ja ? J((ja.p||[])[j]) : ''}`).join('')}</article>`;
 }
-function start(id, inSession){
+function start(id, inSession, review){
   const set = setById(id); if (!set) return;
+  review = !!(review || (inSession && sess && sess.review));
   if (!inSession) sess = null;
-  cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false, step: 0};
-  const dr = drafts()[id];
+  cur = {set, ans: Array(set.questions.length).fill(null), t0: Date.now(), view: 'q', done: false, step: 0, review};
+  const dr = review ? null : drafts()[id];
   if (dr && Array.isArray(dr.ans) && dr.ans.length === set.questions.length){ cur.ans = dr.ans; cur.step = dr.step || 0; cur.t0 = Date.now() - (dr.sec || 0) * 1000; setTimeout(() => toast('前回の続きから再開します'), 300); }
   window.scrollTo(0,0); renderPractice();
   clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer();
@@ -682,7 +692,7 @@ function renderPractice(){
   const qs = set.questions.map((q,i) => `<div class="q"><div><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>${q.choices.map((c,j) => `<button class="ch" data-q="${i}" data-c="${j}" aria-pressed="${ans[i]===j}"><b>(${L[j]})</b><span>${esc(c)}</span></button>`).join('')}</div>`).join('');
   const docs = P.map((p, i) => docHtml(p, i)).join('');
   $('#app').innerHTML = `
-  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
+  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${cur.review ? '<span class="vnew">復習</span> ' : ''}${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
   <div class="ptabs ${wide?'wide-hide':''}"><div class="wrap"><div class="tabs" style="margin:0">${tabsHtml}</div></div></div>
   <div class="wrap practice">
     <div class="dcol">${wide ? docs : (cur.view==='q' ? '' : docHtml(P[cur.view], +cur.view))}</div>
@@ -690,7 +700,7 @@ function renderPractice(){
   </div>
   <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
   $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
-    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
+    if (answered && !cur.review){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
     clearInterval(tick); sess = null; home(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
@@ -712,7 +722,7 @@ function renderStep(){
   const qs = idx.map(([q,i]) => `<div class="q"><div><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>${q.choices.map((c,j) => `<button class="ch" data-q="${i}" data-c="${j}" aria-pressed="${ans[i]===j}"><b>(${L[j]})</b><span>${esc(c)}</span></button>`).join('')}</div>`).join('');
   const docs = (st < last ? [st] : P.map((_,i)=>i)).map(i => docHtml(P[i], i)).join('');
   $('#app').innerHTML = `
-  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
+  <div class="bar"><div class="wrap"><button class="back" id="quit">← 戻る</button><span class="ttl">${cur.review ? '<span class="vnew">復習</span> ' : ''}${esc(set.id)} ${esc(set.title)}</span><span class="timer" id="timer"></span></div><div class="tbar" id="tbar"><i></i></div></div>
   <div class="wrap" style="padding-top:12px"><div class="stepbar">${Array.from({length:last+1},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><div class="stephint">${esc(hint)}<br><span class="muted" style="font-weight:400">${esc(tip)}</span></div></div>
   <div class="wrap practice">
     <div class="dcol">${docs}</div>
@@ -720,7 +730,7 @@ function renderStep(){
   </div>
   <div class="dock"><div class="wrap">${st>0?'<button class="btn plain" id="prevStep">← 前へ</button>':''}<span>${answered}/${ans.length} 問 回答済み</span>${st < last ? `<button class="btn red" id="nextStep">次の文書へ →</button>` : '<button class="btn red" id="grade">採点する</button>'}</div></div>`;
   $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
-    if (answered){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
+    if (answered && !cur.review){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
     clearInterval(tick); sess = null; home(); };
   document.querySelectorAll('.ch').forEach(b => b.onclick = () => { cur.ans[+b.dataset.q] = +b.dataset.c; const y = window.scrollY; renderStep(); window.scrollTo(0,y); });
   if ($('#prevStep')) $('#prevStep').onclick = () => { cur.step = st - 1; renderStep(); window.scrollTo(0,0); };
@@ -735,9 +745,11 @@ const KEY_DRAFT = 'mpdojoF.draft.v1';
 const drafts = () => load(KEY_DRAFT, {}) || {};
 function grade(){
   const sec = Math.round((Date.now()-cur.t0)/1000); cur.done = true; clearInterval(tick);
-  { const d = drafts(); if (d[cur.set.id]){ delete d[cur.set.id]; save(KEY_DRAFT, d); } }
+  if (!cur.review){ const d = drafts(); if (d[cur.set.id]){ delete d[cur.set.id]; save(KEY_DRAFT, d); } }
   const {set, ans} = cur; const ok = set.questions.map((q,i) => ans[i] === q.answer);
   const r = {id: set.id, at: new Date().toISOString(), ans, ok, sec, target: set.targetSec};
+  /* 今日の復習：解答時間は記録するが、正答率の記録（records）には入れない */
+  if (cur.review){ r.review = true; rrecs.push(r); return result(r, save(KEY_RREV, rrecs)); }
   records.push(r); const saved = save(KEY_REC, records);
   result(r, saved);
 }
@@ -760,7 +772,8 @@ function result(r, saved){
   const set = setById(r.id); const sc = r.ok.filter(Boolean).length, n = r.ok.length;
   const over = r.sec > r.target; const crossQ = set.questions.map((q,i)=>[q,i]).filter(([q])=>q.cross);
   const crossOk = crossQ.filter(([,i]) => r.ok[i]).length;
-  const msg = sc===n ? '全問正解！この調子です。' : sc >= n*0.8 ? 'よくできました。間違えた問題の解説を確認しましょう。' : sc >= n*0.6 ? 'あと一歩。根拠の文と言い換えを確認しましょう。' : '解説で「どの文書のどこが根拠か」を確認して、明日もう一度解き直しましょう。';
+  const more = sess && sess.i < sess.q.length, rvLast = r.review && !more;
+  const msg = (r.review ? '【今日の復習】解答時間は記録しました（正答率には入りません）。' : '') + (sc===n ? '全問正解！この調子です。' : sc >= n*0.8 ? 'よくできました。間違えた問題の解説を確認しましょう。' : sc >= n*0.6 ? 'あと一歩。根拠の文と言い換えを確認しましょう。' : '解説で「どの文書のどこが根拠か」を確認して、明日もう一度解き直しましょう。');
   const items = set.questions.map((q,i) => `
     <div class="q">
       <div><span class="mark ${r.ok[i]?'o':'x'}">${r.ok[i]?'○':'×'}</span><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>
@@ -782,7 +795,7 @@ function result(r, saved){
       </div>
     </div>
     <p style="margin:14px 0 0">${esc(msg)}${over?' 時間を超えました。設問を先に読み、根拠を探しながら読む練習をしましょう。':''}${saved?'':'（この端末では記録を保存できませんでした）'}</p>
-    <div class="go"><button class="btn red" id="next">${sess && sess.i < sess.q.length ? `次の問題へ（あと${sess.q.length - sess.i}セット）` : (set.kind==='practice' ? '次の練習へ' : '次のおすすめへ')}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
+    <div class="go"><button class="btn red" id="next">${more ? `次の${r.review ? '復習' : '問題'}へ（あと${sess.q.length - sess.i}セット）` : rvLast ? '復習を終える' : (set.kind==='practice' ? '次の練習へ' : '次のおすすめへ')}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
   </div></header>
   <main class="wrap">
     <section class="two">
@@ -793,8 +806,8 @@ function result(r, saved){
     </section>
   </main>`;
   window.scrollTo(0,0);
-  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; start(recommend(set.kind==='practice' ? 'practice' : undefined).id); };
-  $('#again').onclick = () => { sess = null; start(set.id); };
+  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; if (rvLast) return home(); start(recommend(set.kind==='practice' ? 'practice' : undefined).id); };
+  $('#again').onclick = () => { sess = null; start(set.id, false, r.review); };
   $('#toHome').onclick = () => { sess = null; home(); };
   if ($('#jaTog')) $('#jaTog').onclick = e => { const on = $('#docsR').classList.toggle('noja'); e.target.textContent = on ? '日本語訳を表示' : '日本語訳を隠す'; e.target.setAttribute('aria-pressed', !on); };
   if ($('#blurTog')) $('#blurTog').onclick = e => { const on = !jaBlur(); try { localStorage.setItem('mpdojoF.blur.v1', on ? '1' : ''); } catch(_) {} $('#docsR').classList.toggle('blurja', on); document.querySelectorAll('#docsR .ja.show').forEach(x => x.classList.remove('show')); e.target.textContent = '精読モード' + (on ? '：オン' : '：オフ'); e.target.setAttribute('aria-pressed', on); };
@@ -839,7 +852,7 @@ const dayDone = () => { const lg = V.log[today()]; return lg ? (lg.nw||0) + (lg.
 const dayBase = () => { const n = dayDone(); return n < V.set.count ? n : 0; };
 const tlog = () => V.log[today()] || (V.log[today()] = {nw:0, rv:0, ok:0, ng:0});
 /* 単語の学習時間を記録（操作の間隔が2分を超えた分は休憩とみなして数えない） */
-function vtick(){ const c = cur, now = Date.now(); if (c && c.vocab && c.lt){ const lg = tlog(); lg.sec = (lg.sec || 0) + Math.min(120, (now - c.lt) / 1000); } if (c && c.vocab) c.lt = now; }
+function vtick(){ const c = cur, now = Date.now(); if (c && c.vocab && c.lt){ const lg = tlog(), add = Math.min(120, (now - c.lt) / 1000); lg.sec = (lg.sec || 0) + add; if (c.rv) lg.rsec = (lg.rsec || 0) + add; } if (c && c.vocab) c.lt = now; }
 /* 出題中に見せる意味：答えの単語が書いてある部分（「（on behalf of で）」など）を伏せる。
    熟語として使う語は、その熟語を答えたあとの解説で説明する */
 function ansStem(w){ const h = w[0].toLowerCase(), a = ansOf(w).toLowerCase(); return [h.slice(0, Math.max(3, h.length - 2)), a.slice(0, Math.max(3, a.length - 2))]; }
@@ -967,7 +980,7 @@ function vhome(){ revEnd();
         <div class="stat"><b>${s.due}</b><span>今すぐ復習できる単語</span></div>
         <div class="stat"><b>${s.weak}</b><span>苦手な単語（スペルミス${WEAK_MISS}回以上）</span></div>
       </div>
-      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `学習を始める（復習${pl.rv}・新出${pl.nw}・目安${fmtMin(estV(tot))}）` : '今やる学習はありません'}</button><button class="btn ghost" id="vlistBtn">単語一覧</button><button class="btn ghost" id="vSet">⚙ 設定</button></div>
+      <div class="go"><button class="btn red" id="vgo" ${tot ? '' : 'disabled'}>${tot ? `学習を始める（復習${pl.rv}・新出${pl.nw}・目安${fmtMin(estV(tot))}）` : '今やる学習はありません'}</button><button class="btn ghost" id="vlistBtn">単語一覧</button><button class="btn ghost" id="vrev" ${vTodayWords().length ? '' : 'disabled'}>今日の復習${vTodayWords().length ? `（${vTodayWords().length}語）` : ''}</button><button class="btn ghost" id="vSet">⚙ 設定</button></div>
       ${s.soon.length ? `<p class="sub" style="margin:12px 0 0">あと${whenTxt(s.soon[0])}に${s.soon.length}語の復習（5分後の確認）があります。</p>` : ''}
     </div>
     <div class="cal"><div class="calhead"><span>次の復習までの段階</span><span>${s.streak}日連続で学習中</span></div><div class="bars light">${stRows}</div>
@@ -980,6 +993,7 @@ function vhome(){ revEnd();
   bindNav(); bindVtime();
   if ($('#vgo')) $('#vgo').onclick = () => vstart(0);
   $('#vlistBtn').onclick = () => { window.scrollTo(0,0); vlist(); };
+  $('#vrev').onclick = vrstart;
   $('#vSet').onclick = () => settingsPage('vocab');
   bindPet();
 }
@@ -1193,6 +1207,11 @@ function vcard(){
   const c = cur;
   /* 間違えた単語は数えないので、用意した単語を出し終えても今日の目標に届いていなければ、続けて出題する
      （5分たった復習の単語と新しい単語から補充） */
+  if (c.rv){
+    /* 今日の復習：この回の中だけで、間違えた単語を5分後（3回続けて間違えたら1分後）にもう一度出す */
+    vrInject(c); vrEndgame(c);
+    if (c.i >= c.q.length || (c.rv.done.size >= c.rv.n && !vrPend(c).length)) return vrend();
+  } else {
   vInjectDue(c);
   if (c.i >= c.q.length && dayDone() < (c.target || 0)){
     const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
@@ -1200,11 +1219,12 @@ function vcard(){
   vEndgame(c);
   /* 目標数に届いて、5分後・1分後の単語も残っていなければ終了 */
   if (c.i >= c.q.length || (dayDone() >= (c.target || 0) && !vPendingToday().length)) return vend();
+  }
   const it = c.q[c.i], w = it.w, ans = ansOf(w);
   it.miss = 0; it.revealed = false; it.hints = 0; it.synHint = false;
   /* 右上の番号：今日の学習単語数（間違えずに正解した数）/ 今日の目標数 */
-  const pn = dayDone(), pd = Math.max(pn, c.target || V.set.count);
-  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">単語トレーニング${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer" title="今日の学習単語数 / 目標">${pn} / ${pd}語</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
+  const pn = c.rv ? c.rv.done.size : dayDone(), pd = c.rv ? c.rv.n : Math.max(pn, c.target || V.set.count);
+  const prog = `<div class="bar"><div class="wrap"><button class="back" id="quit">← 終了</button><span class="ttl">${c.rv ? '今日の復習（単語）' : '単語トレーニング'}${it.isNew ? '　<span class="vnew">NEW</span>' : ''}</span><span class="timer" title="今日の学習単語数 / 目標">${pn} / ${pd}語</span></div><div class="tbar"><i style="width:${pn/pd*100}%"></i></div></div>`;
   const sent = esc(w[3].replace(/\{[^}]+\}/, '\u0001')).replace('\u0001', `<span class="blankm" id="blank">${esc(qMeaning(w))}</span>`);
   $('#app').innerHTML = `${prog}<main class="wrap vwrap"><div class="vcard">
     <p class="vsent">${sent}</p>
@@ -1307,16 +1327,17 @@ function vcard(){
     pos = val.length; draw(); };
   $('#quit').onclick = () => { if (!confirmQuit()) return;
     /* 答える前の単語で間違えた／答えを見た場合も、その結果を記録してから終了（学習数には数えない） */
-    if (it.miss || it.revealed){
+    if (!c.rv && (it.miss || it.revealed)){
       const k = w[0].toLowerCase(), card = V.cards[k] || {s:0, due:Date.now(), n:0, miss:0, lapses:0, first:today()};
       card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0); if (V.cards[k]) card.lapses = (card.lapses || 0) + 1;
-      card.s = 0; card.due = Date.now() + LADDER[0]; card.n++; card.last = today(); V.cards[k] = card; tlog().ng++; saveV();
+      card.s = 0; card.due = Date.now() + LADDER[0]; card.n++; card.last = today(); V.cards[k] = card; { const lg = tlog(); lg.ng++; if (!(lg.ws || (lg.ws = [])).includes(k)) lg.ws.push(k); } saveV();
     }
-    toast('ここまでの記録を保存しました'); vhome(); setTimeout(checkGoal, 400); };
+    toast(c.rv ? '今日の復習を終了しました（勉強時間は記録しました）' : 'ここまでの記録を保存しました'); vhome(); setTimeout(checkGoal, 400); };
 }
 window.__vt = {cur: () => cur, ans: () => ansOf(cur.q[cur.i].w), st: () => ({done: dayDone(), pend: vPendingToday().length})}; /* テスト用 */
 function vresult(it){
   vtick();
+  if (cur.rv) return vrresult(it);
   const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now(), lg = tlog();
   const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
   /* スペルミスが3回までなら、打ち直して正しく入力できれば正解扱い（4回間違えたら不正解扱い）。答えを見た場合は数えない */
@@ -1357,19 +1378,23 @@ function vresult(it){
     card.ng0 = (card.ng0 || 0) + 1;
     if (card.ng0 >= 3){ card.one = true; card.ng0 = 0; card.due = now + MIN; note = '3回続けて間違えたので、1分後にもう一度出題します（そのあと5分後にも確かめます）。'; }
   } else card.ng0 = 0;
-  card.n++; card.last = today();
+  card.n++; card.last = today(); if (!(lg.ws || (lg.ws = [])).includes(k)) lg.ws.push(k);
   /* 今日の目標に届いた時点の学習時間を記録（目安時間の補正に使う） */
-  if (!lg.gsec && dayDone() >= V.set.count && lg.sec > 0){ lg.gsec = Math.round(lg.sec); lg.gn = dayDone(); }
+  if (!lg.gsec && dayDone() >= V.set.count && lg.sec - (lg.rsec || 0) > 0){ lg.gsec = Math.round(lg.sec - (lg.rsec || 0)); lg.gn = dayDone(); }
   V.cards[k] = card; saveV(); (c.asked = c.asked || new Set()).add(k);
   /* 右上の「今日の学習数 / 目標」を、答えた直後に更新する（これまでは次の単語に進むまで1つ少ないままだった） */
   { const pn = dayDone(), pd = Math.max(pn, c.target || V.set.count), t = document.querySelector('.bar .timer'), b = document.querySelector('.bar .tbar i'); if (t) t.textContent = `${pn} / ${pd}語`; if (b) b.style.width = `${pn / pd * 100}%`; }
+  vfbRender(c, it, w, firstTry, okAfterMiss, counted, note, isWeak(card));
+}
+/* 答えたあとの表示（ふだんの学習と今日の復習で共通） */
+function vfbRender(c, it, w, firstTry, okAfterMiss, counted, note, weak){
   const sentHl = esc(w[3].replace(/\{([^}]+)\}/, '\u0001$1\u0002')).replace('\u0001', '<mark>').replace('\u0002', '</mark>');
   $('#vf').hidden = true;
   $('#fb').innerHTML = `<div class="vfb ${firstTry ? 'o' : 'x'}"><b>${firstTry ? '○ 正解！' : okAfterMiss ? '○ 正解（スペルミスのあと打ち直し）' : (!it.revealed && it.miss > MISS_OK) ? `× 不正解扱い（${it.miss}回ミス）` : '○ 正しく入力できました'}</b></div>
     <p class="vsent">${sentHl}</p><p class="vja">${esc(w[4])}</p>
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
     ${idiomOf(w) ? `<p class="vidiom">熟語：<b>${esc(idiomOf(w))}</b>＝${esc(qMeaning(w))}<br><span class="muted">${esc(w[0])} は単独ではあまり使わず、前後の語といっしょに「${esc(idiomOf(w))}」の形で覚えましょう。</span></p>` : ''}
-    <p class="muted">${esc(note)}${isWeak(card) ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '4回以上間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
+    <p class="muted">${esc(note)}${weak ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '4回以上間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
     ${famHtml(w)}
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
@@ -1386,6 +1411,71 @@ function vresult(it){
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = sayLocked;
   const nx = $('#next2'); if (!nx.disabled) nx.focus(); nx.onclick = () => { if (nx.disabled) return; speechSynthesis.cancel && speechSynthesis.cancel(); c.i++; vcard(); };
+}
+
+/* ---- 今日の復習（単語・v2.38.0）：今日答えた単語をもう一度。勉強時間は記録し、出題間隔（V.cards）と今日の学習数は変えない ---- */
+function vTodayWords(){
+  const t = today(), wm = wordMap(), lg = V.log[t] || {}, seen = new Set(), ks = [];
+  (lg.ws || []).concat(Object.keys(V.cards).filter(k => V.cards[k].last === t)).forEach(k => { if (wm.has(k) && !seen.has(k)){ seen.add(k); ks.push(k); } });
+  return ks;
+}
+function vrstart(){ REV.prev = null;
+  const wm = wordMap(), ks = vTodayWords(); if (!ks.length) return toast('今日はまだ答えた単語がありません');
+  cur = {vocab: true, rv: {st: {}, done: new Set(), n: ks.length}, q: ks.map(k => ({w: wm.get(k), isNew: false})), i: 0, target: 0, res: {first:0, later:0}, wrong: [], lt: Date.now()};
+  window.scrollTo(0,0); vcard();
+}
+/* この回で「5分後／1分後」に出す単語（期限が近い順） */
+const vrPend = c => Object.keys(c.rv.st).filter(k => c.rv.st[k].p).sort((a, b) => c.rv.st[a].due - c.rv.st[b].due);
+/* 期限が来た単語を、すぐ先の1〜3問目のどこかに差し込む（ふだんの vInjectDue と同じ） */
+function vrInject(c){
+  const now = Date.now(), wm = wordMap(), rest = new Set(c.q.slice(c.i).map(x => x.w[0].toLowerCase())), last = c.q[c.i - 1]?.w[0].toLowerCase();
+  const ks = vrPend(c).filter(k => c.rv.st[k].due <= now && !rest.has(k) && k !== last);
+  for (const k of ks.sort(() => Math.random() - .5)){ const pos = Math.min(c.q.length, c.i + 1 + Math.floor(Math.random() * 3)); c.q.splice(pos, 0, {w: wm.get(k), isNew: false}); }
+}
+/* 残りが「5分後の単語の数＋2」以下になったら、5分後・1分後の単語を先に出す（ふだんの vEndgame と同じ） */
+function vrEndgame(c){
+  const pend = vrPend(c); if (!pend.length) return;
+  const rem = c.rv.n - c.rv.done.size; if (rem > pend.length + 2) return;
+  const wm = wordMap(), last = c.q[c.i - 1]?.w[0].toLowerCase(), ps = new Set(pend);
+  const rest = c.q.slice(c.i).filter(x => { const k = x.w[0].toLowerCase(); return !ps.has(k) && !c.rv.done.has(k); });
+  c.q.length = c.i;
+  if (rem <= pend.length && pend.length === 1){ c.q.push({w: wm.get(pend[0]), isNew: false}, ...rest); return; }
+  const items = pend.map(k => ({w: wm.get(k), isNew: false}));
+  if (items[0].w[0].toLowerCase() === last){ const f = items.shift(); if (items.length) items.splice(1, 0, f); else if (rest.length){ c.q.push(rest.shift(), f, ...rest); return; } else items.push(f); }
+  c.q.push(...items, ...rest);
+}
+function vrresult(it){
+  const c = cur, w = it.w, k = w[0].toLowerCase(), now = Date.now();
+  const firstTry = !it.miss && !it.revealed && (!it.hints || (it.synHint && it.hints <= 1));
+  const okAfterMiss = it.miss > 0 && !it.revealed && it.miss <= MISS_OK, ok = firstTry || okAfterMiss;
+  const st = c.rv.st[k] || (c.rv.st[k] = {p: false, ng0: 0, one: false, due: 0});
+  let note;
+  if (st.one){
+    /* 1分後の確認は、正解でも5分後にもう一度 */
+    st.one = false; st.p = true; st.due = now + LADDER[0]; st.ng0 = ok ? 0 : 1;
+    note = ok ? '1分後の確認で正解。念のため、5分後にもう一度確かめます。' : 'もう一度、5分後に出題します。';
+  } else if (ok){ st.p = false; st.ng0 = 0; c.rv.done.add(k); note = okAfterMiss ? `スペルミスのあと正しく入力できたので正解扱いです（${it.miss}回ミス）。` : '正解。'; }
+  else if (st.p){
+    st.ng0++; st.due = now + LADDER[0]; note = '5分後にもう一度出題します。';
+    if (st.ng0 >= 3){ st.one = true; st.ng0 = 0; st.due = now + MIN; note = '3回続けて間違えたので、1分後にもう一度出題します（そのあと5分後にも確かめます）。'; }
+  } else { st.p = true; st.ng0 = 0; st.due = now + LADDER[0]; note = '5分後にもう一度出題します。'; }
+  if (firstTry) c.res.first++; else { c.res.later++; if (!okAfterMiss && !c.wrong.includes(w)) c.wrong.push(w); }
+  note += '（今日の復習なので、次の復習日と今日の学習数は変わりません）'; saveV(); /* 勉強時間（vtick）を保存 */
+  { const t = document.querySelector('.bar .timer'), b = document.querySelector('.bar .tbar i'); if (t) t.textContent = `${c.rv.done.size} / ${c.rv.n}語`; if (b) b.style.width = `${c.rv.done.size / c.rv.n * 100}%`; }
+  vfbRender(c, it, w, firstTry, okAfterMiss, true, note, isWeak(V.cards[k]));
+}
+function vrend(){
+  const c = cur, lg = V.log[today()] || {};
+  $('#app').innerHTML = `<header class="band"><div class="wrap"><p class="sub" style="margin:0 0 8px">今日の復習（単語）</p>
+    <div class="res-top"><div class="big">${c.res.first}<span style="font-size:.45em">/${c.res.first + c.res.later}</span></div>
+    <div class="stats"><div class="stat"><b>${c.rv.n}</b><span>復習した単語</span></div><div class="stat"><b>${fmtMin(lg.sec || 0)}</b><span>今日の勉強時間</span></div></div></div>
+    <p style="margin:14px 0 0">一発で正解した数です。今日の復習なので、次の復習日（出題間隔）と今日の学習数は変わりません。勉強時間は記録しました。</p>
+    <div class="go"><button class="btn red" id="vagain">もう一度復習する</button><button class="btn ghost" id="vback">単語ホームへ</button></div></div></header>
+  <main class="wrap"><section>${c.wrong.length ? `<h2>間違えた単語</h2><div class="wlist">${c.wrong.map(w => `<details class="witem"><summary class="wrow"><span class="say" data-say="${esc(w[0])}" role="button" aria-label="発音">▶</span><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span></span></summary><div class="wdet">${sensesHtml(w)}</div></details>`).join('')}</div>` : ''}</section></main>`;
+  $('#vback').onclick = vhome;
+  $('#vagain').onclick = vrstart;
+  document.querySelectorAll('[data-say]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); speak(b.dataset.say); });
+  window.scrollTo(0,0);
 }
 function vend(){
   const c = cur, s = vstats();
