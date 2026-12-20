@@ -322,8 +322,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.37.0';
+const APP_VERSION = '2.37.1';
 const CHANGELOG = [
+  ['2.37.1','2026-12-20','単語：同じ文字が続く単語で1文字足りないとき（adress → address など）、後ろ側を「足りない」として ad_ress と表示します。'],
   ['2.37.0','2026-12-20','単語・聞取り：次の問題で答える前に、スマホの「戻る」を押すと、前の問題の解説（答えたあとの画面）を見直せます。もう一度「戻る」か「今の問題に戻る」で元の問題へ。答えたあとは「次へ」で進みます。'],
   ['2.36.2','2026-12-20','単語：2語以上の熟語は、1語ずつの文字数を「2+6+2字」のように表示します（例：on behalf of）。'],
   ['2.36.1','2026-12-20','単語：2語以上の熟語の文字数は、スペースを数えないようにしました（例：on behalf of は10文字・3語）。'],
@@ -1087,7 +1088,11 @@ function editOps(a, b){
   while (i || j){
     if (i && j && D[i][j] === D[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)){ ops.unshift([a[i-1] === b[j-1] ? 'ok' : 'sub', a[i-1]]); i--; j--; }
     else if (i && D[i][j] === D[i-1][j] + 1){ ops.unshift(['extra', a[i-1]]); i--; }
-    else { ops.unshift(['miss', '']); j--; }
+    else { ops.unshift(['miss', '', b[j-1]]); j--; }
+  }
+  /* 同じ文字が続くところ（address の dd など）で足りないときは、後ろ側を「足りない」にする（ad_ress） */
+  for (let k = ops.length - 2; k >= 0; k--){
+    for (let t = k; t < ops.length - 1 && ops[t][0] === 'miss' && ops[t+1][0] === 'ok' && ops[t+1][1] === ops[t][2]; t++){ const x = ops[t]; ops[t] = ops[t+1]; ops[t+1] = x; }
   }
   return {dist: D[n][m], ops};
 }
