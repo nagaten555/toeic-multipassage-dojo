@@ -197,6 +197,11 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vkb .k.on{background:color-mix(in srgb,var(--band) 22%,var(--paper))}
 .vkb .kw{max-width:84px;font-size:15px}.vkb .kdel{flex:1.6 1 0;max-width:76px;font-size:18px}.vkb .kmv{flex:1.2 1 0;max-width:56px;font-size:14px}.vkb .kspace{flex:2.4 1 0;max-width:120px;font-size:14px}.vkb .kgap{flex:.4 1 0;max-width:24px}.vkb .kclr{flex:1.6 1 0;font-size:13px}
 .vfb{font-size:18px;padding:10px 0 0}
+#rev{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#rev .rvhd{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+#rev .rvhd .wrap{display:flex;align-items:center;gap:10px}
+#rev .rvhd b{flex:1}
+#rev .rvbody{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .vfb.o b{color:var(--ok)}.vfb.x b{color:var(--red)}
 .ver{border-top:1px solid var(--line);padding-block:14px 40px;font-size:14px;color:var(--mute)}
 .ver summary{color:var(--ink)}
@@ -317,8 +322,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.36.2';
+const APP_VERSION = '2.37.0';
 const CHANGELOG = [
+  ['2.37.0','2026-12-20','単語・聞取り：次の問題で答える前に、スマホの「戻る」を押すと、前の問題の解説（答えたあとの画面）を見直せます。もう一度「戻る」か「今の問題に戻る」で元の問題へ。答えたあとは「次へ」で進みます。'],
   ['2.36.2','2026-12-20','単語：2語以上の熟語は、1語ずつの文字数を「2+6+2字」のように表示します（例：on behalf of）。'],
   ['2.36.1','2026-12-20','単語：2語以上の熟語の文字数は、スペースを数えないようにしました（例：on behalf of は10文字・3語）。'],
   ['2.36.0','2026-12-20','単語：2語以上の熟語は、問題の文字数のあとに語数を表示します（例：12文字・3語）。'],
@@ -425,6 +431,45 @@ const DAY_START_H = 3;
 const bizDate = (t = Date.now()) => new Date(new Date(t).getTime() - DAY_START_H * 3600000);
 const bizKey = (t = Date.now()) => dayKey(bizDate(t));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+/* ---------- スマホの「戻る」で前の問題の解説を見直す（2.37.0） ----------
+   単語・聞取りで、次の問題に答える前だけ「戻る」が使える。答えたあとの画面（解説）を記録しておき、上に重ねて表示する。
+   「戻る」で閉じる（閉じたあとも、答える前ならもう一度見られる） */
+const REV = {prev:null, guard:false, skip:0};
+const revCard = () => !!((document.getElementById('vf') && !document.getElementById('vf').hidden) || (document.getElementById('hshow') && !document.getElementById('hnx')));
+function revPush(){ if (!REV.guard){ try { history.pushState({rev:1}, ''); REV.guard = true; } catch(e){} } }
+/* 答えたあとの解説を記録（ボタン・入力欄・隠れている部分は除く） */
+function revSet(el, say, prep){
+  const x = el.cloneNode(true);
+  if (prep) prep(x);
+  x.querySelectorAll('.go, .vin, .vkb, form, button, [hidden], [style*="none"]').forEach(n => n.remove());
+  x.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  REV.prev = {html: x.innerHTML, say};
+}
+/* 新しい問題を表示したとき：前の問題があれば「戻る」を受けられるようにする */
+function revArm(){ if (REV.prev) revPush(); }
+/* 学習を終えたとき：前の問題を消し、残っている「戻る」用の履歴も片付ける */
+function revEnd(){ REV.prev = null; revClose(); if (REV.guard){ REV.guard = false; REV.skip++; try { history.back(); } catch(e){ REV.skip--; } } }
+function revOpen(){
+  const p = REV.prev; if (!p) return;
+  revClose();
+  const d = document.createElement('div'); d.id = 'rev'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '前の問題の解説');
+  d.innerHTML = `<div class="rvhd"><div class="wrap"><button class="back" id="rvClose">← 今の問題に戻る</button><b>前の問題の解説</b></div></div><main class="wrap vwrap rvbody"><div class="vcard">${p.html}</div>${p.say ? '<div class="go"><button class="btn plain" id="rvSay">▶ 音声を聞く</button></div>' : ''}</main>`;
+  document.body.appendChild(d);
+  d.querySelector('#rvClose').onclick = () => { revClose(); revPush(); }; /* 「戻る」用の履歴は開いたときに積んであるので、そのまま使う */
+  if (p.say) d.querySelector('#rvSay').onclick = p.say;
+}
+function revClose(){ const d = document.getElementById('rev'); if (d){ d.remove(); try { speechSynthesis.cancel(); } catch(e){} } }
+addEventListener('popstate', () => {
+  if (REV.skip){ REV.skip--; return; }
+  if (!REV.guard) return;
+  REV.guard = false;
+  if (document.getElementById('rev')){ revClose(); if (revCard()) revPush(); return; }
+  if (revCard() && REV.prev){ revOpen(); revPush(); return; }
+  /* 答えたあと（解説を表示中）は戻らない */
+  if (REV.prev && (document.getElementById('next2') || document.getElementById('hnx'))){ revPush(); toast('答えたあとは「次へ」で進みます。前の問題は、次の問題で答える前に「戻る」で見られます'); }
+}, false);
+/* 前の問題を表示している間は、キー入力を今の問題に送らない（Esc で閉じる） */
+addEventListener('keydown', e => { if (!document.getElementById('rev')) return; if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); document.getElementById('rvClose').click(); } e.stopImmediatePropagation(); }, true);
 
 let records = load(KEY_REC, []);
 let custom = load(KEY_CUSTOM, []);
@@ -501,7 +546,7 @@ function recommend(kind){
 
 /* ---------- home ---------- */
 function calColor(a){ if (a == null) return ''; if (a >= 80) return '#ffe45c'; if (a >= 60) return '#9fb6ff'; return '#ff8a75'; }
-function home(){
+function home(){ revEnd();
   if (mode === 'vocab') return vhome();
   if (mode === 'hear') return hhome();
   cur = null; clearInterval(tick);
@@ -898,7 +943,7 @@ function vstats(){
   return {due, soon, lg, unseen, learned: live.length, mastered, streak, stages, weak: live.filter(([,c]) => isWeak(c) && !c.mastered).length, total: words().length};
 }
 let vfilter = 'all', vq = '';
-function vhome(){
+function vhome(){ revEnd();
   cur = null; clearInterval(tick);
   const s = vstats(), pl = plan(s), tot = pl.rv + pl.nw, doneToday = s.lg.nw + s.lg.rv;
   const goalPct = Math.round(doneToday / Math.max(1, doneToday + s.due) * 100);
@@ -1026,7 +1071,7 @@ function buildQ(want){
   while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
   return q;
 }
-function vstart(extra){
+function vstart(extra){ REV.prev = null;
   const q = spreadSimilar(buildQ(V.set.count - dayBase()));
   const n0 = dayDone(), target = n0 < V.set.count ? V.set.count : n0 + q.length;
   cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: [], lt: Date.now()};
@@ -1159,7 +1204,7 @@ function vcard(){
     <form id="vf" autocomplete="off" novalidate><div class="vinrow"><div id="vin" class="vin ro" role="textbox" aria-readonly="true" tabindex="-1" aria-label="答え（下のキーボードで入力）" data-ph="下のキーボードで入力"></div>${FAMILY && SR ? '<button type="button" class="micb" id="mic" aria-label="発音で答える">🎤<small>発音</small></button>' : ''}</div><div id="msg" class="vmsg" aria-live="polite"></div><div class="go"><button type="button" class="btn plain" id="hint">ヒント</button><button type="button" class="btn plain" id="reveal">答えを見る</button><button class="btn red">答える</button></div></form>
     <div id="fb"></div>
   </div></main>`;
-  const inp = $('#vin'), msg = $('#msg');
+  const inp = $('#vin'), msg = $('#msg'); revArm();
   /* スマホではアプリのキーボードを使う（端末のキーボードの予測変換・自動修正を出さないため） */
   /* 入力欄は入力要素ではない表示用の枠。端末のキーボードは開かず、アプリのキーボード（とパソコンのキーボード）だけで入力する */
   /* 文字列とカーソル位置を持ち、1文字ずつ span で表示（タップした位置にカーソルを移せる） */
@@ -1328,6 +1373,7 @@ function vresult(it){
     const tm = setTimeout(un, Math.min(20000, 4000 + say.length * 120)); return un; };
   const sayLocked = () => { const un = lock(); try { speechSynthesis.cancel(); } catch(e) {} setTimeout(() => speak(say, un), 30); };
   if (V.set.audio){ const un = lock(); setTimeout(() => { if (document.getElementById('next2')) speak(say, un); }, V.set.kclick === false ? 0 : 750); }
+  revSet($('#fb'), () => { try { speechSynthesis.cancel(); } catch(e){} speak(say); }, x => { const a = x.querySelector('#allS'); if (a){ const dt = document.createElement('details'); dt.className = 'hfull'; dt.innerHTML = `<summary>すべての意味を見る</summary>${a.innerHTML}`; a.replaceWith(dt); } });
   $('#sens').onclick = () => { const a = $('#allS'); a.hidden = !a.hidden; $('#sens').textContent = a.hidden ? 'すべての意味を見る' : '意味を閉じる'; };
   $('#say2').onclick = sayLocked;
   const nx = $('#next2'); if (!nx.disabled) nx.focus(); nx.onclick = () => { if (nx.disabled) return; speechSynthesis.cancel && speechSynthesis.cancel(); c.i++; vcard(); };
@@ -2874,7 +2920,7 @@ const saveH = () => save(KEY_H, H);
 const HL = () => window.HEAR_LONG || [], HW = () => window.HEAR_WORDS || [], HD = () => window.HEAR_DICT || [];
 const hlog = () => (H.log[bizKey()] = H.log[bizKey()] || {l:0, w:0, d:0});
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let hcur = null;
+let hcur = null; window.__h = () => hdAns(hcur.q[hcur.i].d[0]).map(a => a[0]).join(' '); /* テスト用 */
 
 /* ---- 声：英語の声を集めて、アクセント（米・英・豪など）と男女を選ぶ ---- */
 let hVoices = [];
@@ -2964,7 +3010,7 @@ const hNorm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘`´
 /* ---- 聞取りタブのホーム ---- */
 const H_NOTE = '※「聞取り」は、英語の音を聞き取る力をつけるための練習用です。TOEICの出題形式ではありません（スコアの目安にもなりません）。';
 const hdKey = d => d[3] + '.' + d[4];
-function hhome(){
+function hhome(){ revEnd();
   hStop(); hKbOff(); hcur = null;
   const lg = hlog(), ds = HD(), ok = ds.filter(d => (H.dq[hdKey(d)] || {}).ok).length;
   $('#app').innerHTML = `${navHtml()}${petCard()}
@@ -3026,7 +3072,7 @@ function hdStart(){
   const ds = HD().map(d => ({d, r:H.dq[hdKey(d)] || {ok:0, n:0}}));
   /* まだ一度で正解していない文を優先 */
   const pick = shuf(ds).sort((a, b) => (a.r.ok > 0) - (b.r.ok > 0) || a.r.n - b.r.n).slice(0, HD_N);
-  hcur = {q:shuf(pick), i:0, ok:0};
+  hcur = {q:shuf(pick), i:0, ok:0}; REV.prev = null;
   hdCard();
 }
 function hdCard(){
@@ -3045,7 +3091,7 @@ function hdCard(){
     <p class="vja" id="hjat" hidden>${esc(d[1])}</p>
     <div id="hfb"></div>
   </div></main>`;
-  hBack(() => { hcur = null; hhome(); });
+  hBack(() => { hcur = null; hhome(); }); revArm();
   const sayS = r => hSay([Object.assign(hdItem(p, d[4]), {rate:r})]);
   $('#hsay').onclick = () => sayS(1); $('#hslow').onclick = () => sayS(.65);
   $('#hja').onclick = () => { $('#hjat').hidden = false; };
@@ -3086,6 +3132,7 @@ function hdResult(it, kb){
     ${ws.length ? `<div class="hexp"><h4>この文の単語（単語リストより）</h4><ul class="hwl">${ws.map((w, j) => `<li><button class="say" data-hw="${j}" aria-label="発音">▶</button><span><b>${esc(w[0])}</b> <span class="chip">${esc(w[1])}</span> ${esc(w[2])}<br><span class="muted">${esc(w[3])}（${esc(w[4])}）</span></span></li>`).join('')}</ul></div>` : ''}
     ${oth.length ? `<div class="hexp"><h4>ほかの長文でも聞いてみよう</h4><div class="hscr">${oth.map((o, j) => `<div class="hline" data-ho="${j}"><span class="hsp">▶</span><span><span class="hen">${esc(o.p.lines[o.i][1])}</span><br><span class="vja">${esc(o.p.title)}：${esc(o.p.lines[o.i][2])}</span></span></div>`).join('')}</div></div>` : ''}
     <div class="go"><button class="btn plain" id="hsay2">▶ もう一度聞く</button><button class="btn red" id="hnx">次へ（Enter）</button></div>`;
+  revSet(document.querySelector('.vcard'), () => hSay([hdItem(p, li)]), x => x.querySelectorAll('.hnote2, .hplay, #hmsg').forEach(n => n.remove()));
   const hi = (sel, on) => document.querySelectorAll(sel).forEach(x => x.classList.toggle('on', on(x)));
   $('#hsay2').onclick = () => hSay([hdItem(p, li)]);
   $('#hctx').onclick = () => { const ids = []; for (let i = from; i <= to; i++) ids.push(i); hSay(ids.map(i => hdItem(p, i)), j => hi('[data-pl]', x => +x.dataset.pl === ids[j]), () => hi('[data-pl]', () => false), 650); };
