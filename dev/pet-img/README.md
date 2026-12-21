@@ -7,6 +7,9 @@ Tenさん提供の画像を「動作ごとの基本の絵」にしてペット�
 - `thumbs.part.js` … 種類えらび用の小さな見本画像（PET_THUMB）
 - `pets/<key>.js` … ペットごとの画像（例 `dog0` ＝犬-1 柴犬）。むかえたペットの分だけ読みこむ
 - `poses/<key>/` … 切りぬいた元画像（clean.py で効果線などを取りのぞいたもの）
+- `clean2.py` … 画像の切りぬき（`python3 clean2.py '<画像のglob>' <出力フォルダ> <効果線が強い番号>`）。`base9.py` は小さい元絵を拡大して切りぬく例
+- `mkpet.py` … `python3 mkpet.py <key> <posesフォルダ> <k> <見本の番号> [番号:ks ...]` で pets/<key>.js と見本画像を作る（ks＝その絵だけの拡大率）
 - `patch3.py` … `python3 patch3.py pet-code.js pet-img.part.js thumbs.part.js 出力.js` で組みこみ済みのペット部分を作る
 
 採用済み：dog0（犬-1 柴犬）
+組みこみ済み（Tenさん確認待ち）：dog1（犬-2 ラブラドール、10枚。9番＝基本のイラストは小さい元絵の拡大）

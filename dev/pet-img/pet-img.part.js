@@ -24,6 +24,24 @@ const PET_IMG_DEF = {
   /* 動きの出やすさ（後ろ向きは使わない） */
   cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.4, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, scratch: .6, yawn: .6},
   roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1.2, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, sidelie: .6, lie: 1, sleep: .8, yawn: .6}}
+  ,
+  /* 犬-2 ラブラドール（線のない、やわらかい絵） */
+  dog1: {k: 100 / 807, fur: '#fde6b4', er: 18, lid: '#5a3e2e', still: {happy: 0, normal: 9, sad: 9, limp: 8}, poses: [
+    /* 0 立ってしっぽを振る */ {sz: [662, 656], e: [[123, 92], [222, 99]], t: [[500, 40], [662, 40], [662, 190], [560, 270], [500, 240]], tp: [540, 245], nk: [170, 240], hd: [170, 10]},
+    /* 1 すわる（基本） */ {sz: [629, 807], e: [[131, 156], [232, 118]], t: [[490, 620], [629, 620], [629, 807], [480, 807], [470, 690]], tp: [500, 650], nk: [210, 300], hd: [200, 10]},
+    /* 2 手をふる */ {sz: [625, 743], e: [[252, 96], [347, 116]], t: [[520, 450], [625, 450], [625, 660], [500, 660], [500, 580]], tp: [520, 620], nk: [280, 250], hd: [270, 10]},
+    /* 3 歩く   */ {sz: [674, 570], e: [[528, 89], [609, 83]], t: [[0, 40], [110, 40], [140, 190], [110, 240], [0, 230]], tp: [115, 215], nk: [520, 230], hd: [540, 10], flip: true},
+    /* 4 においをかぐ */ {sz: [728, 624], e: [[63, 492], [137, 493]], t: [[590, 0], [728, 0], [728, 160], [620, 200], [580, 170]], tp: [610, 185], nk: [180, 440], hd: [120, 330]},
+    /* 5 遊ぼうのおじぎ */ {sz: [678, 630], e: [[156, 338], [233, 338]], t: [[560, 0], [678, 0], [678, 180], [590, 210], [550, 180]], tp: [580, 195], nk: [200, 450], hd: [190, 250]},
+    /* 6 おなかを見せる */ {sz: [845, 432], e: [], t: [[700, 280], [845, 280], [845, 432], [700, 432]], tp: [720, 340], nk: [290, 250], hd: [180, 120]},
+    /* 7 はしゃぐ */ {sz: [550, 675], e: [], t: [[450, 300], [550, 300], [550, 460], [430, 460], [420, 420]], tp: [440, 430], nk: [240, 300], hd: [150, 10]},
+    /* 8 あくび（前足を口に） */ {sz: [551, 704], e: [], t: [[470, 440], [551, 440], [551, 620], [450, 620], [450, 560]], tp: [470, 590], nk: [240, 300], hd: [150, 10]},
+    /* 9 立つ（基本のイラスト・小さい元絵を拡大） */ {sz: [582, 518], ks: 1.2, e: [[92, 75], [158, 75]], t: [[480, 170], [582, 170], [582, 380], [520, 380], [490, 260]], tp: [500, 205], nk: [130, 175], hd: [110, 0]}
+  ],
+  act: {idle: 9, look: 9, sit: 1, tilt: 9, scratch: 1, back: 1, lie: 1, sleep: 8, wag: 0, bark: 0, trot: 3, walk: 3, zoom: 3, dash: 3, sniff: 4,
+    playbow: 5, belly: 6, sidelie: 6, hop: 7, hop2: 7, jump: 7, shake: 7, laugh: 7, wave: 2, yawn: 8, peek: 1},
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.2, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, yawn: .8},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .8, yawn: .8}}
 };
 /* 種類えらび・読みこみ前に使う小さな見本（すわった姿） */
 const PET_THUMB = window.PET_THUMB || {};
@@ -43,11 +61,11 @@ function petImgLoad(key){
 let PET_POSE_SEL = null;   // 動くペットの絵を作るとき、どのポーズにするか
 /* 1つのポーズの絵（120×120 の座標）。地面は y=110、左右の真ん中は x=60。src がなければ見本画像 */
 function petImgPoseSvg(key, i, mood){
-  const D = PET_IMG_DEF[key], P = D.poses[i], k = D.k, [w, h] = P.sz;
+  const D = PET_IMG_DEF[key];
   const imgs = window.PET_IMG[key], thumb = !(imgs && imgs[i]);
   const src = thumb ? PET_THUMB[key] : imgs[i];
   if (thumb) i = D.still.normal;
-  const Q = D.poses[i], W = Q.sz[0] * k, H = Q.sz[1] * k;
+  const Q = D.poses[i], k = D.k * (Q.ks || 1), er = (D.er || 26) / (Q.ks || 1), W = Q.sz[0] * k, H = Q.sz[1] * k;
   const x0 = Q.peek ? 112 - W : 60 - W / 2, y0 = 110 - H;
   const X = x => f1(x0 + x * k), Y = y => f1(y0 + y * k);
   const img = `<image href="${src || ''}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(H)}"/>`;
@@ -59,7 +77,7 @@ function petImgPoseSvg(key, i, mood){
     s += `<g data-p="stail" data-px="${X(Q.tp[0])}" data-py="${Y(Q.tp[1])}"><g clip-path="url(#${cid})">${img}</g></g><g data-p="sbody"><g mask="url(#${mid})">${img}</g>`;
   } else s += `<g data-p="sbody">${img}`;
   /* まばたき用のまぶた（ふだんは見えない） */
-  if (!thumb && Q.e.length) s += `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(26 * k)}" ry="${f1(26 * k)}" fill="${D.fur}"/><path d="M${X(x - 20)} ${Y(y)} Q${X(x)} ${Y(y + 14)} ${X(x + 20)} ${Y(y)}" fill="none" stroke="#4a4342" stroke-width="${f1(7 * k)}" stroke-linecap="round"/>`).join('')}</g>`;
+  if (!thumb && Q.e.length) s += `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(er * k)}" ry="${f1(er * k)}" fill="${D.fur}"/><path d="M${X(x - er * .77)} ${Y(y)} Q${X(x)} ${Y(y + er * .54)} ${X(x + er * .77)} ${Y(y)}" fill="none" stroke="${D.lid || '#4a4342'}" stroke-width="${f1(er * .27 * k)}" stroke-linecap="round"/>`).join('')}</g>`;
   if (mood === 'sad' && Q.e.length){ const [x, y] = Q.e[1]; s += `<path d="M${X(x + 18)} ${Y(y + 40)} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`; }
   s += '</g>';
   const fx = x => Q.flip ? 120 - x : x;
