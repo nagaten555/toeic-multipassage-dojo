@@ -1,0 +1,95 @@
+/* ---- 画像のペット：Tenさん提供の画像を「動作ごとの基本の絵」にして動かす ----
+   画像は pets/<種類><番号>.js（例：pets/dog0.js）にあり、むかえたペットの分だけ読みこむ（window.PET_IMG[key] = [data URI, ...]）。
+   種類をえらぶ画面などは、小さな見本画像（PET_THUMB）を使う。
+   座標は元画像（切りぬき後）のピクセル。各ポーズ：sz＝大きさ、e＝目の中心（まばたき用）、t＝しっぽの範囲、tp＝しっぽの付け根、
+   nk＝首（飾り用）、hd＝頭の上（王冠用）、flip＝左右反転して使う、peek＝画面のはしからのぞく絵 */
+const PET_IMG_DEF = {
+  /* 犬-1 柴犬 */
+  dog0: {k: 100 / 883, fur: '#e0a98b', still: {happy: 1, normal: 2, sad: 2, limp: 1}, poses: [
+    /* 0 走る   */ {sz: [618, 842], e: [[162, 281], [347, 292]], t: [[470, 430], [600, 415], [618, 520], [575, 630], [470, 610]], tp: [490, 520], nk: [255, 470], hd: [255, 40]},
+    /* 1 目を閉じてにっこり */ {sz: [627, 856], e: [], t: [[465, 460], [627, 455], [627, 735], [468, 725]], tp: [475, 690], nk: [250, 490], hd: [245, 50]},
+    /* 2 すわる（基本） */ {sz: [604, 883], e: [[161, 339], [345, 298]], t: [[450, 520], [604, 515], [604, 760], [455, 760]], tp: [460, 690], nk: [270, 525], hd: [260, 50]},
+    /* 3 手をふる */ {sz: [676, 852], e: [[241, 286], [430, 291]], t: [[520, 490], [676, 490], [676, 770], [520, 720]], tp: [528, 700], nk: [330, 490], hd: [330, 60]},
+    /* 4 歩く   */ {sz: [690, 727], e: [[447, 260], [608, 250]], t: [[0, 190], [205, 185], [215, 385], [80, 430], [0, 430]], tp: [205, 375], nk: [520, 420], hd: [500, 70], flip: true},
+    /* 5 においをかぐ */ {sz: [778, 701], e: [[109, 539], [258, 530]], t: [[505, 0], [778, 0], [778, 245], [600, 255], [515, 175]], tp: [585, 230], nk: [340, 420], hd: [160, 240]},
+    /* 6 遊ぼうのおじぎ */ {sz: [761, 805], e: [[176, 452], [344, 457]], t: [[470, 0], [761, 0], [761, 250], [600, 265], [480, 185]], tp: [565, 225], nk: [270, 620], hd: [260, 190]},
+    /* 7 おなかを見せる */ {sz: [821, 702], e: [], t: [[0, 465], [135, 465], [150, 702], [0, 702]], tp: [130, 560], nk: [570, 330], hd: [600, 60]},
+    /* 8 はしゃぐ */ {sz: [619, 861], e: [[197, 265], [370, 286]], t: [[457, 520], [619, 520], [619, 705], [457, 705]], tp: [470, 640], nk: [290, 460], hd: [290, 80]},
+    /* 9 笑う   */ {sz: [589, 852], e: [], t: [[440, 490], [589, 490], [589, 705], [440, 705]], tp: [452, 640], nk: [330, 500], hd: [270, 50]},
+    /* 10 のぞく */ {sz: [456, 832], e: [[202, 376], [371, 294]], t: [], tp: [0, 0], nk: [330, 530], hd: [270, 40], peek: true}
+  ],
+  /* どの動きで、どの基本の絵を使うか */
+  act: {idle: 2, look: 2, sit: 2, tilt: 2, scratch: 2, back: 2, lie: 1, sleep: 1, wag: 1, trot: 4, walk: 4, sniff: 5, zoom: 0, dash: 0,
+    playbow: 6, belly: 7, sidelie: 7, hop: 8, hop2: 8, jump: 8, shake: 8, bark: 8, wave: 3, laugh: 9, yawn: 9, peek: 10},
+  /* 動きの出やすさ（後ろ向きは使わない） */
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.4, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, scratch: .6, yawn: .6},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1.2, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, sidelie: .6, lie: 1, sleep: .8, yawn: .6}}
+};
+/* 種類えらび・読みこみ前に使う小さな見本（すわった姿） */
+const PET_THUMB = window.PET_THUMB || {};
+window.PET_IMG = window.PET_IMG || {};
+const petImgKey = p => p && PET_IMG_DEF[`${p.sp}${p.v || 0}`] ? `${p.sp}${p.v || 0}` : '';
+const petImgReady = key => !!(key && (window.PET_IMG[key] || []).length);
+/* むかえたペットの画像を読みこむ（読みこめたら、動くペットを描き直す） */
+const PET_IMG_LOADING = {};
+function petImgLoad(key){
+  if (!key || petImgReady(key) || PET_IMG_LOADING[key]) return;
+  PET_IMG_LOADING[key] = 1;
+  const s = document.createElement('script'); s.src = `pets/${key}.js`; s.async = true;
+  s.onload = () => { if (typeof cardA !== 'undefined' && cardA) cardA.art = ''; if (typeof roam !== 'undefined' && roam) roam.A.art = ''; };
+  s.onerror = () => { PET_IMG_LOADING[key] = 0; };
+  document.head.appendChild(s);
+}
+let PET_POSE_SEL = null;   // 動くペットの絵を作るとき、どのポーズにするか
+/* 1つのポーズの絵（120×120 の座標）。地面は y=110、左右の真ん中は x=60。src がなければ見本画像 */
+function petImgPoseSvg(key, i, mood){
+  const D = PET_IMG_DEF[key], P = D.poses[i], k = D.k, [w, h] = P.sz;
+  const imgs = window.PET_IMG[key], thumb = !(imgs && imgs[i]);
+  const src = thumb ? PET_THUMB[key] : imgs[i];
+  if (thumb) i = D.still.normal;
+  const Q = D.poses[i], W = Q.sz[0] * k, H = Q.sz[1] * k;
+  const x0 = Q.peek ? 112 - W : 60 - W / 2, y0 = 110 - H;
+  const X = x => f1(x0 + x * k), Y = y => f1(y0 + y * k);
+  const img = `<image href="${src || ''}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(H)}"/>`;
+  const mid = puid(), cid = puid();
+  const poly = !thumb && Q.t.length ? Q.t.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') : '';
+  let s = '';
+  if (poly){
+    s += `<defs><mask id="${mid}"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><polygon points="${poly}" fill="#000"/></mask><clipPath id="${cid}"><polygon points="${poly}"/></clipPath></defs>`;
+    s += `<g data-p="stail" data-px="${X(Q.tp[0])}" data-py="${Y(Q.tp[1])}"><g clip-path="url(#${cid})">${img}</g></g><g data-p="sbody"><g mask="url(#${mid})">${img}</g>`;
+  } else s += `<g data-p="sbody">${img}`;
+  /* まばたき用のまぶた（ふだんは見えない） */
+  if (!thumb && Q.e.length) s += `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(26 * k)}" ry="${f1(26 * k)}" fill="${D.fur}"/><path d="M${X(x - 20)} ${Y(y)} Q${X(x)} ${Y(y + 14)} ${X(x + 20)} ${Y(y)}" fill="none" stroke="#4a4342" stroke-width="${f1(7 * k)}" stroke-linecap="round"/>`).join('')}</g>`;
+  if (mood === 'sad' && Q.e.length){ const [x, y] = Q.e[1]; s += `<path d="M${X(x + 18)} ${Y(y + 40)} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`; }
+  s += '</g>';
+  const fx = x => Q.flip ? 120 - x : x;
+  DOG_ANCH = {neck: [fx(+X(Q.nk[0])), +Y(Q.nk[1])], top: [fx(+X(Q.hd[0])) - 2, +Y(Q.hd[1]) - 2]};
+  return Q.flip ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : s;
+}
+/* 静止画（写真・お祝い・種類えらび）と、動くペットの各ポーズ */
+function petImgSvg(key, mood){
+  const D = PET_IMG_DEF[key];
+  return petImgPoseSvg(key, PET_POSE_SEL != null ? PET_POSE_SEL : (D.still[mood] ?? D.still.normal), mood);
+}
+/* 動くペット：今の動きに合わせてポーズを切りかえ、しっぽ・まばたき・体のゆれをつける */
+function petImgApply(A, P){
+  const D = PET_IMG_DEF[A.ik], a = A.act, k = a ? a.k : 'idle';
+  const want = A.peek ? (D.act.peek ?? D.still.normal) : (D.act[k] ?? D.still.normal);
+  if (want !== A.pose){
+    if (A.pose != null && A.pf[A.pose]) A.pf[A.pose].style.visibility = 'hidden';
+    A.pf[want].style.visibility = 'visible'; A.pose = want;
+  }
+  const R = A.pparts[want], f = n => (+n || 0).toFixed(2), set = (key, t) => { const gs = R[key]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
+  const T = performance.now() / 1000;
+  /* 体：呼吸・歩くときの上下・しゃがみ */
+  const moving = ['trot', 'walk', 'zoom', 'dash'].includes(k) && Math.abs(A.v) > 2;
+  const by = (moving ? -Math.abs(Math.sin(A.ph)) * (k === 'zoom' || k === 'dash' ? 4 : 2.4) : 0) + (P.down || 0) * .35;
+  const sy = (P.bsy ?? 1) * (k === 'sleep' || k === 'lie' ? 1 + Math.sin(T * 2.4) * .02 : 1);
+  set('sbody', `translate(0 ${f(by)}) translate(60 110) scale(${f(P.bsx ?? 1)} ${f(sy)}) translate(-60 -110)`);
+  /* しっぽ：付け根を中心に回す（回しすぎるとすき間が見えるので控えめに） */
+  const tg = R.stail && R.stail[0];
+  if (tg){ const tl = Math.max(-14, Math.min(14, (P.tail || 0) * .55)); set('stail', `translate(0 ${f(by)}) rotate(${f(tl)} ${tg.dataset.px} ${tg.dataset.py})`); }
+  /* まばたき（ねむるときは目を閉じたまま） */
+  const closed = (P.eye ?? 1) < .45 || k === 'sleep';
+  if (R.slid) for (const g of R.slid){ const d = closed ? '' : 'none'; if (g.style.display !== d) g.style.display = d; }
+}
