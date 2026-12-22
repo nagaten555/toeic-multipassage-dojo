@@ -36,7 +36,7 @@ const PET_IMG_DEF = {
     /* 6 おなかを見せる */ {sz: [845, 432], e: [], t: [[700, 280], [845, 280], [845, 432], [700, 432]], tp: [720, 340], nk: [290, 250], hd: [180, 120]},
     /* 7 はしゃぐ */ {sz: [550, 675], e: [], t: [[450, 300], [550, 300], [550, 460], [430, 460], [420, 420]], tp: [440, 430], nk: [240, 300], hd: [150, 10]},
     /* 8 あくび（前足を口に） */ {sz: [551, 704], e: [], t: [[470, 440], [551, 440], [551, 620], [450, 620], [450, 560]], tp: [470, 590], nk: [240, 300], hd: [150, 10]},
-    /* 9 立つ（基本のイラスト・小さい元絵を拡大） */ {sz: [582, 518], ks: 1.2, e: [[92, 75], [158, 75]], t: [[480, 170], [582, 170], [582, 380], [520, 380], [490, 260]], tp: [500, 205], nk: [130, 175], hd: [110, 0]}
+    /* 9 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [791, 703], ks: .886, er: 13, e: [[128, 106]], t: [[680, 170], [788, 170], [788, 430], [700, 430], [670, 300]], tp: [690, 200], nk: [180, 240], hd: [150, 0]}
   ],
   act: {idle: 9, look: 9, sit: 1, tilt: 9, scratch: 1, back: 1, lie: 1, sleep: 8, wag: 0, bark: 0, trot: 3, walk: 3, zoom: 3, dash: 3, sniff: 4,
     playbow: 5, belly: 6, sidelie: 6, hop: 7, hop2: 7, jump: 7, shake: 7, laugh: 7, wave: 2, yawn: 8, peek: 1},
@@ -55,7 +55,7 @@ const PET_IMG_DEF = {
     /* 7 おなかを見せる */ {sz: [822, 484], e: [], t: [[660, 250], [822, 250], [822, 484], [650, 484], [640, 400]], tp: [690, 400], nk: [200, 250], hd: [150, 200]},
     /* 8 はしゃぐ */ {sz: [697, 750], e: [[279, 91], [357, 118]], t: [[540, 240], [697, 240], [697, 500], [560, 500], [520, 420]], tp: [550, 450], nk: [320, 230], hd: [320, 0]},
     /* 9 あくび（前足を口に） */ {sz: [581, 764], e: [], t: [[430, 600], [581, 600], [581, 764], [420, 764], [410, 680]], tp: [440, 690], nk: [200, 250], hd: [180, 0]},
-    /* 10 立つ（基本のイラスト・小さい元絵を拡大） */ {sz: [655, 524], ks: 1.3, e: [[83, 86], [159, 86]], t: [[520, 120], [655, 120], [655, 380], [560, 380], [520, 250]], tp: [530, 170], nk: [110, 160], hd: [100, 0]}
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [883, 708], ks: .967, er: 11, e: [[115, 122], [196, 122]], t: [[700, 161], [880, 161], [880, 511], [753, 511], [700, 336]], tp: [713, 229], nk: [148, 215], hd: [135, 0]}
   ],
   act: {idle: 10, look: 10, sit: 2, tilt: 10, scratch: 2, back: 2, lie: 2, sleep: 9, wag: 1, bark: 1, trot: 4, walk: 4, zoom: 0, dash: 0, sniff: 5,
     playbow: 6, belly: 7, sidelie: 7, hop: 8, hop2: 8, jump: 8, shake: 8, laugh: 8, wave: 3, yawn: 9, peek: 2},
@@ -74,7 +74,7 @@ const PET_IMG_DEF = {
     /* 7 走る */ {sz: [621, 569], e: [[138, 152], [262, 163]], t: [[500, 180], [580, 180], [580, 320], [520, 320], [500, 290]], tp: [510, 305], nk: [210, 320], hd: [210, 30]},
     /* 8 においをかぐ */ {sz: [730, 524], e: [[87, 334], [177, 330]], t: [[590, 0], [680, 0], [680, 130], [620, 140], [590, 110]], tp: [610, 120], nk: [130, 430], hd: [150, 150]},
     /* 9 すわる */ {sz: [484, 698], e: [[180, 194], [314, 239]], t: [[390, 470], [484, 470], [484, 600], [400, 600], [385, 550]], tp: [405, 570], nk: [250, 330], hd: [250, 0]},
-    /* 10 立つ（基本のイラスト・小さい元絵を拡大） */ {sz: [448, 445], ks: 1.4, e: [[105, 124], [204, 123]], t: [[390, 140], [448, 140], [448, 260], [400, 260], [385, 220]], tp: [400, 240], nk: [155, 220], hd: [150, 0]}
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [615, 610], ks: 1.02, er: 17, e: [[151, 172], [280, 173]], t: [[535, 192], [615, 192], [615, 357], [549, 357], [528, 302]], tp: [549, 329], nk: [213, 302], hd: [206, 0]}
   ],
   act: {idle: 10, look: 10, sit: 9, tilt: 10, scratch: 9, back: 9, lie: 9, sleep: 4, wag: 2, bark: 2, trot: 3, walk: 3, zoom: 7, dash: 7, sniff: 8,
     playbow: 5, belly: 0, sidelie: 0, hop: 1, hop2: 1, jump: 1, shake: 1, laugh: 1, wave: 6, yawn: 4, peek: 9},
@@ -93,7 +93,7 @@ const PET_IMG_DEF = {
     /* 7 おなかを見せる */ {sz: [789, 410], e: [], t: [[700, 260], [789, 260], [789, 410], [700, 410]], tp: [710, 320], nk: [250, 200], hd: [100, 200]},
     /* 8 手をふる */ {sz: [563, 748], e: [[242, 290], [353, 274]], t: [[0, 550], [70, 550], [80, 680], [30, 690], [0, 680]], tp: [60, 660], nk: [300, 420], hd: [300, 0]},
     /* 9 遊ぼうのおじぎ */ {sz: [652, 570], e: [[140, 265], [247, 265]], t: [[540, 70], [652, 70], [652, 210], [580, 220], [540, 180]], tp: [570, 200], nk: [190, 420], hd: [190, 0]},
-    /* 10 立つ（基本のイラスト・小さい元絵を拡大） */ {sz: [453, 471], ks: 1.6, e: [[86, 189], [160, 189]], t: [[390, 160], [453, 160], [453, 310], [400, 310], [385, 260]], tp: [400, 290], nk: [120, 260], hd: [120, 0]}
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [602, 625], ks: 1.205, er: 17, e: [[117, 252], [212, 253]], t: [[518, 212], [602, 212], [602, 412], [531, 412], [511, 345]], tp: [531, 385], nk: [159, 345], hd: [159, 0]}
   ],
   act: {idle: 10, look: 10, sit: 4, tilt: 10, scratch: 4, back: 4, lie: 4, sleep: 2, wag: 3, bark: 3, trot: 6, walk: 6, zoom: 5, dash: 5, sniff: 0,
     playbow: 9, belly: 7, sidelie: 7, hop: 1, hop2: 1, jump: 1, shake: 1, laugh: 1, wave: 8, yawn: 2, peek: 4},
@@ -115,6 +115,9 @@ function petImgLoad(key){
   s.onerror = () => { PET_IMG_LOADING[key] = 0; };
   document.head.appendChild(s);
 }
+/* 画像のペットは1.5倍の大きさで表示する（ホームのカード・画面の下を歩くペット） */
+const PET_IMG_CSS = '#pet.pimg{width:144px;height:144px}@media(min-width:700px){#pet.pimg{width:195px;height:195px}}#roam.pimg,#roam.pimg .rpet{width:96px;height:96px}#roam.pimg .rsh{left:22px;width:52px}#roam.pimg .rbub{bottom:100px}#roam.pimg .rzz{left:70px;bottom:80px}#roam.pimg .rbb{left:36px;bottom:100px}#roam.r-study.pimg{transform:translateX(-104px)!important}#roam.r-study.pimg.peek{transform:translateX(-10px)!important}#roam.r-study.pimg .rbub{left:84px;bottom:66px}';
+if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${PET_IMG_CSS}</style>`);
 let PET_POSE_SEL = null;   // 動くペットの絵を作るとき、どのポーズにするか
 /* 1つのポーズの絵（120×120 の座標）。地面は y=110、左右の真ん中は x=60。src がなければ見本画像 */
 function petImgPoseSvg(key, i, mood){
@@ -122,21 +125,35 @@ function petImgPoseSvg(key, i, mood){
   const imgs = window.PET_IMG[key], thumb = !(imgs && imgs[i]);
   const src = thumb ? PET_THUMB[key] : imgs[i];
   if (thumb) i = D.still.normal;
-  const Q = D.poses[i], k = D.k * (Q.ks || 1), er = (D.er || 26) / (Q.ks || 1), W = Q.sz[0] * k, H = Q.sz[1] * k;
+  const Q = D.poses[i], k = D.k * (Q.ks || 1), er = Q.er || (D.er || 26) / (Q.ks || 1), W = Q.sz[0] * k, H = Q.sz[1] * k;
   const x0 = Q.peek ? 112 - W : 60 - W / 2, y0 = 110 - H;
   const X = x => f1(x0 + x * k), Y = y => f1(y0 + y * k);
-  const img = `<image href="${src || ''}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(H)}"/>`;
-  const mid = puid(), cid = puid();
-  const poly = !thumb && Q.t.length ? Q.t.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') : '';
+  /* まばたき用のまぶた（ふだんは見えない）となみだ */
+  const lids = !thumb && Q.e.length ? `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(er * k)}" ry="${f1(er * k)}" fill="${D.fur}"/><path d="M${X(x - er * .77)} ${Y(y)} Q${X(x)} ${Y(y + er * .54)} ${X(x + er * .77)} ${Y(y)}" fill="none" stroke="${D.lid || '#4a4342'}" stroke-width="${f1(er * .27 * k)}" stroke-linecap="round"/>`).join('')}</g>` : '';
+  const tear = mood === 'sad' && Q.e.length ? (([x, y]) => `<path d="M${X(x + 18)} ${Y(y + 40)} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`)(Q.e[1]) : '';
   let s = '';
-  if (poly){
-    s += `<defs><mask id="${mid}"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><polygon points="${poly}" fill="#000"/></mask><clipPath id="${cid}"><polygon points="${poly}"/></clipPath></defs>`;
-    s += `<g data-p="stail" data-px="${X(Q.tp[0])}" data-py="${Y(Q.tp[1])}"><g clip-path="url(#${cid})">${img}</g></g><g data-p="sbody"><g mask="url(#${mid})">${img}</g>`;
-  } else s += `<g data-p="sbody">${img}`;
-  /* まばたき用のまぶた（ふだんは見えない） */
-  if (!thumb && Q.e.length) s += `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(er * k)}" ry="${f1(er * k)}" fill="${D.fur}"/><path d="M${X(x - er * .77)} ${Y(y)} Q${X(x)} ${Y(y + er * .54)} ${X(x + er * .77)} ${Y(y)}" fill="none" stroke="${D.lid || '#4a4342'}" stroke-width="${f1(er * .27 * k)}" stroke-linecap="round"/>`).join('')}</g>`;
-  if (mood === 'sad' && Q.e.length){ const [x, y] = Q.e[1]; s += `<path d="M${X(x + 18)} ${Y(y + 40)} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`; }
-  s += '</g>';
+  if (Array.isArray(src)){
+    /* 部位ごとの層：奥の足 → しっぽ → 体 → 手前の足 → 頭 → 手。部位は付け根（data-px, data-py）を中心に動かす */
+    let face = false;
+    s += '<g data-p="sbody">';
+    for (const [r, x, y, w, h, px, py, u] of src){
+      const im = `<image href="${u}" x="${X(x)}" y="${Y(y)}" width="${f1(w * k)}" height="${f1(h * k)}"/>`;
+      if (r === 'body'){ s += im; continue; }
+      const ex = r === 'head' ? (face = true, lids + tear) : '';
+      s += `<g data-p="${r === 'tail' ? 'stail' : 'L' + r}" data-px="${X(px)}" data-py="${Y(py)}">${im}${ex}</g>`;
+    }
+    if (!face) s += lids + tear;
+    s += '</g>';
+  } else {
+    const img = `<image href="${src || ''}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(H)}"/>`;
+    const mid = puid(), cid = puid();
+    const poly = !thumb && Q.t.length ? Q.t.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') : '';
+    if (poly){
+      s += `<defs><mask id="${mid}"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><polygon points="${poly}" fill="#000"/></mask><clipPath id="${cid}"><polygon points="${poly}"/></clipPath></defs>`;
+      s += `<g data-p="stail" data-px="${X(Q.tp[0])}" data-py="${Y(Q.tp[1])}"><g clip-path="url(#${cid})">${img}</g></g><g data-p="sbody"><g mask="url(#${mid})">${img}</g>`;
+    } else s += `<g data-p="sbody">${img}`;
+    s += lids + tear + '</g>';
+  }
   const fx = x => Q.flip ? 120 - x : x;
   DOG_ANCH = {neck: [fx(+X(Q.nk[0])), +Y(Q.nk[1])], top: [fx(+X(Q.hd[0])) - 2, +Y(Q.hd[1]) - 2]};
   return Q.flip ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : s;
@@ -155,15 +172,45 @@ function petImgApply(A, P){
     A.pf[want].style.visibility = 'visible'; A.pose = want;
   }
   const R = A.pparts[want], f = n => (+n || 0).toFixed(2), set = (key, t) => { const gs = R[key]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
-  const T = performance.now() / 1000;
-  /* 体：呼吸・歩くときの上下・しゃがみ */
-  const moving = ['trot', 'walk', 'zoom', 'dash'].includes(k) && Math.abs(A.v) > 2;
-  const by = (moving ? -Math.abs(Math.sin(A.ph)) * (k === 'zoom' || k === 'dash' ? 4 : 2.4) : 0) + (P.down || 0) * .35;
+  const T = performance.now() / 1000, dir = D.poses[want].flip ? -1 : 1, layered = !!R.Lhead || !!R.LlF || !!R.LlFn || !!R.Larm;
+  const rotAt = (key, deg, dy = 0) => { const g = R[key] && R[key][0]; if (g) set(key, `translate(0 ${f(dy)}) rotate(${f(deg)} ${g.dataset.px} ${g.dataset.py})`); };
+  /* 歩く・走る：足を交互に前後させ、前に出す足は少し持ち上げる（カードの中ではその場で足ぶみ） */
+  const gaitK = {trot: 17, walk: 14, sniff: 9, zoom: 26, dash: 28}[k] || 0;
+  const roamMove = !A.card && Math.abs(A.v) > 2;
+  const moving = gaitK && (roamMove || A.card);
+  if (moving && A.card) A.cph = (A.cph || 0) + .016 * (k === 'zoom' || k === 'dash' ? 11 : k === 'sniff' ? 4 : 7);
+  const ph = moving ? (roamMove ? A.ph : A.cph) : 0, gallop = k === 'zoom' || k === 'dash';
+  const by = (moving ? -Math.abs(Math.sin(ph)) * (gallop ? 3.5 : 1.8) : 0) + (P.down || 0) * .35;
   const sy = (P.bsy ?? 1) * (k === 'sleep' || k === 'lie' ? 1 + Math.sin(T * 2.4) * .02 : 1);
-  set('sbody', `translate(0 ${f(by)}) translate(60 110) scale(${f(P.bsx ?? 1)} ${f(sy)}) translate(-60 -110)`);
-  /* しっぽ：付け根を中心に回す（回しすぎるとすき間が見えるので控えめに） */
+  const pitch = moving ? Math.sin(ph * 2) * (gallop ? 2.5 : 1) * dir : 0;
+  set('sbody', `translate(0 ${f(by)}) translate(60 110) rotate(${f(pitch)}) scale(${f(P.bsx ?? 1)} ${f(sy)}) translate(-60 -110)`);
+  if (layered){
+    const leg = (key, phs, amp, liftU) => { const q = ph + phs; rotAt(key, dir * amp * Math.sin(q), -liftU * Math.max(0, Math.cos(q))); };
+    if (moving){
+      const m = gaitK, L = gallop ? 3.2 : 2.2;
+      if (gallop){ leg('LlFn', 0, m, L); leg('LlFf', -.45, m, L); leg('LlF', 0, m, L); leg('LlBn', Math.PI + .3, m, L); leg('LlBf', Math.PI - .15, m, L); leg('LlB', Math.PI, m, L); }
+      else { leg('LlFn', 0, m, L); leg('LlBf', 0, m, L); leg('LlF', 0, m, L); leg('LlFf', Math.PI, m, L); leg('LlBn', Math.PI, m, L); leg('LlB', Math.PI, m, L); }
+    } else {
+      const lr = P.legR || [0, 0, 0], lf = P.lift || [0, 0, 0];
+      rotAt('LlFn', dir * lr[0] * .7, -lf[0] * .6); rotAt('LlF', dir * lr[0] * .7, -lf[0] * .6); rotAt('LlFf', dir * lr[1] * .7, -lf[1] * .6);
+      rotAt('LlBn', dir * lr[2] * .7, -lf[2] * .6); rotAt('LlB', dir * lr[2] * .7, -lf[2] * .6); rotAt('LlBf', dir * lr[2] * .4, 0);
+    }
+    /* 頭：首を中心に、かしげる・見回す・うなずく。ふだんもゆっくり少し動く */
+    let hr = (P.hrot || 0) * .8 + Math.sin(T * .9) * 1.6;
+    if (moving) hr += -Math.sin(ph * 2) * (gallop ? 3 : 2);
+    if (k === 'bark') hr += Math.max(0, Math.sin(T * 18)) * -5;
+    if (k === 'sniff') hr += Math.sin(T * 11) * 2.5;
+    hr = Math.max(-16, Math.min(16, hr));
+    rotAt('Lhead', dir * hr, (P.hty || 0) * .35 + (moving ? Math.abs(Math.sin(ph)) * .8 : 0));
+    /* 手をふる：肩を中心に大きくふる */
+    rotAt('Larm', dir * (k === 'wave' ? Math.sin(T * 8) * 20 - 6 : Math.sin(T * 1.6) * 3));
+  }
+  /* しっぽ：付け根を中心に回す */
   const tg = R.stail && R.stail[0];
-  if (tg){ const tl = Math.max(-14, Math.min(14, (P.tail || 0) * .55)); set('stail', `translate(0 ${f(by)}) rotate(${f(tl)} ${tg.dataset.px} ${tg.dataset.py})`); }
+  if (tg){
+    const lim = layered ? 24 : 14, tl = Math.max(-lim, Math.min(lim, (P.tail || 0) * (layered ? .8 : .55)));
+    set('stail', `${layered ? '' : `translate(0 ${f(by)}) `}rotate(${f(tl)} ${tg.dataset.px} ${tg.dataset.py})`);
+  }
   /* まばたき（ねむるときは目を閉じたまま） */
   const closed = (P.eye ?? 1) < .45 || k === 'sleep';
   if (R.slid) for (const g of R.slid){ const d = closed ? '' : 'none'; if (g.style.display !== d) g.style.display = d; }
