@@ -231,6 +231,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .gl>div{display:grid;grid-template-columns:2.6em minmax(3em,1fr) auto;gap:8px;align-items:center}
 .gl .track{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .gl .fill{display:block;height:100%;background:var(--ok)}
+@keyframes saypop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}.bubble.psay{animation:saypop .35s ease-out;border-color:var(--ink)}
 .bubble{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:14px;margin-top:4px}
 .shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .troph{display:inline-flex;flex-direction:column;align-items:center;min-width:3.6em;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:var(--paper)}
@@ -322,8 +323,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.39.2';
+const APP_VERSION = '2.40.0';
 const CHANGELOG = [
+  ['2.40.0','2026-12-22','ペットの動き方を変えました。ホームの上のペットはゆっくり動き、行動を変える間隔を長くしました。ことばは上のペットの吹き出しで話します（下のペットは話しません）。下のペットは画面のいろいろなところを歩き回ります。'],
   ['2.39.2','2026-12-22','犬のペットの足と足の間などに残っていた背景の白を消しました（ラブラドール・シュナウザー・ゴールデン・コーギー）。'],
   ['2.39.1','2026-12-22','犬のペットの絵を直しました。ラブラドールの目が1つ消えていたのを直し、足やしっぽの付け根に出ていた細い線やすき間をなくしました。'],
   ['2.39.0','2026-12-22','犬のペット5種類（柴犬・ラブラドール・ゴールデン・シュナウザー・コーギー）を、新しい絵に変えました。ホームと画面の下のペットは1.5倍の大きさです。体・頭・足・手・しっぽを別々に動かすので、歩くときは足を交互に前に出し、首をかしげたり手をふったりします。種類えらびでは小さな見本を表示し、絵はむかえたペットの分だけ読みこみます。猫・鯉・竜は今までの絵のままです。'],
@@ -2169,13 +2171,13 @@ function petImgApply(A, P){
     A.pf[want].style.visibility = 'visible'; A.pose = want;
   }
   const R = A.pparts[want], f = n => (+n || 0).toFixed(2), set = (key, t) => { const gs = R[key]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
-  const T = performance.now() / 1000, dir = D.poses[want].flip ? -1 : 1, layered = !!R.Lhead || !!R.LlF || !!R.LlFn || !!R.Larm;
+  const T = (A.clk ?? performance.now()) / 1000, dir = D.poses[want].flip ? -1 : 1, layered = !!R.Lhead || !!R.LlF || !!R.LlFn || !!R.Larm;
   const rotAt = (key, deg, dy = 0) => { const g = R[key] && R[key][0]; if (g) set(key, `translate(0 ${f(dy)}) rotate(${f(deg)} ${g.dataset.px} ${g.dataset.py})`); };
   /* 歩く・走る：足を交互に前後させ、前に出す足は少し持ち上げる（カードの中ではその場で足ぶみ） */
   const gaitK = {trot: 17, walk: 14, sniff: 9, zoom: 26, dash: 28}[k] || 0;
   const roamMove = !A.card && Math.abs(A.v) > 2;
   const moving = gaitK && (roamMove || A.card);
-  if (moving && A.card) A.cph = (A.cph || 0) + .016 * (k === 'zoom' || k === 'dash' ? 11 : k === 'sniff' ? 4 : 7);
+  if (moving && A.card) A.cph = (A.cph || 0) + (A.dt ?? .016) * (k === 'zoom' || k === 'dash' ? 11 : k === 'sniff' ? 4 : 7);
   const ph = moving ? (roamMove ? A.ph : A.cph) : 0, gallop = k === 'zoom' || k === 'dash';
   const by = (moving ? -Math.abs(Math.sin(ph)) * (gallop ? 3.5 : 1.8) : 0) + (P.down || 0) * .35;
   const sy = (P.bsy ?? 1) * (k === 'sleep' || k === 'lie' ? 1 + Math.sin(T * 2.4) * .02 : 1);
@@ -2692,7 +2694,7 @@ function rigApply(A, P){
 }
 /* 動くペット（画面を歩き回るペット・一番上のペット） */
 function petActor(box, card){
-  return {box, card, x: 0, v: 0, face: card ? -1 : 1, faceT: card ? -1 : 1, ph: 0, kph: 0, alt: 0, altT: 0, act: null, art: '', blinkAt: performance.now() + 2000, blinkT: 0, calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1};
+  return {box, card, x: 0, v: 0, face: card ? -1 : 1, faceT: card ? -1 : 1, ph: 0, kph: 0, alt: 0, altT: 0, act: null, art: '', clk: performance.now(), blinkAt: performance.now() + 2000, blinkT: 0, calm: matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1};
 }
 function actorArt(A, bonus, label){
   const st = petStage(), mood = petMood(), key = `${G.sp}${G.v}${st.i}${mood}${bonus}`;
@@ -2733,7 +2735,9 @@ function actorAct(A, k, o = {}){
       if (Math.abs(tx - A.x) < 25) tx = Math.max(6, Math.min(max, A.x - d * dir));
     }
   } else if (sp.sp) dur = RAND(2500, 4500);       // その場で：泳ぐ・飛ぶは時間で区切る
-  A.act = {k, t0: performance.now(), dur, tx, x0: A.x, side: Math.random() < .5 ? -1 : 1, ...o};
+  if (A.card && dur) dur *= CARD_SLOW.dur;   // 一番上のペット：ひとつの行動を長めに
+  if (!A.card && ROAM_MOVE.has(k)) A.yT = Math.random() < .15 ? 0 : RAND(0, roamMaxY());   // 下のペット：画面のいろいろな高さへ
+  A.act = {k, t0: A.clk ?? performance.now(), dur, tx, x0: A.x, side: Math.random() < .5 ? -1 : 1, ...o};
   A.altT = A.card ? (A.sp === 'dragon' && k !== 'perch' && k !== 'sleep' ? 4 : 0) : A.sp === 'koi' ? (k === 'surface' ? 46 : 16) : A.sp === 'dragon' ? (k === 'perch' || k === 'sleep' ? 0 : k === 'hoverd' ? RAND(40, 60) : RAND(30, 55)) : 0;
   if (A.onAct) A.onAct(k);
 }
@@ -2746,6 +2750,7 @@ function actorNext(A){
   }
   const w = Object.assign({}, A.ik ? (A.card ? PET_IMG_DEF[A.ik].cardW : PET_IMG_DEF[A.ik].roamW) : (A.card ? CARD_W : ROAM_W)[A.sp] || ROAM_W.dog);
   if (A.peek) for (const k of ['belly', 'sidelie', 'back', 'bark', 'meow']) delete w[k];   // 解説画面ではおとなしく
+  if (!A.card) for (const k in w) if (ROAM_MOVE.has(k)) w[k] *= 1.8;   // 下のペット：よく歩き回る
   if (A.slow) for (const k in w) w[k] *= ROAM_MOVE.has(k) || ['zoom', 'dash', 'hop', 'hop2', 'jump', 'loop', 'swoop', 'dart', 'playbow', 'roar', 'shake'].includes(k) ? .3 : 2;
   const tot = Object.values(w).reduce((s, b) => s + b, 0); let r = Math.random() * tot;
   for (const [k, v] of Object.entries(w)){ if ((r -= v) < 0) return actorAct(A, k); }
@@ -2822,9 +2827,10 @@ function koiStep(A, a, dt, W, now){
 }
 /* 1フレーム進める。外側（絵全体）の動き {ty, rot, sx, sy, sk} を返し、部品の姿勢は rigApply で */
 function actorStep(A, dt, W){
+  A.clk = (A.clk ?? performance.now()) + dt * 1000; A.dt = dt;   // ペットごとの時計（一番上のペットはゆっくり進む）
   if (!A.act) actorNext(A);
-  if (A.sp === 'koi' && A.act.k !== 'flip') return koiStep(A, A.act, dt, W, performance.now());
-  const a = A.act, k = a.k, now = performance.now(), el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - (A.ik && !A.card ? 100 : 70)), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
+  if (A.sp === 'koi' && A.act.k !== 'flip') return koiStep(A, A.act, dt, W, A.clk);
+  const a = A.act, k = a.k, now = A.clk, el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - (A.ik && !A.card ? 100 : 70)), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
   let vd = 0, beat = 0;
   if (SP === 'koi' && (k === 'swim' || A.card && k !== 'hover')){ const c = (el2 / 1000) % 1.5; beat = c < .45 ? 1 : 0; }
   if (!A.card && ROAM_MOVE.has(k)){
@@ -2972,15 +2978,21 @@ function roamInit(){
   document.body.appendChild(el);
   const now = Date.now();
   const A = petActor(el.querySelector('.rig'), false); A.x = 30;
-  A.onAct = k => { el.querySelector('.rzz').hidden = k !== 'sleep' && k !== 'sidelie'; if (k === 'bark' || k === 'meow') setTimeout(() => roam && roam.mode === 'free' && roam.A.act && roam.A.act.k === k && roamSay(k === 'bark' ? 'ワン！ワン！' : 'ニャ〜ン', 1300), 250); el.querySelector('.rbb').hidden = k !== 'surface'; if (k === 'roar') setTimeout(() => roam && roam.A.act && roam.A.act.k === 'roar' && roamSay('ガオー！', 1400), 300); };
+  A.onAct = k => { el.querySelector('.rzz').hidden = k !== 'sleep' && k !== 'sidelie'; el.querySelector('.rbb').hidden = k !== 'surface'; if (k === 'roar') setTimeout(() => roam && roam.A.act && roam.A.act.k === 'roar' && roamSay('ガオー！', 1400), 300); };
   roam = {el, A, talkAt: now + 6000, bubTo: 0, mode: '', peekAt: now + 60000, last: 0};
   el.addEventListener('click', () => { if (roam.mode !== 'free') return; roamSay(roamTalk()); actorAct(A, roamTapAct()); });
   petLoopStart();
 }
 function roamStop(){ if (!roam) return; roam.el.remove(); roam = null; }
-function roamSay(t, ms = 5500){
-  const b = roam.el.querySelector('.rbub'); b.textContent = t; b.hidden = false; b.classList.toggle('rt', roam.mode === 'free' && roam.A.x > window.innerWidth / 2); roam.bubTo = Date.now() + ms;
+/* ことばは一番上のペット（ホームのカード）の吹き出しで話す。下のペットは話さない（Tenさん 2026-12-22） */
+function roamSay(t, ms = 6500){
+  const b = document.querySelector('.petcard .bubble'); if (!b) return;
+  if (b.dataset.base == null) b.dataset.base = b.textContent;
+  b.textContent = t; b.classList.remove('psay'); void b.offsetWidth; b.classList.add('psay');
+  clearTimeout(b._to); b._to = setTimeout(() => { if (b.isConnected){ b.textContent = b.dataset.base; b.classList.remove('psay'); } }, ms);
 }
+const CARD_SLOW = {speed: .6, dur: 1.8};   // 一番上のペット：動きの速さ・ひとつの行動の長さ
+const roamMaxY = () => Math.max(0, Math.min(window.innerHeight * .62, window.innerHeight - 220));
 function roamHop(){ if (roam) actorAct(roam.A, roamTapAct()); }
 function roamTapAct(){ const sp = roam ? roam.A.sp : G.sp; return {dog: ['hop2', 'playbow', 'wag'], cat: ['jump', 'knead', 'tilt'], koi: ['surface'], dragon: ['loop', 'roar'], egg: ['wobble']}[sp]?.[Math.floor(Math.random() * 3)] || {dog: 'tilt', cat: 'groom', koi: 'surface', dragon: 'roar', egg: 'hop'}[sp] || 'hop'; }
 function roamTick(dt = .016){
@@ -3005,7 +3017,10 @@ function roamTick(dt = .016){
   if (now > roam.talkAt && (!A.act || !ROAM_MOVE.has(A.act.k) && !['hop', 'hop2', 'jump', 'shake', 'loop', 'roar', 'playbow'].includes(A.act.k))){ roamSay(roamTalk()); roam.talkAt = now + 20000 + Math.random() * 20000; actorAct(A, SP === 'dragon' ? 'hoverd' : SP === 'koi' ? 'hover' : SP === 'egg' ? 'rest' : Math.random() < .5 ? 'tilt' : 'wag'); }
   const o = actorStep(A, dt, W);
   if (p._org !== o.org){ p._org = o.org; p.style.transformOrigin = o.org; }
-  el.style.transform = `translateX(${A.x.toFixed(1)}px)`;
+  A.y = A.y || 0; A.yT = Math.min(A.yT || 0, roamMaxY());
+  const dy = A.yT - A.y, vy = Math.abs(A.v) > 2 ? Math.abs(A.v) * .9 + 4 : SP === 'koi' || SP === 'dragon' ? 8 : 0;   // 歩いている間だけ上下にも進む（止まったまますべらない）
+  A.y += Math.max(-vy * dt, Math.min(vy * dt, dy));
+  el.style.transform = `translate(${A.x.toFixed(1)}px, ${(-A.y).toFixed(1)}px)`;
   const fx = -A.face;
   p.style.transform = o.kr != null ? `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${o.sx.toFixed(3)}, ${o.sy.toFixed(3)})` : `translateY(${(o.ty - A.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(fx * o.sx).toFixed(3)}, ${o.sy.toFixed(3)}) ${base}`;
   const h = A.alt - o.ty, kk = Math.max(.35, 1 - h / 80);
@@ -3018,10 +3033,11 @@ function cardTick(dt){
   if (!box){ cardA = null; return; }
   if (!cardA || cardA.host !== box){
     box.innerHTML = '<div class="rig"></div>'; cardA = petActor(box.firstChild, true); cardA.host = box; cardA.art = '';
+    cardA.onAct = k => { if (k === 'bark' || k === 'meow') setTimeout(() => cardA && cardA.act && cardA.act.k === k && roamSay(k === 'bark' ? 'ワン！ワン！' : 'ニャ〜ン', 1600), 250); };
   }
   const st = petStage();
   actorArt(cardA, sizeBonus(), st.i >= 2 ? SPECIES[G.sp].v[G.v].n : `${SPECIES[G.sp].name}の卵`);
-  const o = actorStep(cardA, dt, 200), SP = cardA.sp;
+  const o = actorStep(cardA, dt * CARD_SLOW.speed, 200), SP = cardA.sp;
   if (cardA.box._org !== o.org){ cardA.box._org = o.org; cardA.box.style.transformOrigin = o.org; }
   cardA.box.style.transform = o.kr != null ? `translateY(${o.ty.toFixed(2)}px) rotate(${(o.kr + o.rot).toFixed(2)}deg) scale(${(.92 * o.sx).toFixed(3)}, ${(.92 * o.sy).toFixed(3)})` : `translateY(${(o.ty - cardA.alt).toFixed(2)}px) rotate(${o.rot.toFixed(2)}deg) skewY(${o.sk.toFixed(2)}deg) scale(${(-cardA.face * o.sx).toFixed(3)}, ${o.sy.toFixed(3)})${SP === 'koi' ? ' rotate(-70deg) scale(.92)' : ''}`;
 }
