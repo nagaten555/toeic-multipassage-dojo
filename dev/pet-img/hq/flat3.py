@@ -16,6 +16,18 @@ b = cv2.bilateralFilter(b, 9, 30, 9)
 fg0 = b.min(2) < TH
 lb, n = nd.label(fg0); sz = nd.sum(fg0, lb, range(1, n + 1)); fg0 = lb == np.argmax(sz) + 1
 fg0 = nd.binary_fill_holes(fg0)
+BGT = float(sys.argv[13]) if len(sys.argv) > 13 else 0
+BOT = 0
+if BGT:   # 足の間など、体に囲まれた背景（白）のすき間を切りぬく
+    bgl = a.min(2) >= BGT
+    lbg, nbg = nd.label(bgl)
+    edge_ids = set(np.unique(np.concatenate([lbg[0], lbg[-1], lbg[:, 0], lbg[:, -1]]))) - {0}
+    for i in range(1, nbg + 1):   # 下のほう（足の間）の白いすき間も背景
+        ys_ = np.where(lbg == i)[0]
+        if BOT and len(ys_) >= 2 and ys_.mean() > .68 * a.shape[0]: edge_ids.add(i)
+    bgl = np.isin(lbg, list(edge_ids)).astype(np.float32)   # 外の背景につながる白だけ（毛の白い点は残す）
+    bgu = cv2.resize(bgl, (W, H), interpolation=cv2.INTER_LINEAR) > .45
+    fg0 &= ~bgu
 ER = float(sys.argv[9]) if len(sys.argv) > 9 else 1.0
 fg0 = nd.binary_erosion(fg0, iterations=int(S * ER))
 fg0 = nd.binary_opening(fg0, iterations=S // 2)
