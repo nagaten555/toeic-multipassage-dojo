@@ -26,8 +26,15 @@ def comp_at(m, pt):
     d, idx = nd.distance_transform_edt(lab == 0, return_indices=True)
     return lab == lab[idx[0][y, x], idx[1][y, x]]
 def uri(im, f):
-    w, h = im.size; im = im.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
-    b = io.BytesIO(); im.save(b, 'WEBP', quality=82, method=6); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+    w, h = im.size
+    if im.mode == 'RGBA':
+        a = np.array(im); t = a[..., 3] < 128
+        if t.any() and (~t).any():
+            idx = nd.distance_transform_edt(t, return_distances=False, return_indices=True)
+            z = a[..., 3] == 0; a[z, :3] = a[idx[0], idx[1]][z, :3]
+        im = Image.fromarray(a).convert('RGBa').resize((max(1, round(w * f)), max(1, round(h * f))), Image.BOX).convert('RGBA')
+    else: im = im.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, 'WEBP', quality=82, method=6, exact=True); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
 def pmask(h, X, Y, ok):
     if 'poly' in h:
@@ -54,7 +61,7 @@ for i, f in enumerate(fs):
             m = (pm > 0) & A & ~used
             lab_, n_ = nd.label(m)
             if n_ > 1: m = lab_ == (np.argmax(nd.sum(m, lab_, range(1, n_ + 1))) + 1)
-            parts.append([e['r'], m, e['pv'], g.get('ov', 10), g.get('fill', 14)]); used |= m
+            parts.append([e['r'], m, e['pv'], g.get('ov', 16), g.get('fill', 14)]); used |= m
     elif 'legs' in sp:
         g = sp['legs']; ln = g['ln']; below = side(ln, X, Y, [(ln[0] + ln[2]) / 2, H + 10]) & A & ~used
         if 'xr' in g: below &= (X >= g['xr'][0]) & (X <= g['xr'][1])
@@ -77,14 +84,18 @@ for i, f in enumerate(fs):
             cs = sorted(cs, key=lambda c: -c['bot'])
             for j, c in enumerate(cs):
                 role = 'l' + grp + ('' if len(cs) == 1 else 'n' if j == 0 else 'f')
-                parts.append([role, c['m'], c['pv'], g.get('ov', 10), g.get('fill', 14)])
+                parts.append([role, c['m'], c['pv'], g.get('ov', 16), g.get('fill', 14)])
                 used |= c['m']
     if 'arm' in sp:
         h = sp['arm']; m, pv, ln = pmask(h, X, Y, A & ~used)
+        if 'head' in sp and h.get('nohead', 0):
+            hm = pmask(sp['head'], X, Y, A & ~used)[0]; m2 = m & ~hm
+            lb_, n_ = nd.label(m2)
+            if n_: m = lb_ == (np.argmax(nd.sum(m2, lb_, range(1, n_ + 1))) + 1)
         parts.append(['arm', m, pv, h.get('ov', 8), h.get('fill', 10)] + ([ln] if ln else [])); used |= m
     if 'tail' in sp:
         t = sp['tail']; poly = np.array(t['poly'], np.int32); pm = np.zeros((H, W), np.uint8); cv2.fillPoly(pm, [poly], 1)
-        m = (pm > 0) & A & ~used; parts.append(['tail', m, t['pv'], t.get('ov', 8), t.get('fill', 10)]); used |= m
+        m = (pm > 0) & A & ~used; parts.append(['tail', m, t['pv'], t.get('ov', 36), t.get('fill', 10)]); used |= m
     if 'head' in sp:
         h = sp['head']; m, pv, ln = pmask(h, X, Y, A & ~used)
         ext = np.ptp(np.where(m)[0]) if m.any() else 1
@@ -97,10 +108,16 @@ for i, f in enumerate(fs):
         Image.fromarray(dbg).save(f'{DBG}/d{i:02d}.png')
     # 体：部位を抜き、付け根の下は周りの色でうめる
     body = im.copy(); body[used, 3] = 0
-    fillm = np.zeros((H, W), bool)
+    fillm = np.zeros((H, W), bool); keepm = np.zeros((H, W), bool); KEEP = sp.get('keep', [])
     for p in parts:
         role, m, pv, ov, fd = p[:5]
         if fd <= 0: continue
+        if role in ('lBf', 'lFf', 'tail'):   # 体の後ろの部位：付け根は元の絵のまま体に残す（うめ色の線が出ない）
+            if len(p) > 5: d = linedist(p[5], X, Y)
+            elif role[0] == 'l': d = np.maximum(0, Y - pv[1] - 4)
+            else: d = np.hypot(X - pv[0], Y - pv[1])
+            k = m if role in KEEP else m & (d < (fd if role != 'tail' else max(fd, 28)))
+            keepm |= k; continue
         if len(p) > 5: d = linedist(p[5], X, Y)
         elif role[0] == 'l': d = np.maximum(0, Y - pv[1] - 4)
         else: d = np.hypot(X - pv[0], Y - pv[1])
@@ -110,12 +127,13 @@ for i, f in enumerate(fs):
             seam = m & (nd.distance_transform_edt(~(A & ~used)) < 18) & nd.binary_erosion(A, iterations=8)
             fillm |= (core & (d < fd)) | seam
         else:
-            fillm |= nd.binary_erosion(m, iterations=3) & (d < fd)
+            fillm |= nd.binary_dilation(m, iterations=2) & A & (d < (fd if role != 'tail' else max(fd, 28)))
     if fillm.any():
         known = body[..., 3] > 200
         src = np.ascontiguousarray(body[..., :3]); src[~known] = 0
         rgb = cv2.inpaint(src, (~known).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA)
-        body[fillm, :3] = rgb[fillm]; body[fillm, 3] = 255
+        body[fillm, :3] = rgb[fillm]; body[fillm, 3] = np.maximum(body[fillm, 3], im[fillm, 3])
+    body[keepm] = im[keepm]
     layers = []
     def add(role, arr, pv):
         ys, xs = np.where(arr[..., 3] > 0)
