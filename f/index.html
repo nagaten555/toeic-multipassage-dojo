@@ -325,8 +325,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.38.1';
+const APP_VERSION = '2.39.0';
 const CHANGELOG = [
+  ['2.39.0','2026-12-22','犬のペット5種類（柴犬・ラブラドール・ゴールデン・シュナウザー・コーギー）を、新しい絵に変えました。ホームと画面の下のペットは1.5倍の大きさです。体・頭・足・手・しっぽを別々に動かすので、歩くときは足を交互に前に出し、首をかしげたり手をふったりします。種類えらびでは小さな見本を表示し、絵はむかえたペットの分だけ読みこみます。猫・鯉・竜は今までの絵のままです。'],
   ['2.38.1','2026-12-20','単語の「今日の復習」の出題数を、設定の出題数（1日の目標数）と同じにしました。今日学習数に数えた単語を先に、次に今日答えたほかの単語（間違えた・答えを見た単語）を出します。今日の単語が設定数より少ないときは、前の日に学習した単語で補います。'],
   ['2.38.0','2026-12-20','「今日の復習」ボタンを追加（長文・単語の設定の左隣）。今日解いた長文セット・今日答えた単語を、もう一度同じ問題で出題します。長文は解答時間を記録しますが、正答率には入りません。単語は勉強時間を記録しますが、出題間隔（次の復習日）と今日の学習数は変わりません。復習中に間違えた単語は、ふだんと同じく5分後（3回続けて間違えたら1分後）にもう一度出題します。'],
   ['2.37.1','2026-12-20','単語：同じ文字が続く単語で1文字足りないとき（adress → address など）、後ろ側を「足りない」として ad_ress と表示します。'],
@@ -1985,7 +1986,7 @@ function petAcc(sp, stage, v){
   let [x, y] = HEADTOP[sp], a = '';
   if (sp === 'dog'){
     const [nx, ny] = DOG_ANCH.neck; [x, y] = DOG_ANCH.top; x += 2;
-    if (stage >= 5) a += `<path d="M${nx-7} ${ny-3} Q${nx} ${ny+2} ${nx+7} ${ny-4} L${nx+3} ${ny+3} Q${nx} ${ny+8} ${nx-3} ${ny+10} Q${nx-6} ${ny+4} ${nx-7} ${ny-3} Z" fill="#e8737a" stroke="${DOL}" stroke-width="1" stroke-linejoin="round"/><circle cx="${nx-3}" cy="${ny+3}" r=".9" fill="#fff"/><circle cx="${nx+1}" cy="${ny+3}" r=".9" fill="#fff"/>`;
+    if (stage >= 5 && !PET_IMG_CUR) a += `<path d="M${nx-7} ${ny-3} Q${nx} ${ny+2} ${nx+7} ${ny-4} L${nx+3} ${ny+3} Q${nx} ${ny+8} ${nx-3} ${ny+10} Q${nx-6} ${ny+4} ${nx-7} ${ny-3} Z" fill="#e8737a" stroke="${DOL}" stroke-width="1" stroke-linejoin="round"/><circle cx="${nx-3}" cy="${ny+3}" r=".9" fill="#fff"/><circle cx="${nx+1}" cy="${ny+3}" r=".9" fill="#fff"/>`;
     if (stage >= 6) a += `<path d="M${nx-7} ${ny-3} Q${nx} ${ny+2} ${nx+7} ${ny-4}" stroke="#6fa8d8" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="${nx-1}" cy="${ny+1.4}" r="2.6" fill="#f3cf5a" stroke="${DOL}" stroke-width=".9"/>`;
     if (stage >= 7) a += `<g transform="rotate(-8 ${x} ${y})"><path d="M${x-7} ${y+1} l-1 -7 l4 3 l4 -6 l4 6 l4 -3 l-1 7 z" fill="#d6c25e" stroke="${DOL}" stroke-width="1" stroke-linejoin="round"/><circle cx="${x}" cy="${y-1.6}" r="1.1" fill="#e8737a"/></g>`;
     return a;
@@ -1996,11 +1997,236 @@ function petAcc(sp, stage, v){
   return a;
 }
 /* 内側の <g> を返す。bonus: 継続日数による成長ボーナス（1〜1.12） */
+/* ---- 画像のペット：Tenさん提供の画像を「動作ごとの基本の絵」にして動かす ----
+   画像は pets/<種類><番号>.js（例：pets/dog0.js）にあり、むかえたペットの分だけ読みこむ（window.PET_IMG[key] = [data URI, ...]）。
+   種類をえらぶ画面などは、小さな見本画像（PET_THUMB）を使う。
+   座標は元画像（切りぬき後）のピクセル。各ポーズ：sz＝大きさ、e＝目の中心（まばたき用）、t＝しっぽの範囲、tp＝しっぽの付け根、
+   nk＝首（飾り用）、hd＝頭の上（王冠用）、flip＝左右反転して使う、peek＝画面のはしからのぞく絵 */
+const PET_IMG_DEF = {
+  /* 犬-1 柴犬 */
+  dog0: {k: 100 / 883, fur: '#e0a98b', still: {happy: 1, normal: 2, sad: 2, limp: 1}, poses: [
+    /* 0 走る   */ {sz: [618, 842], e: [[162, 281], [347, 292]], t: [[470, 430], [600, 415], [618, 520], [575, 630], [470, 610]], tp: [490, 520], nk: [255, 470], hd: [255, 40]},
+    /* 1 目を閉じてにっこり */ {sz: [627, 856], e: [], t: [[465, 460], [627, 455], [627, 735], [468, 725]], tp: [475, 690], nk: [250, 490], hd: [245, 50]},
+    /* 2 すわる（基本） */ {sz: [604, 883], e: [[161, 339], [345, 298]], t: [[450, 520], [604, 515], [604, 760], [455, 760]], tp: [460, 690], nk: [270, 525], hd: [260, 50]},
+    /* 3 手をふる */ {sz: [676, 852], e: [[241, 286], [430, 291]], t: [[520, 490], [676, 490], [676, 770], [520, 720]], tp: [528, 700], nk: [330, 490], hd: [330, 60]},
+    /* 4 歩く   */ {sz: [690, 727], e: [[447, 260], [608, 250]], t: [[0, 190], [205, 185], [215, 385], [80, 430], [0, 430]], tp: [205, 375], nk: [520, 420], hd: [500, 70], flip: true},
+    /* 5 においをかぐ */ {sz: [778, 701], e: [[109, 539], [258, 530]], t: [[505, 0], [778, 0], [778, 245], [600, 255], [515, 175]], tp: [585, 230], nk: [340, 420], hd: [160, 240]},
+    /* 6 遊ぼうのおじぎ */ {sz: [761, 805], e: [[176, 452], [344, 457]], t: [[470, 0], [761, 0], [761, 250], [600, 265], [480, 185]], tp: [565, 225], nk: [270, 620], hd: [260, 190]},
+    /* 7 おなかを見せる */ {sz: [821, 702], e: [], t: [[0, 465], [135, 465], [150, 702], [0, 702]], tp: [130, 560], nk: [570, 330], hd: [600, 60]},
+    /* 8 はしゃぐ */ {sz: [619, 861], e: [[197, 265], [370, 286]], t: [[457, 520], [619, 520], [619, 705], [457, 705]], tp: [470, 640], nk: [290, 460], hd: [290, 80]},
+    /* 9 笑う   */ {sz: [589, 852], e: [], t: [[440, 490], [589, 490], [589, 705], [440, 705]], tp: [452, 640], nk: [330, 500], hd: [270, 50]},
+    /* 10 のぞく */ {sz: [456, 832], e: [[202, 376], [371, 294]], t: [], tp: [0, 0], nk: [330, 530], hd: [270, 40], peek: true}
+  ],
+  /* どの動きで、どの基本の絵を使うか */
+  act: {idle: 2, look: 2, sit: 2, tilt: 2, scratch: 2, back: 2, lie: 1, sleep: 1, wag: 1, trot: 4, walk: 4, sniff: 5, zoom: 0, dash: 0,
+    playbow: 6, belly: 7, sidelie: 7, hop: 8, hop2: 8, jump: 8, shake: 8, bark: 8, wave: 3, laugh: 9, yawn: 9, peek: 10},
+  /* 動きの出やすさ（後ろ向きは使わない） */
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.4, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, scratch: .6, yawn: .6},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1.2, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, sidelie: .6, lie: 1, sleep: .8, yawn: .6}}
+  ,
+  /* 犬-2 ラブラドール（線のない、やわらかい絵） */
+  dog1: {k: 100 / 807, fur: '#fde6b4', er: 18, lid: '#5a3e2e', still: {happy: 0, normal: 9, sad: 9, limp: 8}, poses: [
+    /* 0 立ってしっぽを振る */ {sz: [662, 656], e: [[123, 92], [222, 99]], t: [[500, 40], [662, 40], [662, 190], [560, 270], [500, 240]], tp: [540, 245], nk: [170, 240], hd: [170, 10]},
+    /* 1 すわる（基本） */ {sz: [629, 807], e: [[131, 156], [232, 118]], t: [[490, 620], [629, 620], [629, 807], [480, 807], [470, 690]], tp: [500, 650], nk: [210, 300], hd: [200, 10]},
+    /* 2 手をふる */ {sz: [625, 743], e: [[252, 96], [347, 116]], t: [[520, 450], [625, 450], [625, 660], [500, 660], [500, 580]], tp: [520, 620], nk: [280, 250], hd: [270, 10]},
+    /* 3 歩く   */ {sz: [674, 570], e: [[528, 89], [609, 83]], t: [[0, 40], [110, 40], [140, 190], [110, 240], [0, 230]], tp: [115, 215], nk: [520, 230], hd: [540, 10], flip: true},
+    /* 4 においをかぐ */ {sz: [728, 624], e: [[63, 492], [137, 493]], t: [[590, 0], [728, 0], [728, 160], [620, 200], [580, 170]], tp: [610, 185], nk: [180, 440], hd: [120, 330]},
+    /* 5 遊ぼうのおじぎ */ {sz: [678, 630], e: [[156, 338], [233, 338]], t: [[560, 0], [678, 0], [678, 180], [590, 210], [550, 180]], tp: [580, 195], nk: [200, 450], hd: [190, 250]},
+    /* 6 おなかを見せる */ {sz: [845, 432], e: [], t: [[700, 280], [845, 280], [845, 432], [700, 432]], tp: [720, 340], nk: [290, 250], hd: [180, 120]},
+    /* 7 はしゃぐ */ {sz: [550, 675], e: [], t: [[450, 300], [550, 300], [550, 460], [430, 460], [420, 420]], tp: [440, 430], nk: [240, 300], hd: [150, 10]},
+    /* 8 あくび（前足を口に） */ {sz: [551, 704], e: [], t: [[470, 440], [551, 440], [551, 620], [450, 620], [450, 560]], tp: [470, 590], nk: [240, 300], hd: [150, 10]},
+    /* 9 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [791, 703], ks: .886, er: 13, e: [[128, 106]], t: [[680, 170], [788, 170], [788, 430], [700, 430], [670, 300]], tp: [690, 200], nk: [180, 240], hd: [150, 0]}
+  ],
+  act: {idle: 9, look: 9, sit: 1, tilt: 9, scratch: 1, back: 1, lie: 1, sleep: 8, wag: 0, bark: 0, trot: 3, walk: 3, zoom: 3, dash: 3, sniff: 4,
+    playbow: 5, belly: 6, sidelie: 6, hop: 7, hop2: 7, jump: 7, shake: 7, laugh: 7, wave: 2, yawn: 8, peek: 1},
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.2, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, yawn: .8},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .8, yawn: .8}}
+  ,
+  /* 犬-3 ゴールデン（ふわふわの毛） */
+  dog2: {k: 100 / 802, fur: '#f1aa56', er: 15, lid: '#5a3a20', still: {happy: 1, normal: 10, sad: 10, limp: 9}, poses: [
+    /* 0 走る */ {sz: [725, 643], e: [[160, 97], [249, 105]], t: [[560, 130], [725, 130], [725, 330], [600, 340], [555, 290]], tp: [580, 300], nk: [200, 230], hd: [200, 0]},
+    /* 1 立ってしっぽを振る */ {sz: [772, 712], e: [[122, 91], [223, 93]], t: [[560, 20], [772, 20], [772, 300], [650, 320], [560, 290]], tp: [600, 290], nk: [170, 240], hd: [170, 0]},
+    /* 2 すわる */ {sz: [558, 802], e: [[134, 125], [229, 162]], t: [[420, 640], [558, 640], [558, 802], [400, 802], [400, 720]], tp: [430, 700], nk: [200, 270], hd: [200, 0]},
+    /* 3 手をふる */ {sz: [674, 761], e: [[253, 108], [356, 125]], t: [[540, 450], [674, 450], [674, 700], [530, 700], [520, 600]], tp: [545, 640], nk: [310, 260], hd: [310, 0]},
+    /* 4 歩く */ {sz: [774, 668], e: [[611, 90], [697, 86]], t: [[0, 40], [150, 40], [190, 230], [150, 270], [0, 260]], tp: [160, 230], nk: [620, 230], hd: [620, 0], flip: true},
+    /* 5 においをかぐ */ {sz: [738, 572], e: [], t: [[620, 0], [738, 0], [738, 180], [650, 220], [600, 190]], tp: [630, 200], nk: [150, 380], hd: [120, 270]},
+    /* 6 遊ぼうのおじぎ */ {sz: [745, 722], e: [[167, 359], [246, 360]], t: [[600, 0], [745, 0], [745, 200], [660, 240], [600, 210]], tp: [640, 220], nk: [200, 450], hd: [200, 240]},
+    /* 7 おなかを見せる */ {sz: [822, 484], e: [], t: [[660, 250], [822, 250], [822, 484], [650, 484], [640, 400]], tp: [690, 400], nk: [200, 250], hd: [150, 200]},
+    /* 8 はしゃぐ */ {sz: [697, 750], e: [[279, 91], [357, 118]], t: [[540, 240], [697, 240], [697, 500], [560, 500], [520, 420]], tp: [550, 450], nk: [320, 230], hd: [320, 0]},
+    /* 9 あくび（前足を口に） */ {sz: [581, 764], e: [], t: [[430, 600], [581, 600], [581, 764], [420, 764], [410, 680]], tp: [440, 690], nk: [200, 250], hd: [180, 0]},
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [883, 708], ks: .967, er: 11, e: [[115, 122], [196, 122]], t: [[700, 161], [880, 161], [880, 511], [753, 511], [700, 336]], tp: [713, 229], nk: [148, 215], hd: [135, 0]}
+  ],
+  act: {idle: 10, look: 10, sit: 2, tilt: 10, scratch: 2, back: 2, lie: 2, sleep: 9, wag: 1, bark: 1, trot: 4, walk: 4, zoom: 0, dash: 0, sniff: 5,
+    playbow: 6, belly: 7, sidelie: 7, hop: 8, hop2: 8, jump: 8, shake: 8, laugh: 8, wave: 3, yawn: 9, peek: 2},
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.2, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, yawn: .8},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .8, yawn: .8}}
+  ,
+  /* 犬-4 シュナウザー（白いひげと足） */
+  dog3: {k: 100 / 698, fur: '#a1a1a1', er: 18, lid: '#3a3a3a', still: {happy: 2, normal: 10, sad: 10, limp: 4}, poses: [
+    /* 0 おなかを見せる */ {sz: [823, 427], e: [], t: [[720, 280], [823, 280], [823, 400], [700, 400]], tp: [720, 330], nk: [260, 230], hd: [120, 300]},
+    /* 1 はしゃぐ */ {sz: [501, 713], e: [[210, 152], [322, 180]], t: [[410, 380], [501, 380], [501, 500], [400, 500], [395, 450]], tp: [415, 460], nk: [270, 300], hd: [270, 0]},
+    /* 2 立ってしっぽを振る */ {sz: [629, 626], e: [[148, 173], [282, 173]], t: [[570, 150], [629, 150], [629, 300], [580, 310], [560, 260]], tp: [575, 280], nk: [215, 330], hd: [215, 0]},
+    /* 3 歩く */ {sz: [692, 628], e: [[434, 175], [557, 167]], t: [[0, 180], [90, 180], [100, 300], [60, 320], [0, 310]], tp: [80, 295], nk: [500, 330], hd: [500, 0], flip: true},
+    /* 4 あくび */ {sz: [578, 694], e: [], t: [[500, 460], [578, 460], [578, 580], [500, 580], [490, 530]], tp: [505, 550], nk: [180, 330], hd: [180, 0]},
+    /* 5 遊ぼうのおじぎ */ {sz: [716, 616], e: [], t: [[600, 0], [716, 0], [716, 140], [640, 160], [600, 130]], tp: [610, 130], nk: [240, 420], hd: [240, 120]},
+    /* 6 手をふる */ {sz: [545, 730], e: [[162, 207], [297, 183]], t: [[0, 480], [80, 480], [90, 580], [40, 600], [0, 590]], tp: [70, 575], nk: [230, 330], hd: [230, 0]},
+    /* 7 走る */ {sz: [621, 569], e: [[138, 152], [262, 163]], t: [[500, 180], [580, 180], [580, 320], [520, 320], [500, 290]], tp: [510, 305], nk: [210, 320], hd: [210, 30]},
+    /* 8 においをかぐ */ {sz: [730, 524], e: [[87, 334], [177, 330]], t: [[590, 0], [680, 0], [680, 130], [620, 140], [590, 110]], tp: [610, 120], nk: [130, 430], hd: [150, 150]},
+    /* 9 すわる */ {sz: [484, 698], e: [[180, 194], [314, 239]], t: [[390, 470], [484, 470], [484, 600], [400, 600], [385, 550]], tp: [405, 570], nk: [250, 330], hd: [250, 0]},
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [615, 610], ks: 1.02, er: 17, e: [[151, 172], [280, 173]], t: [[535, 192], [615, 192], [615, 357], [549, 357], [528, 302]], tp: [549, 329], nk: [213, 302], hd: [206, 0]}
+  ],
+  act: {idle: 10, look: 10, sit: 9, tilt: 10, scratch: 9, back: 9, lie: 9, sleep: 4, wag: 2, bark: 2, trot: 3, walk: 3, zoom: 7, dash: 7, sniff: 8,
+    playbow: 5, belly: 0, sidelie: 0, hop: 1, hop2: 1, jump: 1, shake: 1, laugh: 1, wave: 6, yawn: 4, peek: 9},
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.2, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, yawn: .8},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .8, yawn: .8}}
+  ,
+  /* 犬-5 コーギー（大きな耳、茶色の線） */
+  dog4: {k: 100 / 825, fur: '#f6b74e', er: 20, lid: '#6b3a1e', still: {happy: 3, normal: 10, sad: 10, limp: 2}, poses: [
+    /* 0 においをかぐ */ {sz: [712, 485], e: [[101, 339], [189, 331]], t: [[630, 30], [712, 30], [712, 180], [650, 190], [620, 150]], tp: [650, 160], nk: [150, 380], hd: [150, 100]},
+    /* 1 はしゃぐ */ {sz: [591, 768], e: [[209, 265], [339, 307]], t: [[470, 420], [591, 420], [591, 580], [480, 580], [460, 520]], tp: [480, 540], nk: [280, 380], hd: [250, 0]},
+    /* 2 あくび（目を閉じて大きな口） */ {sz: [589, 758], e: [], t: [[500, 560], [589, 560], [589, 700], [500, 700], [490, 640]], tp: [510, 660], nk: [190, 420], hd: [190, 0]},
+    /* 3 立ってしっぽを振る */ {sz: [642, 671], e: [[121, 269], [228, 269]], t: [[560, 210], [642, 210], [642, 390], [580, 400], [550, 350]], tp: [575, 370], nk: [180, 400], hd: [180, 0]},
+    /* 4 すわる */ {sz: [644, 825], e: [[226, 367], [350, 323]], t: [[510, 570], [644, 570], [644, 760], [520, 760], [500, 680]], tp: [520, 700], nk: [290, 470], hd: [290, 0]},
+    /* 5 走る */ {sz: [641, 637], e: [[119, 257], [228, 264]], t: [[510, 240], [641, 240], [641, 430], [540, 430], [510, 380]], tp: [530, 400], nk: [170, 380], hd: [170, 0]},
+    /* 6 歩く */ {sz: [610, 609], e: [[96, 233], [206, 238]], t: [[510, 190], [610, 190], [610, 340], [540, 350], [510, 300]], tp: [530, 320], nk: [150, 350], hd: [150, 0]},
+    /* 7 おなかを見せる */ {sz: [789, 410], e: [], t: [[700, 260], [789, 260], [789, 410], [700, 410]], tp: [710, 320], nk: [250, 200], hd: [100, 200]},
+    /* 8 手をふる */ {sz: [563, 748], e: [[242, 290], [353, 274]], t: [[0, 550], [70, 550], [80, 680], [30, 690], [0, 680]], tp: [60, 660], nk: [300, 420], hd: [300, 0]},
+    /* 9 遊ぼうのおじぎ */ {sz: [652, 570], e: [[140, 265], [247, 265]], t: [[540, 70], [652, 70], [652, 210], [580, 220], [540, 180]], tp: [570, 200], nk: [190, 420], hd: [190, 0]},
+    /* 10 立つ（基本のイラスト・色の面ごとに描き直して拡大） */ {sz: [602, 625], ks: 1.205, er: 17, e: [[117, 252], [212, 253]], t: [[518, 212], [602, 212], [602, 412], [531, 412], [511, 345]], tp: [531, 385], nk: [159, 345], hd: [159, 0]}
+  ],
+  act: {idle: 10, look: 10, sit: 4, tilt: 10, scratch: 4, back: 4, lie: 4, sleep: 2, wag: 3, bark: 3, trot: 6, walk: 6, zoom: 5, dash: 5, sniff: 0,
+    playbow: 9, belly: 7, sidelie: 7, hop: 1, hop2: 1, jump: 1, shake: 1, laugh: 1, wave: 8, yawn: 2, peek: 4},
+  cardW: {idle: 2.5, wag: 3, tilt: 2, look: 1.4, sniff: 1.4, playbow: 1.4, wave: 1.6, laugh: 1.2, hop: 1.2, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .6, yawn: .8},
+  roamW: {trot: 7, zoom: 1.2, sniff: 3, wag: 2.5, tilt: 1.5, look: 1.4, playbow: 1.4, wave: 1.4, laugh: 1, hop: 1.2, hop2: .6, shake: .9, bark: .9, belly: 1, lie: 1, sleep: .8, yawn: .8}}
+};
+/* 種類えらび・読みこみ前に使う小さな見本（すわった姿） */
+const PET_THUMB = window.PET_THUMB || {};
+window.PET_IMG = window.PET_IMG || {};
+const petImgKey = p => p && PET_IMG_DEF[`${p.sp}${p.v || 0}`] ? `${p.sp}${p.v || 0}` : '';
+const petImgReady = key => !!(key && (window.PET_IMG[key] || []).length);
+/* むかえたペットの画像を読みこむ（読みこめたら、動くペットを描き直す） */
+const PET_IMG_LOADING = {};
+function petImgLoad(key){
+  if (!key || petImgReady(key) || PET_IMG_LOADING[key]) return;
+  PET_IMG_LOADING[key] = 1;
+  const s = document.createElement('script'); s.src = `pets/${key}.js`; s.async = true;
+  s.onload = () => { if (typeof cardA !== 'undefined' && cardA) cardA.art = ''; if (typeof roam !== 'undefined' && roam) roam.A.art = ''; };
+  s.onerror = () => { PET_IMG_LOADING[key] = 0; };
+  document.head.appendChild(s);
+}
+/* 画像のペットは1.5倍の大きさで表示する（ホームのカード・画面の下を歩くペット） */
+const PET_IMG_CSS = '#pet.pimg{width:144px;height:144px}@media(min-width:700px){#pet.pimg{width:195px;height:195px}}#roam.pimg,#roam.pimg .rpet{width:96px;height:96px}#roam.pimg .rsh{left:22px;width:52px}#roam.pimg .rbub{bottom:100px}#roam.pimg .rzz{left:70px;bottom:80px}#roam.pimg .rbb{left:36px;bottom:100px}#roam.r-study.pimg{transform:translateX(-104px)!important}#roam.r-study.pimg.peek{transform:translateX(-10px)!important}#roam.r-study.pimg .rbub{left:84px;bottom:66px}';
+if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>${PET_IMG_CSS}</style>`);
+let PET_POSE_SEL = null;   // 動くペットの絵を作るとき、どのポーズにするか
+/* 1つのポーズの絵（120×120 の座標）。地面は y=110、左右の真ん中は x=60。src がなければ見本画像 */
+function petImgPoseSvg(key, i, mood){
+  const D = PET_IMG_DEF[key];
+  const imgs = window.PET_IMG[key], thumb = !(imgs && imgs[i]);
+  const src = thumb ? PET_THUMB[key] : imgs[i];
+  if (thumb) i = D.still.normal;
+  const Q = D.poses[i], k = D.k * (Q.ks || 1), er = Q.er || (D.er || 26) / (Q.ks || 1), W = Q.sz[0] * k, H = Q.sz[1] * k;
+  const x0 = Q.peek ? 112 - W : 60 - W / 2, y0 = 110 - H;
+  const X = x => f1(x0 + x * k), Y = y => f1(y0 + y * k);
+  /* まばたき用のまぶた（ふだんは見えない）となみだ */
+  const lids = !thumb && Q.e.length ? `<g data-p="slid" style="display:none">${Q.e.map(([x, y]) => `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f1(er * k)}" ry="${f1(er * k)}" fill="${D.fur}"/><path d="M${X(x - er * .77)} ${Y(y)} Q${X(x)} ${Y(y + er * .54)} ${X(x + er * .77)} ${Y(y)}" fill="none" stroke="${D.lid || '#4a4342'}" stroke-width="${f1(er * .27 * k)}" stroke-linecap="round"/>`).join('')}</g>` : '';
+  const tear = mood === 'sad' && Q.e.length ? (([x, y]) => `<path d="M${X(x + 18)} ${Y(y + 40)} q-2 4 0 6 q2 -2 0 -6" fill="#8cc8f0"/>`)(Q.e[1]) : '';
+  let s = '';
+  if (Array.isArray(src)){
+    /* 部位ごとの層：奥の足 → しっぽ → 体 → 手前の足 → 頭 → 手。部位は付け根（data-px, data-py）を中心に動かす */
+    let face = false;
+    s += '<g data-p="sbody">';
+    for (const [r, x, y, w, h, px, py, u] of src){
+      const im = `<image href="${u}" x="${X(x)}" y="${Y(y)}" width="${f1(w * k)}" height="${f1(h * k)}"/>`;
+      if (r === 'body'){ s += im; continue; }
+      const ex = r === 'head' ? (face = true, lids + tear) : '';
+      s += `<g data-p="${r === 'tail' ? 'stail' : 'L' + r}" data-px="${X(px)}" data-py="${Y(py)}">${im}${ex}</g>`;
+    }
+    if (!face) s += lids + tear;
+    s += '</g>';
+  } else {
+    const img = `<image href="${src || ''}" x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(H)}"/>`;
+    const mid = puid(), cid = puid();
+    const poly = !thumb && Q.t.length ? Q.t.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') : '';
+    if (poly){
+      s += `<defs><mask id="${mid}"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><polygon points="${poly}" fill="#000"/></mask><clipPath id="${cid}"><polygon points="${poly}"/></clipPath></defs>`;
+      s += `<g data-p="stail" data-px="${X(Q.tp[0])}" data-py="${Y(Q.tp[1])}"><g clip-path="url(#${cid})">${img}</g></g><g data-p="sbody"><g mask="url(#${mid})">${img}</g>`;
+    } else s += `<g data-p="sbody">${img}`;
+    s += lids + tear + '</g>';
+  }
+  const fx = x => Q.flip ? 120 - x : x;
+  DOG_ANCH = {neck: [fx(+X(Q.nk[0])), +Y(Q.nk[1])], top: [fx(+X(Q.hd[0])) - 2, +Y(Q.hd[1]) - 2]};
+  return Q.flip ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : s;
+}
+/* 静止画（写真・お祝い・種類えらび）と、動くペットの各ポーズ */
+function petImgSvg(key, mood){
+  const D = PET_IMG_DEF[key];
+  return petImgPoseSvg(key, PET_POSE_SEL != null ? PET_POSE_SEL : (D.still[mood] ?? D.still.normal), mood);
+}
+/* 動くペット：今の動きに合わせてポーズを切りかえ、しっぽ・まばたき・体のゆれをつける */
+function petImgApply(A, P){
+  const D = PET_IMG_DEF[A.ik], a = A.act, k = a ? a.k : 'idle';
+  const want = A.peek ? (D.act.peek ?? D.still.normal) : (D.act[k] ?? D.still.normal);
+  if (want !== A.pose){
+    if (A.pose != null && A.pf[A.pose]) A.pf[A.pose].style.visibility = 'hidden';
+    A.pf[want].style.visibility = 'visible'; A.pose = want;
+  }
+  const R = A.pparts[want], f = n => (+n || 0).toFixed(2), set = (key, t) => { const gs = R[key]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
+  const T = performance.now() / 1000, dir = D.poses[want].flip ? -1 : 1, layered = !!R.Lhead || !!R.LlF || !!R.LlFn || !!R.Larm;
+  const rotAt = (key, deg, dy = 0) => { const g = R[key] && R[key][0]; if (g) set(key, `translate(0 ${f(dy)}) rotate(${f(deg)} ${g.dataset.px} ${g.dataset.py})`); };
+  /* 歩く・走る：足を交互に前後させ、前に出す足は少し持ち上げる（カードの中ではその場で足ぶみ） */
+  const gaitK = {trot: 17, walk: 14, sniff: 9, zoom: 26, dash: 28}[k] || 0;
+  const roamMove = !A.card && Math.abs(A.v) > 2;
+  const moving = gaitK && (roamMove || A.card);
+  if (moving && A.card) A.cph = (A.cph || 0) + .016 * (k === 'zoom' || k === 'dash' ? 11 : k === 'sniff' ? 4 : 7);
+  const ph = moving ? (roamMove ? A.ph : A.cph) : 0, gallop = k === 'zoom' || k === 'dash';
+  const by = (moving ? -Math.abs(Math.sin(ph)) * (gallop ? 3.5 : 1.8) : 0) + (P.down || 0) * .35;
+  const sy = (P.bsy ?? 1) * (k === 'sleep' || k === 'lie' ? 1 + Math.sin(T * 2.4) * .02 : 1);
+  const pitch = moving ? Math.sin(ph * 2) * (gallop ? 2.5 : 1) * dir : 0;
+  set('sbody', `translate(0 ${f(by)}) translate(60 110) rotate(${f(pitch)}) scale(${f(P.bsx ?? 1)} ${f(sy)}) translate(-60 -110)`);
+  if (layered){
+    const leg = (key, phs, amp, liftU) => { const q = ph + phs; rotAt(key, dir * amp * Math.sin(q), -liftU * Math.max(0, Math.cos(q))); };
+    if (moving){
+      const m = gaitK, L = gallop ? 3.2 : 2.2;
+      if (gallop){ leg('LlFn', 0, m, L); leg('LlFf', -.45, m, L); leg('LlF', 0, m, L); leg('LlBn', Math.PI + .3, m, L); leg('LlBf', Math.PI - .15, m, L); leg('LlB', Math.PI, m, L); }
+      else { leg('LlFn', 0, m, L); leg('LlBf', 0, m, L); leg('LlF', 0, m, L); leg('LlFf', Math.PI, m, L); leg('LlBn', Math.PI, m, L); leg('LlB', Math.PI, m, L); }
+    } else {
+      const lr = P.legR || [0, 0, 0], lf = P.lift || [0, 0, 0];
+      rotAt('LlFn', dir * lr[0] * .7, -lf[0] * .6); rotAt('LlF', dir * lr[0] * .7, -lf[0] * .6); rotAt('LlFf', dir * lr[1] * .7, -lf[1] * .6);
+      rotAt('LlBn', dir * lr[2] * .7, -lf[2] * .6); rotAt('LlB', dir * lr[2] * .7, -lf[2] * .6); rotAt('LlBf', dir * lr[2] * .4, 0);
+    }
+    /* 頭：首を中心に、かしげる・見回す・うなずく。ふだんもゆっくり少し動く */
+    let hr = (P.hrot || 0) * .8 + Math.sin(T * .9) * 1.6;
+    if (moving) hr += -Math.sin(ph * 2) * (gallop ? 3 : 2);
+    if (k === 'bark') hr += Math.max(0, Math.sin(T * 18)) * -5;
+    if (k === 'sniff') hr += Math.sin(T * 11) * 2.5;
+    hr = Math.max(-16, Math.min(16, hr));
+    rotAt('Lhead', dir * hr, (P.hty || 0) * .35 + (moving ? Math.abs(Math.sin(ph)) * .8 : 0));
+    /* 手をふる：肩を中心に大きくふる */
+    rotAt('Larm', dir * (k === 'wave' ? Math.sin(T * 8) * 20 - 6 : Math.sin(T * 1.6) * 3));
+  }
+  /* しっぽ：付け根を中心に回す */
+  const tg = R.stail && R.stail[0];
+  if (tg){
+    const lim = layered ? 24 : 14, tl = Math.max(-lim, Math.min(lim, (P.tail || 0) * (layered ? .8 : .55)));
+    set('stail', `${layered ? '' : `translate(0 ${f(by)}) `}rotate(${f(tl)} ${tg.dataset.px} ${tg.dataset.py})`);
+  }
+  /* まばたき（ねむるときは目を閉じたまま） */
+  const closed = (P.eye ?? 1) < .45 || k === 'sleep';
+  if (R.slid) for (const g of R.slid){ const d = closed ? '' : 'none'; if (g.style.display !== d) g.style.display = d; }
+}
+/* 見本画像（種類えらび・読みこみ前用） */
+PET_THUMB.dog0 = 'data:image/webp;base64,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';
+PET_THUMB.dog1 = 'data:image/webp;base64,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';
+PET_THUMB.dog2 = 'data:image/webp;base64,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';
+PET_THUMB.dog3 = 'data:image/webp;base64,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';
+PET_THUMB.dog4 = 'data:image/webp;base64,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';
+let PET_IMG_CUR = '';
 function petG(p, stage, mood, bonus = 1, photo = false){
   const sp = p.sp, v = SPECIES[sp].v[p.v || 0];
   if (stage <= 1) return petEgg(sp, stage);
   const cool = sp === 'koi' || sp === 'dragon';
-  const body = sp === 'dog' ? petDog(v, mood) : sp === 'cat' ? petCat(v, mood) : sp === 'koi' ? petKoi(v, mood, stage, photo) : petDragon(v, mood, stage);
+  const ik = petImgKey(p); PET_IMG_CUR = ik;
+  const body = ik ? petImgSvg(ik, mood) : sp === 'dog' ? petDog(v, mood) : sp === 'cat' ? petCat(v, mood) : sp === 'koi' ? petKoi(v, mood, stage, photo) : petDragon(v, mood, stage);
   const s = STAGE_SCALE[stage] * bonus;
   let aura = '';
   if (stage >= 8){
@@ -2407,6 +2633,7 @@ const ROAM_SPEC = {
   loaf: {t: [4500, 8000]}, groom: {t: [2400, 3800]}, arch: {t: [2200, 2200]}, knead: {t: [2200, 3200]}, wiggleb: {t: [900, 1300]},
   hover: {t: [2000, 4000]}, turn: {t: [1800, 1800]}, surface: {t: [2600, 2600]},
   hoverd: {t: [2000, 4000]}, roar: {t: [1500, 1500]}, perch: {t: [3500, 6000]},
+  wave: {t: [2200, 2200]}, laugh: {t: [2000, 2600]},
   wobble: {t: [1600, 1600]}, rest: {t: [2000, 4000]}, talk: {t: [3200, 3200]},
   belly: {t: [4200, 6000]}, sidelie: {t: [6000, 10000]}, back: {t: [3500, 6000]}, yawn: {t: [2000, 2000]}, bark: {t: [1300, 1300]}, meow: {t: [1300, 1300]},
   flip: {t: [1600, 1600]}, dbelly: {t: [3500, 5000]}, screw: {t: [1800, 1800]},
@@ -2436,6 +2663,7 @@ const RIGP = {
 };
 /* 部品に姿勢をあてはめる（同じ名前の部品が複数あれば全部） */
 function rigApply(A, P){
+  if (A.pf) return petImgApply(A, P);
   const R = A.parts, Q = RIGP[A.sp]; if (!R || !Q) return;
   const f = n => (+n || 0).toFixed(2), set = (k, t) => { const gs = R[k]; if (gs) for (const g of gs) if (g._t !== t){ g._t = t; g.setAttribute('transform', t); } };
   if (A.sp === 'dragon'){
@@ -2473,6 +2701,8 @@ function actorArt(A, bonus, label){
   if (A.art === key) return;
   A.art = key; A.egg = st.i <= 1; A.slow = mood === 'limp'; A.sp = A.egg ? 'egg' : G.sp; A.act = null;
   const one = () => petSvgOf(petNow(), st.i, mood, bonus, label);
+  A.ik = A.egg ? '' : petImgKey(petNow()); A.pf = null;
+  { const host = A.box.parentNode; if (host && host.classList){ host.classList.toggle('pimg', !!A.ik); const r = host.parentNode; if (r && r.id === 'roam') r.classList.toggle('pimg', !!A.ik); } }   // 画像のペットは1.5倍の枠
   const partsOf = root => { const o = {}; root.querySelectorAll('[data-p]').forEach(g => { (o[g.dataset.p] = o[g.dataset.p] || []).push(g); }); return o; };
   if (A.sp === 'koi'){
     /* 鯉：泳ぐ姿（尾の振り幅×波の位置×体のしなり）の絵を、必要になったときに作って覚えておく */
@@ -2485,11 +2715,16 @@ function actorArt(A, bonus, label){
       h += `<div class="kf" style="visibility:hidden">${one()}</div>`;
     }
     SPINE_WAVE = null; A.box.innerHTML = h; A.kf = [...A.box.querySelectorAll('.kf')]; A.kshow = -1; A.fparts = A.kf.map(partsOf); A.parts = A.fparts[0];
-  } else { A.box.innerHTML = one(); A.kf = null; A.parts = partsOf(A.box); }
+  } else if (A.ik && petImgReady(A.ik)){
+    /* 画像のペット：動作ごとの基本の絵を用意して、動きに合わせて切りかえる */
+    let h = '';
+    for (let i = 0; i < PET_IMG_DEF[A.ik].poses.length; i++){ PET_POSE_SEL = i; h += `<div class="kf" style="visibility:hidden">${one()}</div>`; }
+    PET_POSE_SEL = null; A.box.innerHTML = h; A.pf = [...A.box.querySelectorAll('.kf')]; A.pparts = A.pf.map(partsOf); A.pose = null; A.kf = null; A.parts = {};
+  } else { if (A.ik) petImgLoad(A.ik); A.box.innerHTML = one(); A.kf = null; A.parts = partsOf(A.box); }
   if (A.box.parentNode && A.box.parentNode.dataset) A.box.parentNode.dataset.sp = A.sp;
 }
 function actorAct(A, k, o = {}){
-  const W = window.innerWidth, max = Math.max(10, W - 70), sp = ROAM_SPEC[k] || {t: [1500, 1500]};
+  const W = window.innerWidth, max = Math.max(10, W - (A.ik && !A.card ? 100 : 70)), sp = ROAM_SPEC[k] || {t: [1500, 1500]};
   let tx = A.x, dur = 0;
   if (sp.t) dur = RAND(sp.t[0], sp.t[1]);
   if (!A.card){
@@ -2511,7 +2746,7 @@ function actorNext(A){
     if (a && a.k === 'wiggleb') return actorAct(A, 'pounce', {dir: a.dir});
     if (a && a.k === 'zoom' && (a.n || 1) < 3) return actorAct(A, 'zoom', {n: (a.n || 1) + 1});
   }
-  const w = Object.assign({}, (A.card ? CARD_W : ROAM_W)[A.sp] || ROAM_W.dog);
+  const w = Object.assign({}, A.ik ? (A.card ? PET_IMG_DEF[A.ik].cardW : PET_IMG_DEF[A.ik].roamW) : (A.card ? CARD_W : ROAM_W)[A.sp] || ROAM_W.dog);
   if (A.peek) for (const k of ['belly', 'sidelie', 'back', 'bark', 'meow']) delete w[k];   // 解説画面ではおとなしく
   if (A.slow) for (const k in w) w[k] *= ROAM_MOVE.has(k) || ['zoom', 'dash', 'hop', 'hop2', 'jump', 'loop', 'swoop', 'dart', 'playbow', 'roar', 'shake'].includes(k) ? .3 : 2;
   const tot = Object.values(w).reduce((s, b) => s + b, 0); let r = Math.random() * tot;
@@ -2533,7 +2768,7 @@ function koiFrame(A, key, wave, bend){
 const KOI_AMP = [1.2, 2.6, 4, 5.4];
 const wrapDeg = d => ((d + 180) % 360 + 360) % 360 - 180;
 function koiStep(A, a, dt, W, now){
-  const k = a.k, T = now / 1000, el = (now - a.t0) / 1000, u = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 0, max = Math.max(10, W - 70), card = A.card, D = Math.PI / 180;
+  const k = a.k, T = now / 1000, el = (now - a.t0) / 1000, u = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 0, max = Math.max(10, W - (A.ik && !A.card ? 100 : 70)), card = A.card, D = Math.PI / 180;
   const cbase = () => A.peek ? -15 : (A.face > 0 ? -15 : 195);
   if (A.hd == null || A.kleg){ A.hd = card ? cbase() : (A.face > 0 ? 0 : 180); A.kleg = false; A.om = A.om || 0; A.th = A.th ?? .3; A.spd = 0; A.bend = A.bend || 0; A.cb = cbase(); }
   if (!a.init){
@@ -2591,7 +2826,7 @@ function koiStep(A, a, dt, W, now){
 function actorStep(A, dt, W){
   if (!A.act) actorNext(A);
   if (A.sp === 'koi' && A.act.k !== 'flip') return koiStep(A, A.act, dt, W, performance.now());
-  const a = A.act, k = a.k, now = performance.now(), el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - 70), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
+  const a = A.act, k = a.k, now = performance.now(), el2 = now - a.t0, u = a.dur ? Math.min(1, el2 / a.dur) : 0, max = Math.max(10, W - (A.ik && !A.card ? 100 : 70)), spec = ROAM_SPEC[k] || {}, SP = A.sp, T = now / 1000;
   let vd = 0, beat = 0;
   if (SP === 'koi' && (k === 'swim' || A.card && k !== 'hover')){ const c = (el2 / 1000) % 1.5; beat = c < .45 ? 1 : 0; }
   if (!A.card && ROAM_MOVE.has(k)){
@@ -2718,6 +2953,14 @@ function actorStep(A, dt, W){
   if (A.kf){ const i = Math.min(A.kf.length - 1, A.kidx ?? 0); if (i !== A.kshow){ if (A.kshow >= 0 && A.kf[A.kshow]) A.kf[A.kshow].style.visibility = 'hidden'; A.kf[i].style.visibility = 'visible'; A.kshow = i; A.parts = A.fparts[i]; } }
   const C = A.calm;
   if (C < 1){ ty *= C; rot *= C; sk *= C; P.tail *= C; P.hrot *= C; }
+  if (A.pf){
+    /* 画像のペット：絵そのものがポーズなので、ひっくり返す・横にたおす動きはやめて、その場でゆらす */
+    if (k === 'belly' || k === 'sidelie'){ rot = Math.sin(T * 2.2) * 5; ty = 0; org = ''; }
+    else if (k === 'back'){ sx = 1; }
+    else if (k === 'wave') rot = Math.sin(T * 5) * 2.5;
+    else if (k === 'laugh') ty = -Math.abs(Math.sin(T * 9)) * 1.6;
+    else if (k === 'sniff') rot = Math.sin(T * 11) * .8;
+  }
   rigApply(A, P);
   const rl = !!org || Math.abs(sy) < .9 && (k === 'dbelly' || k === 'screw' || k === 'flip'); if (A.rl !== rl){ A.rl = rl; A.box.classList.toggle('rl', rl); }
   if (Math.abs(sy) < .3) sy = sy < 0 ? -.3 : .3;   // 真横になる一瞬は線に見えないよう少し厚みを残す
