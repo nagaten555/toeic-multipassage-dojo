@@ -48,6 +48,9 @@ h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .dow{font-size:13px;text-align:center;opacity:.7}
 .cell{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.75)}
+.cell.tap{border:0;padding:0;font-family:inherit;cursor:pointer}.cell.tap:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.dayqs{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.dayqs i{font-style:normal;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--card);border:1px solid var(--line)}.dayqs i.x{background:var(--red);border-color:var(--red);color:#fff}
+.daystats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.daystats .stat span{color:var(--mute);opacity:1}
 .cell.today{outline:2px solid var(--hl);outline-offset:1px}
 .legend{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px;opacity:.9;flex-wrap:wrap}
 .legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
@@ -323,8 +326,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.40.0';
+const APP_VERSION = '2.41.0';
 const CHANGELOG = [
+  ['2.41.0','2026-12-24','長文の学習カレンダーで、正答率の数字をタップすると、その日の分析（その日だけの正答率の内訳・解答時間）が開くようになりました。画面の一番上から、その日の問題を解き直せます。解き直した結果は、正答率や解答時間の平均には入りません。'],
   ['2.40.0','2026-12-22','ペットの動き方を変えました。ホームの上のペットはゆっくり動き、行動を変える間隔を長くしました。ことばは上のペットの吹き出しで話します（下のペットは話しません）。下のペットは画面のいろいろなところを歩き回ります。'],
   ['2.39.2','2026-12-22','犬のペットの足と足の間などに残っていた背景の白を消しました（ラブラドール・シュナウザー・ゴールデン・コーギー）。'],
   ['2.39.1','2026-12-22','犬のペットの絵を直しました。ラブラドールの目が1つ消えていたのを直し、足やしっぽの付け根に出ていた細い線やすき間をなくしました。'],
@@ -493,15 +497,18 @@ const setById = id => allSets().find(s => s.id === id);
 let filter = 'all';
 let cur = null; // practice state
 let sess = null; // 今日の練習（複数セット）
+let dayRet = null; // 日別の分析から解き直しているとき、その日（終わったらその画面に戻る）
 
 /* ---------- stats & advice ---------- */
-function stats(){
+/* day（YYYY-MM-DD）を渡すと、その日の分だけを集計する */
+function stats(day){
   const s = {n:0, ok:0, cross:[0,0], single:[0,0], kind:{double:[0,0], triple:[0,0]}, qt:{}, time:[], days:{}, attempts:records.length};
   /* 途中で終了したセットも、答えた問題は正答率に入れる（最後まで解くと採点結果に置きかわる） */
   const part = Object.entries((() => { try { return drafts(); } catch (e) { return {}; } })()).map(([id, d]) => { const set = setById(id); return set && d && Array.isArray(d.ans) ? {id, at: new Date(d.at || Date.now()).toISOString(), part: true, ok: set.questions.map((q, i) => d.ans[i] == null ? null : d.ans[i] === q.answer)} : null; }).filter(Boolean);
   for (const r of records.concat(part)){
     const set = setById(r.id); if (!set) continue;
-    const k = bizKey(r.at); s.days[k] = s.days[k] || [0,0];
+    const k = bizKey(r.at); if (day && k !== day) continue;
+    s.days[k] = s.days[k] || [0,0];
     r.ok.forEach((ok, i) => {
       const q = set.questions[i]; if (!q || ok === null) return;
       s.n++; s.ok += ok ? 1 : 0;
@@ -559,7 +566,11 @@ function recommend(kind){
 
 /* ---------- home ---------- */
 function calColor(a){ if (a == null) return ''; if (a >= 80) return '#ffe45c'; if (a >= 60) return '#9fb6ff'; return '#ff8a75'; }
-function home(){ revEnd();
+/* 正答率の内訳の棒グラフ（ホームと日別の分析で共通） */
+const barRows = list => list.map(([n,v]) => { const a = v && v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
+const qtRowsOf = s => barRows(Object.keys(QT).map(k => [QT[k], s.qt[k]]));
+const crossRowsOf = (s, prac) => barRows([['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ...(prac ? [['練習', s.kind.practice]] : []), ['ダブル', s.kind.double], ['トリプル', s.kind.triple]]);
+function home(){ revEnd(); dayRet = null;
   if (mode === 'vocab') return vhome();
   if (mode === 'hear') return hhome();
   cur = null; clearInterval(tick);
@@ -573,10 +584,9 @@ function home(){ revEnd();
   for (let i = 0; i < 35; i++){
     const d = new Date(c0); d.setDate(c0.getDate()+i);
     const k = dayKey(d), v = s.days[k], a = v ? pct(...v) : null, fut = d > end;
-    cells += `<div class="cell${k===dayKey(end)?' today':''}" style="${a!=null?`background:${calColor(a)};color:#14152a;font-weight:700`:''}${fut?';opacity:.3':''}" title="${k}${a!=null?` 正答率${a}%`:''}">${a!=null?a:d.getDate()}</div>`;
+    cells += `<${a!=null?`button type="button" data-day="${k}" aria-label="${d.getMonth()+1}月${d.getDate()}日 正答率${a}% 詳しく見る"`:'div'} class="cell${a!=null?' tap':''}${k===dayKey(end)?' today':''}" style="${a!=null?`background:${calColor(a)};color:#14152a;font-weight:700`:''}${fut?';opacity:.3':''}" title="${k}${a!=null?` 正答率${a}%`:''}">${a!=null?a:d.getDate()}</${a!=null?'button':'div'}>`;
   }
-  const qtRows = Object.keys(QT).map(k => { const v = s.qt[k]; const a = v ? pct(...v) : null; return `<div class="row"><span>${QT[k]}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
-  const crossRows = [['複数文書（クロス）', s.cross], ['1文書で解ける問題', s.single], ['ダブル', s.kind.double], ['トリプル', s.kind.triple]].map(([n,v]) => { const a = v[1] ? pct(...v) : null; return `<div class="row"><span>${n}</span><div class="track"><div class="fill${a!=null&&a<60?' low':''}" style="width:${a??0}%"></div></div><span class="val">${a!=null?`${a}% (${v[1]})`:'—'}</span></div>`; }).join('');
+  const qtRows = qtRowsOf(s), crossRows = crossRowsOf(s);
   const hist = records.concat(rrecs).sort((a,b) => new Date(a.at) - new Date(b.at)).slice(-8).reverse().map(r => { const set = setById(r.id); const sc = r.ok.filter(Boolean).length; return `<div><span class="muted">${esc(bizKey(r.at).slice(5).replace('-','/'))}</span><span>${r.review ? '<span class="chip">復習</span>' : ''}${esc(r.id)} ${esc(set?set.title:'')}</span><span class="score">${sc}/${r.ok.length} <small>${mmss(r.sec)}</small></span></div>`; }).join('') || '<p class="muted">まだ記録がありません。最初の1セットを解いてみましょう。</p>';
   $('#app').innerHTML = `${navHtml()}${petCard()}
   <header class="band"><div class="wrap hero">
@@ -599,7 +609,7 @@ function home(){ revEnd();
       </div>
     </div>
     <div class="cal" aria-label="学習カレンダー">
-      <div class="calhead"><span>学習カレンダー（直近5週間）</span><span>数字＝その日の正答率</span></div>
+      <div class="calhead"><span>学習カレンダー（直近5週間）</span><span>数字＝その日の正答率（タップで詳細）</span></div>
       <div class="grid">${['日','月','火','水','木','金','土'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
       <div class="legend"><i style="background:#ffe45c"></i>80%以上 <i style="background:#9fb6ff"></i>60〜79% <i style="background:#ff8a75"></i>60%未満 <i style="background:rgba(255,255,255,.1)"></i>未学習</div>
     </div>
@@ -624,6 +634,7 @@ function home(){ revEnd();
   $('#goPrac').onclick = () => { sess = null; start(recommend('practice').id); };
   $('#setsBtn').onclick = () => { window.scrollTo(0,0); setsPage(); };
   $('#goRev').onclick = startReview;
+  document.querySelectorAll('.cell[data-day]').forEach(b => b.onclick = () => dayPage(b.dataset.day));
   $('#mpSet').onclick = () => settingsPage('mp');
   bindPet();
   let dmode = null; const box = $('#dataBox'), txt = $('#dataTxt'), msg = $('#dataMsg');
@@ -651,6 +662,46 @@ function home(){ revEnd();
     }
   };
 }
+/* ---------- 日別の分析（2.41.0）：カレンダーの正答率をタップすると開く ----------
+   一番上でその日の問題を解き直せる。解き直しは「復習」として rrecs に保存し、records（正答率・時間の平均）には入れない */
+const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return `${m}月${d}日（${'日月火水木金土'[new Date(y, m-1, d).getDay()]}）`; };
+function dayPage(k){
+  cur = null; sess = null; dayRet = null; clearInterval(tick);
+  const s = stats(k), recs = records.filter(r => bizKey(r.at) === k && setById(r.id)), by = new Map();
+  recs.forEach(r => by.set(r.id, (by.get(r.id) || []).concat(r)));
+  /* 途中で終了したセットも正答率に入っているので、一覧にも出す */
+  Object.entries(drafts()).forEach(([id, d]) => { if (setById(id) && d && Array.isArray(d.ans) && bizKey(d.at || Date.now()) === k && !by.has(id)) by.set(id, []); });
+  const ids = [...by.keys()], sec = recs.reduce((a,r) => a + r.sec, 0), tgt = recs.reduce((a,r) => a + (r.target || setById(r.id).targetSec), 0);
+  const list = ids.map(id => {
+    const x = setById(id), rs = by.get(id), r = rs[rs.length-1], rv = rrecs.filter(v => v.id === id && bizKey(v.at) >= k).pop();
+    return `<button class="set" data-id="${esc(id)}"><span class="tag ${x.kind==='triple'?'t':x.kind==='practice'?'p':'d'}">${KNAME(x.kind)}</span><span><span class="t1">${esc(id)}　${esc(x.title)}</span>${r ? `<span class="dayqs">${r.ok.map((o,i) => `<i class="${o?'o':'x'}">Q${i+1} ${o?'○':'×'}</i>`).join('')}</span>` : '<span class="t2">途中で終了</span>'}${rs.length > 1 ? `<span class="t2">この日に${rs.length}回解答（表示は最後の回）</span>` : ''}${rv ? `<span class="t2">最近の解き直し ${+bizKey(rv.at).slice(5,7)}/${+bizKey(rv.at).slice(8)}：${rv.ok.filter(Boolean).length}/${rv.ok.length}・${mmss(rv.sec)}</span>` : ''}</span><span class="score">${r ? `${r.ok.filter(Boolean).length}/${r.ok.length}<small>${mmss(r.sec)}</small>` : '—'}</span></button>`;
+  }).join('');
+  $('#app').innerHTML = `<div class="bar"><div class="wrap"><button class="back" id="dback">← 戻る</button><span class="ttl">${dayLabel(k)}の分析</span></div></div>
+  <main class="wrap" style="padding-bottom:60px">
+    <section><h2>この日の問題を解く</h2>
+      <div class="go" style="margin:0 0 12px"><button class="btn red" id="dayAll">${ids.length > 1 ? `${ids.length}セットを続けて解く` : 'この日の問題を解く'}</button></div>
+      <div class="sets">${list}</div>
+      <p class="muted" style="margin-top:10px">セットをタップすると、そのセットだけを解けます。ここで解いた結果と時間は、正答率や解答時間の平均には入りません。</p>
+    </section>
+    <section class="two">
+      <div><h2>この日の成績</h2>
+        <div class="daystats">
+          <div class="stat"><b>${s.acc ?? '—'}${s.acc!=null?'%':''}</b><span>正答率（${s.ok}/${s.n}問）</span></div>
+          <div class="stat"><b>${s.crossAcc ?? '—'}${s.crossAcc!=null?'%':''}</b><span>複数文書をつなぐ問題</span></div>
+          <div class="stat"><b>${recs.length ? mmss(sec) : '—'}</b><span>解答時間の合計${recs.length ? `（1セット平均 ${mmss(sec / recs.length)}）` : ''}</span></div>
+          <div class="stat"><b>${tgt ? Math.round(sec / tgt * 100) + '%' : '—'}</b><span>解答時間 / 目標${tgt ? `（目標 ${mmss(tgt)}）` : ''}</span></div>
+        </div>
+        <h2>正答率の内訳</h2><div class="bars">${crossRowsOf(s, true)}</div></div>
+      <div><h2>設問タイプ別</h2><div class="bars">${qtRowsOf(s)}</div><p class="muted">（ ）の数字は、この日に答えた問題数です。</p></div>
+    </section>
+  </main>`;
+  window.scrollTo(0,0);
+  $('#dback').onclick = () => { window.scrollTo(0,0); home(); };
+  $('#dayAll').onclick = () => { dayRet = k; sess = {q: ids, i: 1, review: true}; start(ids[0], true); };
+  document.querySelectorAll('.set').forEach(b => b.onclick = () => { dayRet = k; start(b.dataset.id, false, true); });
+}
+/* 解き直しをやめた・終えたときの戻り先 */
+const backFromSet = () => dayRet ? dayPage(dayRet) : home();
 function addSet(x){
   if (!x || !x.id || !Array.isArray(x.passages) || !Array.isArray(x.questions) || !x.questions.every(q => Array.isArray(q.choices) && q.choices.length===4 && Number.isInteger(q.answer))) return false;
   x.kind = x.kind === 'triple' ? 'triple' : 'double'; x.targetSec = +x.targetSec || (x.kind==='triple'?360:300);
@@ -703,7 +754,7 @@ function renderPractice(){
   <div class="dock"><div class="wrap"><span>${answered}/${ans.length} 問 回答済み</span><button class="btn red" id="grade">採点する</button></div></div>`;
   $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
     if (answered && !cur.review){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
-    clearInterval(tick); sess = null; home(); };
+    clearInterval(tick); sess = null; backFromSet(); };
   document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; if (wide){ if (v!=='q'){ const d = $('#doc'+v); d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
     cur.sc = cur.sc || {}; cur.sc[cur.view] = window.scrollY; cur.view = v==='q' ? 'q' : +v; renderPractice(); window.scrollTo(0, cur.sc[cur.view] || 0);
@@ -733,7 +784,7 @@ function renderStep(){
   <div class="dock"><div class="wrap">${st>0?'<button class="btn plain" id="prevStep">← 前へ</button>':''}<span>${answered}/${ans.length} 問 回答済み</span>${st < last ? `<button class="btn red" id="nextStep">次の文書へ →</button>` : '<button class="btn red" id="grade">採点する</button>'}</div></div>`;
   $('#quit').onclick = () => { if (answered && !confirmQuit('もう一度押すと、ここまでの回答を保存して終了します')) return;
     if (answered && !cur.review){ const d = drafts(); d[cur.set.id] = {ans: cur.ans, step: cur.step, sec: Math.round((Date.now() - cur.t0) / 1000), at: Date.now()}; save(KEY_DRAFT, d); toast('回答を保存しました。同じセットを開くと続きから解けます'); }
-    clearInterval(tick); sess = null; home(); };
+    clearInterval(tick); sess = null; backFromSet(); };
   document.querySelectorAll('.ch').forEach(b => b.onclick = () => { cur.ans[+b.dataset.q] = +b.dataset.c; const y = window.scrollY; renderStep(); window.scrollTo(0,y); });
   if ($('#prevStep')) $('#prevStep').onclick = () => { cur.step = st - 1; renderStep(); window.scrollTo(0,0); };
   if ($('#nextStep')) $('#nextStep').onclick = () => { if (stepAns < idx.length && !$('#nextStep').dataset.sure){ $('#nextStep').dataset.sure = 1; $('#nextStep').textContent = '未回答があります。このまま次へ'; return; } cur.step = st + 1; renderStep(); window.scrollTo(0,0); };
@@ -775,7 +826,7 @@ function result(r, saved){
   const over = r.sec > r.target; const crossQ = set.questions.map((q,i)=>[q,i]).filter(([q])=>q.cross);
   const crossOk = crossQ.filter(([,i]) => r.ok[i]).length;
   const more = sess && sess.i < sess.q.length, rvLast = r.review && !more;
-  const msg = (r.review ? '【今日の復習】解答時間は記録しました（正答率には入りません）。' : '') + (sc===n ? '全問正解！この調子です。' : sc >= n*0.8 ? 'よくできました。間違えた問題の解説を確認しましょう。' : sc >= n*0.6 ? 'あと一歩。根拠の文と言い換えを確認しましょう。' : '解説で「どの文書のどこが根拠か」を確認して、明日もう一度解き直しましょう。');
+  const msg = (r.review ? (dayRet ? `【${dayLabel(dayRet)}の問題の解き直し】正答率や解答時間の平均には入りません。` : '【今日の復習】解答時間は記録しました（正答率には入りません）。') : '') + (sc===n ? '全問正解！この調子です。' : sc >= n*0.8 ? 'よくできました。間違えた問題の解説を確認しましょう。' : sc >= n*0.6 ? 'あと一歩。根拠の文と言い換えを確認しましょう。' : '解説で「どの文書のどこが根拠か」を確認して、明日もう一度解き直しましょう。');
   const items = set.questions.map((q,i) => `
     <div class="q">
       <div><span class="mark ${r.ok[i]?'o':'x'}">${r.ok[i]?'○':'×'}</span><span class="qn">Q${i+1}.</span><span class="qt">${esc(q.q)}</span></div>
@@ -797,7 +848,7 @@ function result(r, saved){
       </div>
     </div>
     <p style="margin:14px 0 0">${esc(msg)}${over?' 時間を超えました。設問を先に読み、根拠を探しながら読む練習をしましょう。':''}${saved?'':'（この端末では記録を保存できませんでした）'}</p>
-    <div class="go"><button class="btn red" id="next">${more ? `次の${r.review ? '復習' : '問題'}へ（あと${sess.q.length - sess.i}セット）` : rvLast ? '復習を終える' : (set.kind==='practice' ? '次の練習へ' : '次のおすすめへ')}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
+    <div class="go"><button class="btn red" id="next">${more ? `次の${r.review ? '復習' : '問題'}へ（あと${sess.q.length - sess.i}セット）` : rvLast ? (dayRet ? 'この日の分析に戻る' : '復習を終える') : (set.kind==='practice' ? '次の練習へ' : '次のおすすめへ')}</button><button class="btn ghost" id="again">もう一度解く</button><button class="btn ghost" id="toHome">ホーム</button></div>
   </div></header>
   <main class="wrap">
     <section class="two">
@@ -808,7 +859,7 @@ function result(r, saved){
     </section>
   </main>`;
   window.scrollTo(0,0);
-  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; if (rvLast) return home(); start(recommend(set.kind==='practice' ? 'practice' : undefined).id); };
+  $('#next').onclick = () => { if (sess && sess.i < sess.q.length) return start(sess.q[sess.i++], true); sess = null; if (rvLast) return backFromSet(); start(recommend(set.kind==='practice' ? 'practice' : undefined).id); };
   $('#again').onclick = () => { sess = null; start(set.id, false, r.review); };
   $('#toHome').onclick = () => { sess = null; home(); };
   if ($('#jaTog')) $('#jaTog').onclick = e => { const on = $('#docsR').classList.toggle('noja'); e.target.textContent = on ? '日本語訳を表示' : '日本語訳を隠す'; e.target.setAttribute('aria-pressed', !on); };
