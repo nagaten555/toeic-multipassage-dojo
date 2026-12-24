@@ -203,6 +203,11 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .vkb .k.on{background:color-mix(in srgb,var(--band) 22%,var(--paper))}
 .vkb .kw{max-width:84px;font-size:15px}.vkb .kdel{flex:1.6 1 0;max-width:76px;font-size:18px}.vkb .kmv{flex:1.2 1 0;max-width:56px;font-size:14px}.vkb .kspace{flex:2.4 1 0;max-width:120px;font-size:14px}.vkb .kgap{flex:.4 1 0;max-width:24px}.vkb .kclr{flex:1.6 1 0;font-size:13px}
 .vfb{font-size:18px;padding:10px 0 0}
+#exitQ{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+#exitQ .in{background:var(--paper);color:var(--ink);border-radius:14px;padding:22px 20px 16px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#exitQ p{margin:0 0 6px;font-size:17px;font-weight:700}#exitQ .muted{font-size:13px;font-weight:400}
+#exitQ .go{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+#app .rvhint{margin:0 0 8px;font-size:12px;color:var(--mute)}
 #rev{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #rev .rvhd{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
 #rev .rvhd .wrap{display:flex;align-items:center;gap:10px}
@@ -330,8 +335,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.41.1';
+const APP_VERSION = '2.42.0';
 const CHANGELOG = [
+  ['2.42.0','2026-12-24','スマホの「戻る」：どの画面からでもホーム（長文問題・単語・聞取り）に戻ります（学習中は「← 戻る／終了」と同じ。記録を保存して戻ります）。ホームで「戻る」を押すと、終了するか確認します。単語・聞取りの前の問題の解説は、答える前に画面を左から右へスワイプすると見られます（右から左へのスワイプか「← 今の問題に戻る」で閉じる）。'],
   ['2.41.1','2026-12-24','カレンダーの日別の分析から問題を解き直したとき、練習・ダブル・トリプルを合わせた合計の正解率を表示するようにしました。表示だけで、記録や平均には入りません。'],
   ['2.41.0','2026-12-24','長文の学習カレンダーで、正答率の数字をタップすると、その日の分析（その日だけの正答率の内訳・解答時間）が開くようになりました。画面の一番上から、その日の問題を解き直せます。解き直した結果は、正答率や解答時間の平均には入りません。'],
   ['2.40.0','2026-12-22','ペットの動き方を変えました。ホームの上のペットはゆっくり動き、行動を変える間隔を長くしました。ことばは上のペットの吹き出しで話します（下のペットは話しません）。下のペットは画面のいろいろなところを歩き回ります。'],
@@ -449,10 +455,12 @@ const DAY_START_H = 3;
 const bizDate = (t = Date.now()) => new Date(new Date(t).getTime() - DAY_START_H * 3600000);
 const bizKey = (t = Date.now()) => dayKey(bizDate(t));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
-/* ---------- スマホの「戻る」で前の問題の解説を見直す（2.37.0） ----------
-   単語・聞取りで、次の問題に答える前だけ「戻る」が使える。答えたあとの画面（解説）を記録しておき、上に重ねて表示する。
-   「戻る」で閉じる（閉じたあとも、答える前ならもう一度見られる） */
-const REV = {prev:null, guard:false, skip:0};
+/* ---------- スマホの「戻る」（2.37.0 / 2.42.0） ----------
+   アプリの上に「戻る」用の履歴を1つ積んでおき、スマホの「戻る」（popstate）をアプリで受ける。
+   ・単語・聞取りで次の問題に答える前：画面を左から右へスワイプすると、前の問題の解説（答えたあとの画面）を上に重ねて表示（2.42.0：Ten の指定で「戻る」からスワイプに変更）
+   ・ホーム（長文問題・単語・聞取りのタブの画面）：終了するか確認する
+   ・それ以外の画面：その画面の「← 戻る／終了」ボタンと同じ動き（記録を保存してホームへ）。ボタンがなければホームへ */
+const REV = {prev:null, guard:false};
 const revCard = () => !!((document.getElementById('vf') && !document.getElementById('vf').hidden) || (document.getElementById('hshow') && !document.getElementById('hnx')));
 function revPush(){ if (!REV.guard){ try { history.pushState({rev:1}, ''); REV.guard = true; } catch(e){} } }
 /* 答えたあとの解説を記録（ボタン・入力欄・隠れている部分は除く） */
@@ -463,30 +471,65 @@ function revSet(el, say, prep){
   x.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
   REV.prev = {html: x.innerHTML, say};
 }
-/* 新しい問題を表示したとき：前の問題があれば「戻る」を受けられるようにする */
-function revArm(){ if (REV.prev) revPush(); }
-/* 学習を終えたとき：前の問題を消し、残っている「戻る」用の履歴も片付ける */
-function revEnd(){ REV.prev = null; revClose(); if (REV.guard){ REV.guard = false; REV.skip++; try { history.back(); } catch(e){ REV.skip--; } } }
+/* 新しい問題を表示したとき：「戻る」を受けられるようにしておき、前の問題があればスワイプの案内を出す */
+function revArm(){ revPush(); const v = document.querySelector('#app .vcard'); if (REV.prev && v && !v.querySelector('.rvhint')) v.insertAdjacentHTML('afterbegin', '<p class="rvhint">→ 画面を左から右へスワイプすると、前の問題の解説が見られます</p>'); }
+/* 学習を終えたとき：前の問題を消す（「戻る」用の履歴はそのまま使う） */
+function revEnd(){ REV.prev = null; revClose(); exitClose(); }
 function revOpen(){
   const p = REV.prev; if (!p) return;
   revClose();
   const d = document.createElement('div'); d.id = 'rev'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '前の問題の解説');
   d.innerHTML = `<div class="rvhd"><div class="wrap"><button class="back" id="rvClose">← 今の問題に戻る</button><b>前の問題の解説</b></div></div><main class="wrap vwrap rvbody"><div class="vcard">${p.html}</div>${p.say ? '<div class="go"><button class="btn plain" id="rvSay">▶ 音声を聞く</button></div>' : ''}</main>`;
   document.body.appendChild(d);
-  d.querySelector('#rvClose').onclick = () => { revClose(); revPush(); }; /* 「戻る」用の履歴は開いたときに積んであるので、そのまま使う */
+  d.querySelector('#rvClose').onclick = revClose;
   if (p.say) d.querySelector('#rvSay').onclick = p.say;
 }
 function revClose(){ const d = document.getElementById('rev'); if (d){ d.remove(); try { speechSynthesis.cancel(); } catch(e){} } }
+/* ホームで「戻る」：終了するか確認。この間は「戻る」用の履歴がないので、もう一度「戻る」を押すとそのまま終了する */
+function exitClose(){ const d = document.getElementById('exitQ'); if (d) d.remove(); }
+function exitAsk(){
+  exitClose();
+  const d = document.createElement('div'); d.id = 'exitQ'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '終了の確認');
+  d.innerHTML = `<div class="in"><p>アプリを終了しますか？</p><p class="muted" id="exitMsg">もう一度スマホの「戻る」を押しても終了します。</p><div class="go"><button class="btn plain" id="exitNo">続ける</button><button class="btn red" id="exitYes">終了する</button></div></div>`;
+  document.body.appendChild(d);
+  const stay = () => { exitClose(); revPush(); };
+  d.querySelector('#exitNo').onclick = stay;
+  d.onclick = e => { if (e.target === d) stay(); };
+  d.querySelector('#exitYes').onclick = () => {
+    try { window.close(); } catch(e){}
+    /* 閉じられなかったとき（ブラウザで開いている場合など） */
+    setTimeout(() => { const m = document.getElementById('exitMsg'); if (m){ m.textContent = 'スマホの「戻る」をもう一度押すと終了します。'; m.style.fontWeight = '700'; } }, 300);
+  };
+}
+const isHome = () => !!document.querySelector('#app .mnav');
 addEventListener('popstate', () => {
-  if (REV.skip){ REV.skip--; return; }
-  if (!REV.guard) return;
+  if (!REV.guard) return; /* 終了の確認中に「戻る」→ そのまま終了（アプリの外へ） */
   REV.guard = false;
-  if (document.getElementById('rev')){ revClose(); if (revCard()) revPush(); return; }
-  if (revCard() && REV.prev){ revOpen(); revPush(); return; }
-  /* 答えたあと（解説を表示中）は戻らない */
-  if (REV.prev && (document.getElementById('next2') || document.getElementById('hnx'))){ revPush(); toast('答えたあとは「次へ」で進みます。前の問題は、次の問題で答える前に「戻る」で見られます'); }
+  if (document.getElementById('exitQ')){ exitClose(); revPush(); return; }
+  revClose();
+  /* お祝い・ペットをむかえる画面などは、その画面のボタンで閉じる */
+  if (document.querySelector('.cele')){ revPush(); return; }
+  if (isHome()){ exitAsk(); return; }
+  /* その画面の「← 戻る／終了」と同じ動き（終了の確認が出る画面では、もう一度「戻る」で保存して終了） */
+  const b = document.querySelector('#app .bar .back, #app button.back, #toHome, #vback, #dback');
+  try { speechSynthesis.cancel(); } catch(e){}
+  if (b) b.click(); else { window.scrollTo(0,0); home(); }
+  revPush();
 }, false);
-/* 前の問題を表示している間は、キー入力を今の問題に送らない（Esc で閉じる） */
+/* 前の問題の解説：答える前に、画面を左から右へスワイプして開く（右から左で閉じる）。
+   画面の左はしからのスワイプはスマホの「戻る」になることがあるので、はしから少し内側で始まったものだけを数える。キーボードの上は除く */
+{ let sx = 0, sy = 0, st = 0, on = false;
+  addEventListener('touchstart', e => { const t = e.touches[0]; on = e.touches.length === 1 && !e.target.closest('.vkb, input, textarea, .hscr'); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+  addEventListener('touchend', e => {
+    if (!on) return; on = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 800 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
+    if (document.getElementById('rev')){ if (dx < 0) revClose(); return; }
+    if (dx > 0 && sx > 32 && sx < innerWidth - 32 && revCard() && REV.prev) revOpen();
+  }, {passive:true});
+}
+/* 開いたときに「戻る」用の履歴を積む（最初の画面で「戻る」を押したときに確認を出すため） */
+addEventListener('load', () => revPush());
 addEventListener('keydown', e => { if (!document.getElementById('rev')) return; if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); document.getElementById('rvClose').click(); } e.stopImmediatePropagation(); }, true);
 
 let records = load(KEY_REC, []);
@@ -1396,7 +1439,7 @@ function vcard(){
     pos = val.length; draw(); };
   $('#quit').onclick = () => { if (!confirmQuit()) return;
     /* 答える前の単語で間違えた／答えを見た場合も、その結果を記録してから終了（学習数には数えない） */
-    if (!c.rv && (it.miss || it.revealed)){
+    if (!c.rv && !$('#vf').hidden && (it.miss || it.revealed)){
       const k = w[0].toLowerCase(), card = V.cards[k] || {s:0, due:Date.now(), n:0, miss:0, lapses:0, first:today()};
       card.miss = (card.miss || 0) + it.miss + (it.revealed ? 1 : 0); if (V.cards[k]) card.lapses = (card.lapses || 0) + 1;
       card.s = 0; card.due = Date.now() + LADDER[0]; card.n++; card.last = today(); V.cards[k] = card; { const lg = tlog(); lg.ng++; if (!(lg.ws || (lg.ws = [])).includes(k)) lg.ws.push(k); } saveV();
