@@ -181,7 +181,7 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 .stepbar{display:flex;gap:6px;margin:4px 0 10px}.stepbar i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}.stepbar i.on{background:var(--red)}
 .stephint{background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-weight:600}
 .review{border:2px solid var(--red);border-radius:12px;padding:12px 16px;margin:0 0 18px;background:var(--card)}.review ol{margin:6px 0 0;padding-left:1.3em}.review li{margin:4px 0}
-.vfam{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0}.vfam ul{margin:4px 0 0;padding-left:1.2em}.vfam li{margin:2px 0}
+.vfam{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0}.vfam ul{margin:4px 0 0;padding-left:1.2em}.vfam li{margin:2px 0}.vsyn p{margin:4px 0 0;font-size:17px}
 .vidiom{background:color-mix(in srgb,var(--band) 10%,var(--paper));border-radius:10px;padding:10px 12px}
 .vinrow{display:flex;gap:8px;align-items:stretch}.vinrow .vin{flex:1;min-width:0}
 .micb{flex:none;width:64px;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-size:24px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}.micb small{font-size:11px;font-weight:700}.micb.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -326,14 +326,16 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 <script src="sets-ja.js"></script>
 <script src="words.js"></script>
 <script src="words-ext.js"></script>
+<script src="syn.js"></script>
 <script src="hear-data.js"></script>
 <script>
 {
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.43.0';
+const APP_VERSION = '2.44.0';
 const CHANGELOG = [
+  ['2.44.0','2026-12-27','単語の復習は、期限を大きく過ぎた単語から先に出すようにしました（これまでは復習間隔が短い単語が先でした）。答えたあとの解説と単語一覧に、「defer = postpone」のように、知っている類義語を出すようにしました。'],
   ['2.43.0','2026-12-27','単語の出題順を見直しました。新語は、1日の目標の75%までに全部出し終えます（100語なら75語目まで）。残りは復習だけです。新語が75%以上になる日は、最後の1問が新語にならないようにします。途中で終了して再開しても、1日の新語の数は増えません。'],
   ['2.42.0','2026-12-24','スマホの「戻る」：どの画面からでもホーム（長文問題・単語・聞取り）に戻ります（学習中は「← 戻る／終了」と同じ。記録を保存して戻ります）。ホームで「戻る」を押すと、終了するか確認します。単語・聞取りの前の問題の解説は、答える前に画面を左から右へスワイプすると見られます（右から左へのスワイプか「← 今の問題に戻る」で閉じる）。'],
   ['2.41.1','2026-12-24','カレンダーの日別の分析から問題を解き直したとき、練習・ダブル・トリプルを合わせた合計の正解率を表示するようにしました。表示だけで、記録や平均には入りません。'],
@@ -1049,7 +1051,7 @@ const NEW_BY = .75;
 function ratioHint(r, c){
   if (r <= 0) return `新語だけを出題します（${c}語）。`;
   const nw = Math.round(c * Math.min(100 - r, NEW_MIX) / 100);
-  return `復習が必要な単語を優先して、復習間隔が短い単語から出題します。` + (nw ? `新語は${c}語中 ${nw}語まで混ぜます（新語は最大${NEW_MIX}%）。` : '新語は混ぜません。') + '復習が足りないときは新語で補います。新語は目標の75%までに出し終えます。';
+  return `復習が必要な単語を優先して、期限を大きく過ぎた単語から出題します。` + (nw ? `新語は${c}語中 ${nw}語まで混ぜます（新語は最大${NEW_MIX}%）。` : '新語は混ぜません。') + '復習が足りないときは新語で補います。新語は目標の75%までに出し終えます。';
 }
 function plan(s, want = V.set.count - dayBase()){
   /* 復習が必要な単語を優先。新語は設定の割合（ただし最大2割）だけ混ぜる。新語のみの設定ならそのとおり */
@@ -1119,6 +1121,20 @@ function famHtml(w){
   const f = familyOf(w); if (!f.length) return '';
   return `<div class="vfam"><b>いっしょに覚えたい関連語（同じ語族）</b><ul>${[w].concat(f).map(o => { const c = V.cards[o[0].toLowerCase()]; return `<li><b>${esc(o[0])}</b> <span class="chip">${esc(o[1])}</span> ${esc(o[2])}${o === w ? '' : c ? '' : ' <span class="muted">（まだ出題されていない単語）</span>'}</li>`; }).join('')}</ul></div>`;
 }
+/* 類義語（syn.js）：「defer = postpone」のように、知っている語を選んで出す。
+   知っている語＝正解して次の段階に進んだ単語 → 単語リストにない基本の語 の順。1つもなければ、まだ覚えていない語を印つきで出す */
+const synMap = () => (synMap.c = synMap.c || new Map((window.SYN || []).map(l => { const i = l.indexOf('='); return [l.slice(0, i).trim().toLowerCase(), l.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean)]; })));
+function synOf(w){
+  const l = synMap().get(w[0].toLowerCase()) || []; if (!l.length) return {known: [], learned: [], yet: []};
+  const wm = wordMap(), got = c => !!c && (c.mastered || ((c.s || 0) >= 1 && !c.one));
+  const learned = l.filter(x => got(V.cards[x.toLowerCase()])), basic = l.filter(x => !learned.includes(x) && !wm.has(x.toLowerCase()));
+  return {known: learned.concat(basic).slice(0, 3), learned, yet: l.filter(x => !learned.includes(x) && !basic.includes(x)).slice(0, 2)};
+}
+function synHtml(w){
+  const s = synOf(w), l = s.known.length ? s.known : s.yet; if (!l.length) return '';
+  const note = s.known.length ? (s.learned.length ? `${s.learned.map(esc).join('、')} は覚えた単語です` : '') : 'まだ覚えていない単語です。いっしょに覚えましょう';
+  return `<div class="vfam vsyn"><b>類義語で覚える</b><p><b>${esc(w[0])}</b> = ${l.map(x => `<b>${esc(x)}</b>`).join(', ')}</p>${note ? `<span class="muted">${note}</span>` : ''}</div>`;
+}
 function sensesHtml(w){ return `<ul class="senses">${sensesOf(w).map(([p,m]) => `<li><span class="chip">${esc(p)}</span> ${esc(m)}</li>`).join('')}</ul>`; }
 function vlist(){
   cur = null;
@@ -1131,7 +1147,7 @@ function vlist(){
   <main class="wrap" style="padding-block:16px 60px">
     <div class="tabs">${[['all','すべて'],['learning','学習中'],['mastered','記憶済み'],['weak','苦手'],['new','未学習']].map(([k,n]) => `<button class="tab" data-vf="${k}" aria-pressed="${vfilter===k}">${n}</button>`).join('')}<input id="vsearch" class="search" placeholder="英語・日本語で検索" value="${esc(vq)}" aria-label="単語を検索"></div>
     <div class="wlist">${list.map(w => { const c = V.cards[w[0].toLowerCase()]; return `<details class="witem"><summary class="wrow"><span class="say" data-say="${esc(w[0])}" role="button" aria-label="発音">▶</span><span><b>${esc(w[0])}</b> <span class="muted">${esc(w[1])}</span><br><span class="muted">${esc(w[2])}</span></span><span class="st ${c ? (c.mastered?'m':'l') : ''}">${c ? (c.mastered ? '記憶済み' : '学習中') : '未学習'}${isWeak(c) ? '・苦手' : ''}</span></summary>
-      <div class="wdet">${sensesHtml(w)}<p class="vsent" style="font-size:16px">${esc(w[3].replace(/[{}]/g,''))}</p><p class="vja">${esc(w[4])}</p>${c ? `<p class="muted">${esc(stageLabel(c))}${c.mastered ? '' : `（次の復習：${whenTxt(c.due)}）`}・スペルミス ${c.miss||0}回</p>` : ''}</div></details>`; }).join('') || '<p class="muted">該当する単語はありません。</p>'}</div>
+      <div class="wdet">${sensesHtml(w)}${synHtml(w)}<p class="vsent" style="font-size:16px">${esc(w[3].replace(/[{}]/g,''))}</p><p class="vja">${esc(w[4])}</p>${c ? `<p class="muted">${esc(stageLabel(c))}${c.mastered ? '' : `（次の復習：${whenTxt(c.due)}）`}・スペルミス ${c.miss||0}回</p>` : ''}</div></details>`; }).join('') || '<p class="muted">該当する単語はありません。</p>'}</div>
   </main>`;
   $('#vback').onclick = () => { window.scrollTo(0,0); vhome(); };
   document.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vfilter = b.dataset.vf; vlist(); });
@@ -1188,14 +1204,19 @@ function spreadSimilar(q, from = 1, newEnd = q.length - 1){
   }
   return q;
 }
-/* 復習の順番：復習間隔が短い（まだ定着していない）単語から。同じなら間違いが多い順、期限が古い順 */
-const revOrder = (a, b) => (a.s || 0) - (b.s || 0) || (b.miss || 0) - (a.miss || 0) || a.due - b.due;
+/* 復習の順番（v2.44.0）：期限を過ぎた日数が多い単語から。同じ日数なら、復習間隔が短い順、間違いが多い順、期限が古い順。
+   今日間違えて5分後を待っていた単語だけは、今日のうちに確かめるので一番先 */
+const lateDays = (c, now) => Math.floor((now - c.due) / DAY);
+const redoToday = c => (c.s || 0) === 0 && c.last === today();
+const revOrder = now => (a, b) => redoToday(b) - redoToday(a) || lateDays(b, now) - lateDays(a, now) || (a.s || 0) - (b.s || 0) || (b.miss || 0) - (a.miss || 0) || a.due - b.due;
+const REV_BLOCK = 10;
 /* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる）。room：新語を出しきるまでの問題数 */
 function buildQ(want, room){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
   const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  /* 復習：間隔が短い単語を優先して選び、出す順番はシャッフル（5分後の復習も他の復習と混ぜる） */
-  const due = shuf(Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => revOrder(a[1], b[1])).slice(0, pl.rv)).map(([k]) => ({w: wm.get(k), isNew: false}));
+  /* 復習：期限を大きく過ぎた単語から順に選ぶ。同じ間隔の単語が続かないよう、10語ずつの中でだけシャッフルする */
+  const ord = revOrder(now), sorted = Object.entries(V.cards).filter(([k,c]) => wm.has(k) && !c.mastered && c.due <= now).sort((a,b) => ord(a[1], b[1])).slice(0, pl.rv), due = [];
+  for (let i = 0; i < sorted.length; i += REV_BLOCK) due.push(...shuf(sorted.slice(i, i + REV_BLOCK)).map(([k]) => ({w: wm.get(k), isNew: false})));
   /* 新しい単語はランダムに選ぶ（同じ語族・意味の近い単語は同じ回にまとめて出さない） */
   let pool = shuf(words().filter(w => !V.cards[w[0].toLowerCase()]));
   /* ファミリー版：高校レベルの基本語（TOEICに出やすい順）を先に。上位の候補の中でシャッフルする */
@@ -1541,6 +1562,7 @@ function vfbRender(c, it, w, firstTry, okAfterMiss, counted, note, weak){
     <p><b>${esc(w[0])}</b>　<span class="chip">${esc(w[1])}</span> ${esc(w[2])}</p>
     ${idiomOf(w) ? `<p class="vidiom">熟語：<b>${esc(idiomOf(w))}</b>＝${esc(qMeaning(w))}<br><span class="muted">${esc(w[0])} は単独ではあまり使わず、前後の語といっしょに「${esc(idiomOf(w))}」の形で覚えましょう。</span></p>` : ''}
     <p class="muted">${esc(note)}${weak ? '　［苦手］' : ''}${!counted ? `<br>${it.revealed ? '答えを見てから入力した' : '4回以上間違えた'}ので、今日の学習数には数えません（あとでもう一度出題します）。` : ''}</p>
+    ${synHtml(w)}
     ${famHtml(w)}
     <div id="allS" hidden>${sensesHtml(w)}</div>
     <div class="go"><button class="btn plain" id="sens">すべての意味を見る</button><button class="btn plain" id="say2">▶ 例文を聞く</button><button class="btn red" id="next2">次へ（Enter）</button></div>`;
