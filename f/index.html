@@ -335,8 +335,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojoF.records.v1', KEY_CUSTOM = 'mpdojoF.customSets.v1';
 /* ファミリー版「TOEIC対策FF」では true（mkf.py が置き換える） */
 const FAMILY = true;
-const APP_VERSION = '2.42.0';
+const APP_VERSION = '2.43.0';
 const CHANGELOG = [
+  ['2.43.0','2026-12-27','単語の出題順を見直しました。新語は、1日の目標の75%までに全部出し終えます（100語なら75語目まで）。残りは復習だけです。新語が75%以上になる日は、最後の1問が新語にならないようにします。途中で終了して再開しても、1日の新語の数は増えません。'],
   ['2.42.0','2026-12-24','スマホの「戻る」：どの画面からでもホーム（長文問題・単語・聞取り）に戻ります（学習中は「← 戻る／終了」と同じ。記録を保存して戻ります）。ホームで「戻る」を押すと、終了するか確認します。単語・聞取りの前の問題の解説は、答える前に画面を左から右へスワイプすると見られます（右から左へのスワイプか「← 今の問題に戻る」で閉じる）。'],
   ['2.41.1','2026-12-24','カレンダーの日別の分析から問題を解き直したとき、練習・ダブル・トリプルを合わせた合計の正解率を表示するようにしました。表示だけで、記録や平均には入りません。'],
   ['2.41.0','2026-12-24','長文の学習カレンダーで、正答率の数字をタップすると、その日の分析（その日だけの正答率の内訳・解答時間）が開くようになりました。画面の一番上から、その日の問題を解き直せます。解き直した結果は、正答率や解答時間の平均には入りません。'],
@@ -1047,16 +1048,25 @@ function speak(t, done){ try { const u = new SpeechSynthesisUtterance(t); u.lang
 function whenTxt(ms){ const d = ms - Date.now(); if (d <= 0) return '今'; if (d < 60*MIN) return `${Math.ceil(d/MIN)}分後`; if (d < DAY) return `${Math.round(d/3600000)}時間後`; const x = new Date(ms); return `${x.getMonth()+1}/${x.getDate()}`; }
 function stageLabel(c){ if (!c) return '未学習'; if (c.mastered) return '記憶済み'; return `次は${LNAME[c.s]}の段階`; }
 const NEW_MIX = 20;
+/* 新語は目標のこの割合までに出しきる */
+const NEW_BY = .75;
 function ratioHint(r, c){
   if (r <= 0) return `新語だけを出題します（${c}語）。`;
   const nw = Math.round(c * Math.min(100 - r, NEW_MIX) / 100);
-  return `復習が必要な単語を優先して、復習間隔が短い単語から出題します。` + (nw ? `新語は${c}語中 ${nw}語まで混ぜます（新語は最大${NEW_MIX}%）。` : '新語は混ぜません。') + '復習が足りないときは新語で補います。';
+  return `復習が必要な単語を優先して、復習間隔が短い単語から出題します。` + (nw ? `新語は${c}語中 ${nw}語まで混ぜます（新語は最大${NEW_MIX}%）。` : '新語は混ぜません。') + '復習が足りないときは新語で補います。新語は目標の75%までに出し終えます。';
 }
 function plan(s, want = V.set.count - dayBase()){
   /* 復習が必要な単語を優先。新語は設定の割合（ただし最大2割）だけ混ぜる。新語のみの設定ならそのとおり */
   const nwShare = V.set.ratio <= 0 ? 1 : Math.min(100 - V.set.ratio, NEW_MIX) / 100;
-  let nw = Math.min(s.unseen, Math.round(want * nwShare)), rv = Math.min(s.due, want - nw);
+  /* 新語の数は1日の目標全体で決める。途中で終了して再開したときは、今日もう出した新語の分を引く */
+  const inDay = dayDone() < V.set.count, now = Date.now();
+  const quota = Math.round((inDay ? V.set.count : want) * nwShare) - (inDay ? Object.values(V.cards).filter(c => c.first === today()).length : 0);
+  /* 今日間違えて5分後を待っている単語も、このあと必ず出すので復習に数える */
+  const wait = vPendingToday().filter(k => V.cards[k].due > now).length;
+  let nw = Math.min(s.unseen, want, Math.max(0, quota)), rv = Math.min(s.due + wait, want - nw);
   if (rv + nw < want) nw = Math.min(s.unseen, want - rv);
+  /* 新語だけになるときは、最後の1問を復習にする */
+  if (nw > 0 && nw >= want && (want > 1 || s.learned > 0)){ nw = want - 1; rv = 1; }
   return {rv, nw};
 }
 function vstats(){
@@ -1172,19 +1182,20 @@ function closeMeaning(a, b){ const A = mset(a), B = mset(b); for (const t of A) 
 /* 近くに並べたくない組み合わせ：つづりが似ている・同じ語族・意味が近い */
 const tooClose = (a, b) => similarWord(a[0], b[0]) || sameFamily(a, b) || closeMeaning(a, b);
 /* 出題順を並べ替え、似た単語・同じ語族・意味の近い単語が近く（4問以内）に続かないようにする */
-function spreadSimilar(q, from = 1){
+/* newEnd：新語を置いてよい範囲の終わり（この位置より後ろへは新語を動かさない） */
+function spreadSimilar(q, from = 1, newEnd = q.length - 1){
   const key = it => it.w[0];
   for (let i = Math.max(1, from); i < q.length; i++){
     const near = it => q.slice(Math.max(0, i - 4), i).some(o => tooClose(o.w, it.w));
     if (!near(q[i])) continue;
-    for (let j = i + 1; j < q.length; j++) if (!near(q[j])){ [q[i], q[j]] = [q[j], q[i]]; break; }
+    for (let j = i + 1; j < q.length; j++) if ((!q[i].isNew || q[j].isNew || j < newEnd) && !near(q[j])){ [q[i], q[j]] = [q[j], q[i]]; break; }
   }
   return q;
 }
 /* 復習の順番：復習間隔が短い（まだ定着していない）単語から。同じなら間違いが多い順、期限が古い順 */
 const revOrder = (a, b) => (a.s || 0) - (b.s || 0) || (b.miss || 0) - (a.miss || 0) || a.due - b.due;
-/* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる） */
-function buildQ(want){
+/* 出題する単語を選ぶ（復習と新語を設定の割合で混ぜる）。room：新語を出しきるまでの問題数 */
+function buildQ(want, room){
   const now = Date.now(), wm = wordMap(), s = vstats(), pl = plan(s, want);
   const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* 復習：間隔が短い単語を優先して選び、出す順番はシャッフル（5分後の復習も他の復習と混ぜる） */
@@ -1197,16 +1208,40 @@ function buildQ(want){
   for (const w of pool){ if (pick.length >= pl.nw) break; if (pick.some(o => sameFamily(o, w) || closeMeaning(o, w))) { if (skip.length < pl.nw) skip.push(w); continue; } pick.push(w); }
   while (pick.length < pl.nw && skip.length) pick.push(skip.shift());
   const fresh = pick.map(w => ({w, isNew: true}));
-  // 復習と新語を交互に混ぜる
-  const q = []; const a = due.slice(), b = fresh.slice(); const r = pl.rv / Math.max(1, pl.rv + pl.nw);
-  while (a.length || b.length){ if (a.length && (!b.length || (q.filter(x=>!x.isNew).length) / (q.length+1) < r)) q.push(a.shift()); else q.push(b.shift()); }
-  return q;
+  /* 新語を、出しきる位置（room）までに均等に入れる。入りきらないときは全体に均等に入れ、最後は復習にする */
+  const a = due.slice(), b = fresh.slice(), n = a.length + b.length, end = n - (a.length ? 1 : 0);
+  const L = b.length <= room ? Math.min(room, end) : end;
+  const at = new Set(b.map((_, k) => Math.floor((k + .5) * L / b.length))), q = [];
+  for (let i = 0; i < n; i++) q.push(at.has(i) ? b.shift() : a.shift());
+  return spreadSimilar(q, 1, L);
 }
 function vstart(extra){ REV.prev = null;
-  const q = spreadSimilar(buildQ(V.set.count - dayBase()));
-  const n0 = dayDone(), target = n0 < V.set.count ? V.set.count : n0 + q.length;
-  cur = {vocab: true, q, i: 0, target, res: {first:0, later:0}, wrong: [], lt: Date.now()};
+  const want = V.set.count - dayBase(), pl = plan(vstats(), want), n0 = dayDone();
+  const target = n0 < V.set.count ? V.set.count : n0 + pl.rv + pl.nw;
+  /* newBy：右上の番号がこの数になるまでに新語を出しきる（新語が多くて入りきらないときは 0＝制限なし） */
+  const room = Math.floor((n0 < V.set.count ? target : target - n0) * NEW_BY) - (n0 < V.set.count ? n0 : 0);
+  const q = buildQ(want, room);
+  cur = {vocab: true, q, i: 0, target, newBy: q.filter(x => x.isNew).length <= room ? n0 + room : 0, res: {first:0, later:0}, wrong: [], lt: Date.now()};
   window.scrollTo(0,0); vcard();
+}
+/* 5分後の復習などが割り込んで新語が後ろにずれたとき、目標の75%に間に合うように新語を先に出す */
+function vNewFirst(c){
+  if (!c.newBy || c.i >= c.q.length || c.q[c.i].isNew || c.target - dayDone() <= vPendingToday().length) return;
+  const left = c.q.slice(c.i).filter(x => x.isNew).length;
+  if (!left || left < c.newBy - dayDone()) return;
+  const j = c.q.findIndex((x, i) => i > c.i && x.isNew);
+  c.q.splice(c.i, 0, ...c.q.splice(j, 1));
+}
+/* 最後の1問が新語にならないようにする。用意した復習がなければ、期限が近い単語 → 今日答えた単語 の順に選ぶ
+   （期限前の単語は、正解しても次の復習の予定を変えない＝keep） */
+function vLastReview(c){
+  if (c.target - dayDone() !== 1 || vPendingToday().length || (c.i < c.q.length && !c.q[c.i].isNew)) return;
+  const j = c.q.findIndex((x, i) => i > c.i && !x.isNew);
+  if (j > 0){ c.q.splice(c.i, 0, ...c.q.splice(j, 1)); return; }
+  const wm = wordMap(), t = today(), last = c.q[c.i - 1]?.w[0].toLowerCase();
+  const k = Object.keys(V.cards).filter(k => wm.has(k) && !V.cards[k].mastered)
+    .sort((a, b) => (a === last) - (b === last) || (V.cards[a].last === t) - (V.cards[b].last === t) || V.cards[a].due - V.cards[b].due)[0];
+  if (k) c.q.splice(c.i, 0, {w: wm.get(k), isNew: false, keep: V.cards[k].due > Date.now()});
 }
 /* ---- 入力の判定：スペルミスの箇所表示・似ている語・同じ意味の語 ---- */
 function editOps(a, b){
@@ -1326,9 +1361,11 @@ function vcard(){
   } else {
   vInjectDue(c);
   if (c.i >= c.q.length && dayDone() < (c.target || 0)){
-    const more = buildQ(c.target - dayDone()); if (more.length){ c.q.push(...more); spreadSimilar(c.q, c.i); }
+    const more = buildQ(c.target - dayDone(), c.newBy - dayDone()); if (more.length) c.q.push(...more);
   }
   vEndgame(c);
+  vNewFirst(c);
+  vLastReview(c);
   /* 目標数に届いて、5分後・1分後の単語も残っていなければ終了 */
   if (c.i >= c.q.length || (dayDone() >= (c.target || 0) && !vPendingToday().length)) return vend();
   }
@@ -1456,7 +1493,7 @@ function vresult(it){
   const okAfterMiss = it.miss > 0 && !it.revealed && it.miss <= MISS_OK;
   const card = V.cards[k] || {s:0, due:now, n:0, miss:0, lapses:0, first:today()};
   /* 1分後の確認（5分後の単語を3回続けて間違えたあと）は学習数に数えず、正解でも5分後にもう一度確かめる */
-  const oneMin = !!card.one;
+  const oneMin = !!card.one, due0 = card.due;
   const s0 = V.cards[k] ? (card.s || 0) : -1;
   const counted = !it.revealed && it.miss <= MISS_OK && !oneMin;
   const isNewCard = !V.cards[k];
@@ -1481,6 +1518,7 @@ function vresult(it){
   }
   if (firstTry){ lg.ok++; c.res.first++; } else { lg.ng++; c.res.later++; if (!okAfterMiss) c.wrong.push(w); }
   card.due = card.mastered ? Infinity : now + LADDER[card.s];
+  if (it.keep && (firstTry || okAfterMiss)){ card.s = s0; card.mastered = false; card.due = due0; note = '今日の最後の確認です。次の復習の予定は変わりません。'; }
   if (oneMin){
     card.one = false; card.s = 0; card.due = now + LADDER[0];
     if (firstTry || okAfterMiss){ card.ng0 = 0; note = '1分後の確認で正解。念のため、5分後にもう一度確かめます。'; }
