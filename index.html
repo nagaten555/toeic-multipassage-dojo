@@ -205,7 +205,6 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 #exitQ .in{background:var(--paper);color:var(--ink);border-radius:14px;padding:22px 20px 16px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #exitQ p{margin:0 0 6px;font-size:17px;font-weight:700}#exitQ .muted{font-size:13px;font-weight:400}
 #exitQ .go{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
-#app .rvhint{margin:0 0 8px;font-size:12px;color:var(--mute)}
 #rev{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #rev .rvhd{position:sticky;top:0;z-index:2;background:var(--band);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
 #rev .rvhd .wrap{display:flex;align-items:center;gap:10px}
@@ -333,8 +332,9 @@ input[type=range]{width:min(100%,22em);accent-color:var(--red)}
 const KEY_REC = 'mpdojo.records.v1', KEY_CUSTOM = 'mpdojo.customSets.v1';
 /* ファミリー版「TOEIC対策F」では true（mkf.py が置き換える） */
 const FAMILY = false;
-const APP_VERSION = '2.44.0';
+const APP_VERSION = '2.44.1';
 const CHANGELOG = [
+  ['2.44.1','2027-01-01','単語・聞取り：問題の上の「画面を左から右へスワイプすると…」の説明を消しました（スワイプで前の問題の解説を見る機能はそのままです）。'],
   ['2.44.0','2026-12-27','単語の復習は、期限を大きく過ぎた単語から先に出すようにしました（これまでは復習間隔が短い単語が先でした）。答えたあとの解説と単語一覧に、「defer = postpone」のように、知っている類義語を出すようにしました。'],
   ['2.43.0','2026-12-27','単語の出題順を見直しました。新語は、1日の目標の75%までに全部出し終えます（100語なら75語目まで）。残りは復習だけです。新語が75%以上になる日は、最後の1問が新語にならないようにします。途中で終了して再開しても、1日の新語の数は増えません。'],
   ['2.42.0','2026-12-24','スマホの「戻る」：どの画面からでもホーム（長文問題・単語・聞取り）に戻ります（学習中は「← 戻る／終了」と同じ。記録を保存して戻ります）。ホームで「戻る」を押すと、終了するか確認します。単語・聞取りの前の問題の解説は、答える前に画面を左から右へスワイプすると見られます（右から左へのスワイプか「← 今の問題に戻る」で閉じる）。'],
@@ -470,8 +470,8 @@ function revSet(el, say, prep){
   x.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
   REV.prev = {html: x.innerHTML, say};
 }
-/* 新しい問題を表示したとき：「戻る」を受けられるようにしておき、前の問題があればスワイプの案内を出す */
-function revArm(){ revPush(); const v = document.querySelector('#app .vcard'); if (REV.prev && v && !v.querySelector('.rvhint')) v.insertAdjacentHTML('afterbegin', '<p class="rvhint">→ 画面を左から右へスワイプすると、前の問題の解説が見られます</p>'); }
+/* 新しい問題を表示したとき：「戻る」を受けられるようにしておく（スワイプの案内は出さない：2.44.1 Ten） */
+function revArm(){ revPush(); }
 /* 学習を終えたとき：前の問題を消す（「戻る」用の履歴はそのまま使う） */
 function revEnd(){ REV.prev = null; revClose(); exitClose(); }
 function revOpen(){
